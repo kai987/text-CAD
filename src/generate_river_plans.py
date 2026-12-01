@@ -13,6 +13,7 @@ from pathlib import Path
 import ezdxf
 from ezdxf.enums import TextEntityAlignment
 
+from lib.drawing_font import DXF_CJK_STYLE, FONT
 from lib.river_geometry import (
     R, REVISION, center_x, sample_ys, section_offsets, cross_section,
     bridge_dimensions, stairs_positions, tree_positions, bench_positions, lamp_positions,
@@ -36,7 +37,7 @@ class RiverDrawing:
         self.doc.header["$MEASUREMENT"] = 1
         self.doc.header["$LWDISPLAY"] = True
         self.doc.header["$DIMASSOC"] = 2
-        self.doc.styles.new("RIVER_UNICODE", dxfattribs={"font": "Arial Unicode.ttf"})
+        self.doc.styles.new(DXF_CJK_STYLE, dxfattribs={"font": FONT.name})
         for key, name in LAYERS.items():
             self.doc.layers.new(name, dxfattribs={"color": 7, "lineweight": 13 if key in ("text", "dimension") else 25})
         self.doc.layers.get(LAYERS["viewport"]).dxf.plot = 0
@@ -88,7 +89,7 @@ class RiverDrawing:
 
     def text(self, value, at, paper_height=3.2, align="left"):
         height = paper_height * self.scale
-        entity = self.msp.add_text(value, dxfattribs={"height": height, "style": "RIVER_UNICODE", "layer": LAYERS["text"], "color": 7})
+        entity = self.msp.add_text(value, dxfattribs={"height": height, "style": DXF_CJK_STYLE, "layer": LAYERS["text"], "color": 7})
         entity.set_placement(at, align=TextEntityAlignment.MIDDLE_CENTER if align == "center" else TextEntityAlignment.MIDDLE_LEFT)
         self.svg_text(value, self.xy(at), paper_height * 4, align)
 
@@ -102,7 +103,7 @@ class RiverDrawing:
         self.svg_poly([self.paper_xy(p) for p in points], close=close)
 
     def paper_text(self, value, at, height=3.2):
-        entity = self.layout.add_text(value, dxfattribs={"height": height, "style": "RIVER_UNICODE", "layer": LAYERS["sheet_text"], "color": 7})
+        entity = self.layout.add_text(value, dxfattribs={"height": height, "style": DXF_CJK_STYLE, "layer": LAYERS["sheet_text"], "color": 7})
         entity.set_placement(at, align=TextEntityAlignment.MIDDLE_LEFT)
         self.svg_text(value, self.paper_xy(at), height * 4)
 
@@ -111,7 +112,7 @@ class RiverDrawing:
             dimstyle="EZDXF", override={"dimtxt": 2.8 * self.scale, "dimasz": 1.3 * self.scale,
                 "dimgap": .7 * self.scale, "dimexo": .6 * self.scale, "dimexe": .7 * self.scale,
                 "dimclrd": 7, "dimclre": 7, "dimclrt": 7, "dimdec": 0,
-                "dimlfac": 1, "dimlunit": 2, "dimtad": 1, "dimtxsty": "RIVER_UNICODE"},
+                "dimlfac": 1, "dimlunit": 2, "dimtad": 1, "dimtxsty": DXF_CJK_STYLE},
             dxfattribs={"layer": LAYERS["dimension"]})
         dimension.render()
         for entity in self.doc.blocks.get(dimension.dimension.dxf.geometry):

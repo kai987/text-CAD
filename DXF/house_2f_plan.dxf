@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461344.7485300926
+2461376.7275
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461344.7485300926
+2461376.7275
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{F9F5C68C-CF63-4C1C-BFF7-4BBE105F5058}
+{A5342AB7-A350-4640-90A5-50882857C239}
   9
 $VERSIONGUID
   2
-{451C818A-FFE9-43F0-9540-982840BCD11A}
+{B8B19A7C-5C11-4615-9D93-A58535CF26E5}
   9
 $EXTNAMES
 290
@@ -3355,7 +3355,7 @@ AcDbSymbolTableRecord
 100
 AcDbTextStyleTableRecord
   2
-HOUSE_UNICODE
+kst32b
  70
 0
  40
@@ -5855,7 +5855,7 @@ AcDbMText
   1
 8190
   7
-HOUSE_UNICODE
+kst32b
   0
 POINT
   5
@@ -6115,7 +6115,7 @@ AcDbMText
   1
 1000
   7
-HOUSE_UNICODE
+kst32b
  50
 90.0
   0
@@ -6375,7 +6375,7 @@ AcDbMText
   1
 3600
   7
-HOUSE_UNICODE
+kst32b
   0
 POINT
   5
@@ -6633,7 +6633,7 @@ AcDbMText
   1
 4130
   7
-HOUSE_UNICODE
+kst32b
   0
 POINT
   5
@@ -6891,7 +6891,7 @@ AcDbMText
   1
 8190
   7
-HOUSE_UNICODE
+kst32b
   0
 POINT
   5
@@ -7151,7 +7151,7 @@ AcDbMText
   1
 7280
   7
-HOUSE_UNICODE
+kst32b
  50
 90.0
   0
@@ -9925,7 +9925,7 @@ AcDbText
   1
 衣類棚
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -9993,7 +9993,7 @@ AcDbText
   1
 CL
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10061,7 +10061,7 @@ AcDbText
   1
 CL
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10129,7 +10129,7 @@ AcDbText
   1
 WC
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10197,7 +10197,7 @@ AcDbText
   1
 手洗い
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10265,7 +10265,7 @@ AcDbText
   1
 物干し
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10333,7 +10333,7 @@ AcDbText
   1
 ベッド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10401,7 +10401,7 @@ AcDbText
   1
 ベッド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10469,7 +10469,7 @@ AcDbText
   1
 ベッド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10537,7 +10537,7 @@ AcDbText
   1
 デスク
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10605,7 +10605,7 @@ AcDbText
   1
 椅子
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10673,7 +10673,7 @@ AcDbText
   1
 デスク
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10741,7 +10741,7 @@ AcDbText
   1
 椅子
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10809,7 +10809,7 @@ AcDbText
   1
 デスク
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10877,7 +10877,7 @@ AcDbText
   1
 椅子
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -10945,7 +10945,7 @@ AcDbText
   1
 ベッドサイド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11013,7 +11013,7 @@ AcDbText
   1
 ベッドサイド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11081,7 +11081,7 @@ AcDbText
   1
 ベッドサイド
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11165,7 +11165,7 @@ AcDbText
   1
 D21 / 750 引戸
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11249,7 +11249,7 @@ AcDbText
   1
 D22 / 800 引戸
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11333,7 +11333,7 @@ AcDbText
   1
 D23 / 750 引戸
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11419,7 +11419,7 @@ AcDbText
   1
 D25 / 700
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11503,7 +11503,7 @@ AcDbText
   1
 D26 / W1600 引違い
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11587,7 +11587,7 @@ AcDbText
   1
 D27 / W1800 引違い
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11623,7 +11623,7 @@ AcDbText
   1
 主寝室
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11659,7 +11659,7 @@ AcDbText
   1
 14.76 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11695,7 +11695,7 @@ AcDbText
   1
 3600 × 4100
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11731,7 +11731,7 @@ AcDbText
   1
 洋室 2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11767,7 +11767,7 @@ AcDbText
   1
 12.80 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11803,7 +11803,7 @@ AcDbText
   1
 4130 × 3100
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11839,7 +11839,7 @@ AcDbText
   1
 洋室 3
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11875,7 +11875,7 @@ AcDbText
   1
 12.87 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11911,7 +11911,7 @@ AcDbText
   1
 L型 / 寸法線参照
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11947,7 +11947,7 @@ AcDbText
   1
 ホール / 洗面
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -11983,7 +11983,7 @@ AcDbText
   1
 4.80 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12019,7 +12019,9 @@ AcDbText
   1
 トイレ
   7
-HOUSE_UNICODE
+kst32b
+ 41
+0.7
  72
 1
  11
@@ -12055,7 +12057,7 @@ AcDbText
   1
 1.64 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12091,7 +12093,9 @@ AcDbText
   1
 900 × 1820
   7
-HOUSE_UNICODE
+kst32b
+ 41
+0.7
  72
 1
  11
@@ -12127,7 +12131,7 @@ AcDbText
   1
 バルコニー
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12163,7 +12167,7 @@ AcDbText
   1
 7.19 m2
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12199,7 +12203,7 @@ AcDbText
   1
 7990 × 900
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12795,7 +12799,7 @@ AcDbText
   1
 階段 DOWN
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12831,7 +12835,7 @@ AcDbText
   1
 16R x 175 / T260
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -12867,7 +12871,7 @@ AcDbText
   1
 W900 / 踊場900
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -13659,7 +13663,7 @@ AcDbText
   1
 北 N (仮定)
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -13767,7 +13771,7 @@ AcDbText
   1
 南 / 入口方向は仮定
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -13959,7 +13963,7 @@ AcDbText
   1
 2階平面図
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -14003,7 +14007,7 @@ AcDbText
   1
 R22参考平面　1:50　単位 mm
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -14047,7 +14051,7 @@ AcDbText
   1
 室別面積表（内法）
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -14161,7 +14165,7 @@ AcDbText
   1
 室名
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -14205,7 +14209,7 @@ AcDbText
   1
 面積（m²）
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -14281,7 +14285,7 @@ AcDbText
   1
 主寝室
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14323,7 +14327,7 @@ AcDbText
   1
 14.76
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14399,7 +14403,7 @@ AcDbText
   1
 洋室 2
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14441,7 +14445,7 @@ AcDbText
   1
 12.80
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14517,7 +14521,7 @@ AcDbText
   1
 洋室 3
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14559,7 +14563,7 @@ AcDbText
   1
 12.87
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14635,7 +14639,7 @@ AcDbText
   1
 ホール / 洗面
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14677,7 +14681,7 @@ AcDbText
   1
 4.80
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14753,7 +14757,7 @@ AcDbText
   1
 トイレ
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14795,7 +14799,7 @@ AcDbText
   1
 1.64
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14871,7 +14875,7 @@ AcDbText
   1
 階段（階段室）
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -14913,7 +14917,7 @@ AcDbText
   1
 5.17
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -14989,7 +14993,7 @@ AcDbText
   1
 バルコニー
   7
-HOUSE_UNICODE
+kst32b
  11
 233.0
  21
@@ -15031,7 +15035,7 @@ AcDbText
   1
 7.19
   7
-HOUSE_UNICODE
+kst32b
  72
 2
  11
@@ -15075,7 +15079,7 @@ AcDbText
   1
 注意事項・仮定条件
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15117,7 +15121,7 @@ AcDbText
   1
 01. 建物外形 8,190×7,280、階高 2,800 mm はデモ用の仮定寸法。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15159,7 +15163,7 @@ AcDbText
   1
 02. 外壁 180、内壁 100 mm。家具・建具の寸法は計画上の仮定。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15201,7 +15205,7 @@ AcDbText
   1
 03. R22：寝室引戸は閉位置、両階洗面は600×450。浴槽は東西壁間、シャワーは東壁南寄り。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15243,7 +15247,7 @@ AcDbText
   1
 04. 面積は壁内法の概算で家具占有分を含む。建築確認申請の面積ではない。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15285,7 +15289,7 @@ AcDbText
   1
 05. 廊下面積は階段を除く。階段面積は階段室の確保範囲を示す。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15327,7 +15331,7 @@ AcDbText
   1
 06. 階段：16R×175、T260、階段幅 900、踊場 900 mm。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15369,7 +15373,7 @@ AcDbText
   1
 07. 対面キッチン2550×650・背面通路900。小屋裏北側換気窓2枚各200×450は仮定。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15411,7 +15415,7 @@ AcDbText
   1
 08. 南LDK窓H2200、2寝室は引違い戸H2100。ガラス・防水・耐力は未設計。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15453,7 +15457,7 @@ AcDbText
   1
 09. 便所：内法 900×1,820 mm。出入口 700 mm は枠厚を控除する前の寸法。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15495,7 +15499,7 @@ AcDbText
   1
 10. 構造・防火・耐震・法令適合は未検証。施工図として使用不可。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15537,7 +15541,7 @@ AcDbText
   1
 11. 東京都土木CAD製図基準（令和6年4月）を住宅の図式に準用。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15579,7 +15583,7 @@ AcDbText
   1
 12. 南側バルコニー8190×1000は仮定。柱なし・ポーチ先端300露出。耐力・防水・排水は未設計。
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15621,7 +15625,7 @@ AcDbText
   1
 凡例
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15663,7 +15667,7 @@ AcDbText
   1
 実線：壁・建具・家具の平面輪郭
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15705,7 +15709,7 @@ AcDbText
   1
 寸法線：壁内法・建物外形・建具開口幅
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15747,7 +15751,7 @@ AcDbText
   1
 D01 等：建具番号　UP：上り方向
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -15789,7 +15793,7 @@ AcDbText
   1
 北矢印：仮定方位　R22：左右反転・対面キッチン・北側換気窓・構造未計算
   7
-HOUSE_UNICODE
+kst32b
  11
 230.0
  21
@@ -16163,7 +16167,7 @@ AcDbText
   1
 施設名
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16207,7 +16211,7 @@ AcDbText
   1
 住宅参考
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16251,7 +16255,7 @@ AcDbText
   1
 工事件名
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16295,7 +16299,7 @@ AcDbText
   1
 日本一戸建て計画
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16339,7 +16343,7 @@ AcDbText
   1
 工事箇所
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16383,7 +16387,7 @@ AcDbText
   1
 未定
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16427,7 +16431,7 @@ AcDbText
   1
 図面名称
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16471,7 +16475,7 @@ AcDbText
   1
 2階平面図
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16515,7 +16519,7 @@ AcDbText
   1
 縮尺
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16559,7 +16563,7 @@ AcDbText
   1
 1:50
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16603,7 +16607,7 @@ AcDbText
   1
 作製年月日
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16647,7 +16651,7 @@ AcDbText
   1
 令和8年10月7日
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16691,7 +16695,7 @@ AcDbText
   1
 事業所名　未定
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16735,7 +16739,7 @@ AcDbText
   1
 図面番号
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16779,7 +16783,7 @@ AcDbText
   1
 002
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -16823,7 +16827,7 @@ AcDbText
   1
 全2枚
   7
-HOUSE_UNICODE
+kst32b
  72
 1
  11
@@ -18073,7 +18077,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-10-30T08:57:53.954099+00:00
+1.4.4 @ 2026-12-01T08:27:36.886809+00:00
   0
 VISUALSTYLE
   5
@@ -24821,7 +24825,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-10-30T08:57:53.968022+00:00
+1.4.4 @ 2026-12-01T08:27:36.899932+00:00
   0
 ENDSEC
   0

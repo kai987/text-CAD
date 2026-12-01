@@ -14,28 +14,28 @@
     "src/lib/tokyo_tower_builtup.py": "031c1f70cdec220398f702f644acf90e68fd7e8d830817072b6743312e4a7140",
     "src/lib/tokyo_tower_integrated.py": "87b731201575b6d83b737c0b964e7b006b33562fcfbe699369fa139bb5ba97c5",
     "src/lib/tokyo_tower_grid.py": "3e55ce2635b7862b600e7392e3776b8194e1f09092b348e2383d9717391d357e",
-    "src/generate_tower_plans.py": "cbe50db8eb8cb817314af98378927a69909330a67e792883a34d6d82593a5e4b"
+    "src/generate_tower_plans.py": "b2bd584a6f4c12115f46f706f92e7a07c1e5624faf8c79a01bbf811968734420"
   },
   "artifacts": {
     "DXF/tokyo_tower_plan.dxf": {
-      "sha256": "ff816778ed30d1e59b4752603d9dd7e0f055ae06aeda6ccb72e09d3a5b2dc8e3",
-      "bytes": 16143821
+      "sha256": "cfd495f1435b37adb66f289bfff60045f221b4b220f9557e74f9c1c546329cc5",
+      "bytes": 15939338
     },
     "output/svg/tokyo_tower_plan.svg": {
       "sha256": "4878c197e88a4bf748c2626357b30e765968b2211dd549cd2ba70dd0c45009e6",
       "bytes": 8523164
     },
     "DXF/tokyo_tower_elevation.dxf": {
-      "sha256": "322ac99d9e0d323c6bd9aa83f833e7a53e0c2d00b15615537a9500ba54e8c936",
-      "bytes": 16055660
+      "sha256": "88ee20e11c50971e128f7ccb2b6a1e38ba6a61f3b871cd1194fbe2fddf8cc8be",
+      "bytes": 13358036
     },
     "output/svg/tokyo_tower_elevation.svg": {
       "sha256": "e18fff9c1f89d29e879ea6dcc779bea5e0b4bb08a46b9b73bdc12186ef4a80a7",
       "bytes": 10158902
     },
     "DXF/tokyo_tower_steel_nodes.dxf": {
-      "sha256": "efa65efa0c0c4eddb7ff155ade1fbc3116844b5e1f3d5c39b27b00b9a969b45c",
-      "bytes": 16438155
+      "sha256": "9ec15e4a8f175296e5c057eeae4ed53f94e7565dfb70981f2df59a29d6e381c8",
+      "bytes": 13740418
     },
     "output/svg/tokyo_tower_steel_nodes.svg": {
       "sha256": "25636041b1a1a47f14ebed3ed4f2857eb1e40bed8eead81d5bc3c20e47ee5460",

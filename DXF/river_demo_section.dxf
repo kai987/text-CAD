@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461344.749421296
+2461376.7275
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461344.749421296
+2461376.7275
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D536590E-1E06-46F2-A6C1-7EEDD39F398A}
+{16919C2C-63D2-4648-A6A0-226C87AFB760}
   9
 $VERSIONGUID
   2
-{59E3D767-AD7A-4720-959F-AAB6DD04B177}
+{89A1CC44-684E-4DB9-9F2A-7271ECB8223A}
   9
 $EXTNAMES
 290
@@ -3423,7 +3423,7 @@ AcDbSymbolTableRecord
 100
 AcDbTextStyleTableRecord
   2
-RIVER_UNICODE
+kst32b
  70
 0
  40
@@ -5929,7 +5929,7 @@ AcDbText
   1
 近郊河川モデル / A-A 横断面
   7
-RIVER_UNICODE
+kst32b
  11
 15.0
  21
@@ -5967,7 +5967,7 @@ AcDbText
   1
 RIVER-R01  |  A3  |  1:250  |  単位 mm  |  全寸法はデモ仮定
   7
-RIVER_UNICODE
+kst32b
  11
 15.0
  21
@@ -6005,7 +6005,7 @@ AcDbText
   1
 作成 2026-10-12  /  text-CAD  /  非実在・未計算の参考モデル
   7
-RIVER_UNICODE
+kst32b
  11
 15.0
  21
@@ -6043,7 +6043,7 @@ AcDbText
   1
 横断位置 Y=15000 mm / 橋中心 / 水平方向・鉛直方向とも1:250（鉛直倍率なし）
   7
-RIVER_UNICODE
+kst32b
  11
 18.0
  21
@@ -6081,7 +6081,7 @@ AcDbText
   1
 西（右岸）
   7
-RIVER_UNICODE
+kst32b
  11
 35.0
  21
@@ -6119,7 +6119,7 @@ AcDbText
   1
 東（左岸）
   7
-RIVER_UNICODE
+kst32b
  11
 341.0
  21
@@ -6185,7 +6185,7 @@ AcDbText
   1
 デモ仮定：全寸法・高さ・水位・護岸厚は参考値。
   7
-RIVER_UNICODE
+kst32b
  11
 18.0
  21
@@ -6223,7 +6223,7 @@ AcDbText
   1
 水面 Z=0 は任意の基準であり、海抜・計画高水位を示さない。
   7
-RIVER_UNICODE
+kst32b
  11
 18.0
  21
@@ -6261,7 +6261,7 @@ AcDbText
   1
 河床・堤防は横断形の模式モデル。河床勾配・流量・洪水流下能力は未設定。
   7
-RIVER_UNICODE
+kst32b
  11
 18.0
  21
@@ -6299,7 +6299,7 @@ AcDbText
   1
 橋梁断面、橋台・基礎の耐力、洗掘および河川法上の許可条件は未計算・未確定。
   7
-RIVER_UNICODE
+kst32b
  11
 18.0
  21
@@ -6611,7 +6611,7 @@ AcDbMText
   1
 80000
   7
-RIVER_UNICODE
+kst32b
   0
 POINT
   5
@@ -6863,7 +6863,7 @@ AcDbMText
   1
 38000
   7
-RIVER_UNICODE
+kst32b
   0
 POINT
   5
@@ -7115,7 +7115,7 @@ AcDbMText
   1
 18000
   7
-RIVER_UNICODE
+kst32b
   0
 POINT
   5
@@ -7369,7 +7369,7 @@ AcDbMText
   1
 3000
   7
-RIVER_UNICODE
+kst32b
  50
 90.0
   0
@@ -7625,7 +7625,7 @@ AcDbMText
   1
 900
   7
-RIVER_UNICODE
+kst32b
  50
 90.0
   0
@@ -8535,7 +8535,7 @@ AcDbText
   1
 水面 Z=0
   7
-RIVER_UNICODE
+kst32b
  11
 -3250.0
  21
@@ -8571,7 +8571,7 @@ AcDbText
   1
 河床 Z=-900
   7
-RIVER_UNICODE
+kst32b
  11
 -3250.0
  21
@@ -8607,7 +8607,7 @@ AcDbText
   1
 歩道 Z=3000
   7
-RIVER_UNICODE
+kst32b
  11
 20750.0
  21
@@ -8643,7 +8643,7 @@ AcDbText
   1
 橋面 Z=3100
   7
-RIVER_UNICODE
+kst32b
  11
 -10250.0
  21
@@ -9777,7 +9777,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-10-30T08:59:10.987993+00:00
+1.4.4 @ 2026-12-01T08:27:36.557662+00:00
   0
 VISUALSTYLE
   5
@@ -16515,7 +16515,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-10-30T08:59:10.993759+00:00
+1.4.4 @ 2026-12-01T08:27:36.563199+00:00
   0
 ENDSEC
   0

@@ -465,7 +465,7 @@ CADGEN_DAEMON=0 .venv/bin/cadgen dxf snapshot DXF/house_2f_plan.dxf output/revie
 
 本次发现后台快照任务有漏绘重复文字的情况，使用上面的临时工作进程生成快照后文字完整。PDF和DXF原始TEXT均已独立核查。
 
-PDF使用macOS的 `Arial Unicode.ttf`；若迁移到其他系统，更新生成器的字体路径。DXF中的文字与尺寸均可编辑，但在CAD软件中仍需可用的中日文字体。
+生成图纸时，可将 `TEXT_CAD_CJK_FONT` 设为支持日文的 TTF 字体绝对路径。住宅现行一、二层、河流、两座塔和濑户大桥的 DXF 在 LibreCAD 中使用自带的日文线体 `kst32b`。支持 TrueType 的 CAD 软件可使用文字样式所记录的 TTF，接收端需安装该字体。打印带图框和面积表的住宅平面图，可使用随附的 A3 横向 PDF，或在支持图纸空间的 CAD 中使用 `JP_A3_1_50` 布局。
 
 ## text-to-cad 工作流
 

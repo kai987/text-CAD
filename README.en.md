@@ -465,7 +465,7 @@ The last command returns the actual viewer URL. Open `URL?file=DXF%2Fhouse_1f_pl
 
 A background snapshot worker was observed to omit repeated text. The transient-worker commands above generated complete text. Original PDF and DXF TEXT entities have also been checked independently.
 
-PDF generation uses macOS’s `Arial Unicode.ttf`. Update the generator’s font path when moving to another operating system. DXF text and dimensions are editable, but the CAD application still needs fonts that support Japanese and Chinese.
+Set `TEXT_CAD_CJK_FONT` to the absolute path of a Japanese-capable TTF when generating drawings. The current house floor plans, river, towers and Seto bridge DXFs use the bundled `kst32b` stroke font in LibreCAD. TrueType-capable CAD readers use the TTF recorded in the text style when installed. To print the house plans with their frames and area schedules, use the supplied A3 landscape PDF or the `JP_A3_1_50` layout in a CAD reader that supports paper space.
 
 ## text-to-cad workflow
 

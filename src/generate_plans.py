@@ -15,21 +15,20 @@ from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from lib.drawing_font import FONT
 from lib.house_plan import P, floor_plan, dimensions, design_manifest
 from lib.jp_drafting import REVISION, SCALE, STANDARD, SOURCE_URL, LAYERS, PENS_MM, TEXT_MM, canonical_filename
 from lib.jp_sheet import add_paper_layout, draw_pdf_sheet
 
 ROOT=Path(__file__).resolve().parents[1]
-# CI artifact validation needs no font; authoring may select any licensed CJK TTF.
-import os
-FONT=Path(os.environ.get('TEXT_CAD_CJK_FONT', '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'))
 COLORS={key:'#000000' for key in LAYERS}
 
 
 class Drawing:
     """Write each primitive to editable DXF and to the review PDF."""
-    def __init__(self, pdf):
+    def __init__(self, pdf, font_style="HOUSE_UNICODE"):
         self.pdf=pdf
+        self.font_style=font_style
         self.mirror_width=None
         self.mirror_origin=0
         self.doc=ezdxf.new('R2018',setup=True)
@@ -39,7 +38,7 @@ class Drawing:
         self.doc.header['$LUPREC']=0
         self.doc.header['$LWDISPLAY']=True
         self.doc.header['$DIMASSOC']=2
-        self.doc.styles.new('HOUSE_UNICODE',dxfattribs={'font':FONT.name})
+        self.doc.styles.new(self.font_style,dxfattribs={'font':FONT.name})
         for key,name in LAYERS.items():
             self.doc.layers.new(name,dxfattribs={'color':7,'linetype':'Continuous',
                                                 'lineweight':round(PENS_MM[key]*100)})
@@ -93,10 +92,10 @@ class Drawing:
         x1,y1,x2,y2=bounds
         self.poly([(x1,y1),(x2,y1),(x2,y2),(x1,y2)],layer,fill)
 
-    def text(self,value,at,height=125,layer='TEXT',align='center'):
+    def text(self,value,at,height=125,layer='TEXT',align='center',dxf_width=1.0):
         at=self.orient_point(at)
         if self.write_dxf:
-            entity=self.msp.add_text(value,dxfattribs={'height':height,'style':'HOUSE_UNICODE','layer':LAYERS['TEXT']})
+            entity=self.msp.add_text(value,dxfattribs={'height':height,'width':dxf_width,'style':self.font_style,'layer':LAYERS['TEXT']})
             entity.set_placement(at,align=TextEntityAlignment.MIDDLE_CENTER if align=='center' else TextEntityAlignment.MIDDLE_LEFT)
         # Text stays near-black on the light PDF, including furniture and doors.
         self.pdf.setFillColor(HexColor(COLORS['TEXT']));self.pdf.setFont('HouseUnicode',height*self.scale)
@@ -120,7 +119,7 @@ class Drawing:
             dimstyle='EZDXF',override={'dimtxt':TEXT_MM['value']*SCALE,'dimasz':100,'dimgap':75,
               'dimexo':75,'dimexe':75,'dimclrd':7,'dimclre':7,'dimclrt':7,
               'dimlwd':13,'dimlwe':13,'dimblk':ezdxf.ARROWS.closed_filled,
-              'dimtxsty':'HOUSE_UNICODE','dimdec':0,'dimtad':1,'dimlfac':1,'dimlunit':2},
+              'dimtxsty':self.font_style,'dimdec':0,'dimtad':1,'dimlfac':1,'dimlunit':2},
             dxfattribs={'layer':LAYERS['DIM']})
         dim.render()
         for entity in self.doc.blocks.get(dim.dimension.dxf.geometry):

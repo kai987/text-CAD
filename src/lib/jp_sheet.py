@@ -163,7 +163,7 @@ def _title_block(sheet, floor):
                "center", TITLE_TEXT_LAYER)
 
 
-def _draw_sheet(sheet, floor):
+def _draw_sheet(sheet, floor, p=P):
     sheet.rect(FRAME_BOUNDS, .7, FRAME_LAYER, "frame")
     sheet.text(f"{floor.number}階平面図", (112.8, 260), 5.0, "center", TITLE_TEXT_LAYER)
     sheet.text("R22参考平面　1:50　単位 mm", (112.8, 249), 2.5, "center")
@@ -184,19 +184,30 @@ def _draw_sheet(sheet, floor):
         sheet.text(f"{room.area:.2f}", (right-3, (yb+yt)/2), 2.5, "right")
 
     sheet.text("注意事項・仮定条件", (230, 177), 3.5)
+    from .exterior_geometry import E
+    from .house_geometry import G
+    from .house_plan import floor_plan
+    fixtures = dict(floor_plan(1, p).fixtures) if floor.number == 2 else dict(floor.fixtures)
+    kitchen = fixtures["対面キッチン"]
+    cupboard = fixtures["カップボード"]
+    aisle = cupboard[1] - kitchen[3]
+    wc_door = next(door for door in floor.doors if "wc" in (door.a, door.b))
+    projection = E.porch_depth - p.balcony_depth
+    porch = f"ポーチ先端{projection:g}露出" if projection > 0 else "ポーチ先端まで覆う"
+    supports = "柱あり" if p.balcony_supports else "柱なし"
     notes = [
-        f"建物外形 {P.width:,.0f}×{P.depth:,.0f}、階高 {P.storey_height:,.0f} mm はデモ用の仮定寸法。",
-        f"外壁 {P.external_wall:.0f}、内壁 {P.internal_wall:.0f} mm。家具・建具の寸法は計画上の仮定。",
+        f"建物外形 {p.width:,.0f}×{p.depth:,.0f}、階高 {p.storey_height:,.0f} mm はデモ用の仮定寸法。",
+        f"外壁 {p.external_wall:.0f}、内壁 {p.internal_wall:.0f} mm。家具・建具の寸法は計画上の仮定。",
         "R22：寝室引戸は閉位置、両階洗面は600×450。浴槽は東西壁間、シャワーは東壁南寄り。",
         "面積は壁内法の概算で家具占有分を含む。建築確認申請の面積ではない。",
         "廊下面積は階段を除く。階段面積は階段室の確保範囲を示す。",
-        f"階段：{P.risers}R×{P.storey_height/P.risers:.0f}、T{P.tread:.0f}、階段幅 {P.stair_width:.0f}、踊場 {P.stair_landing:.0f} mm。",
-        "対面キッチン2550×650・背面通路900。小屋裏北側換気窓2枚各200×450は仮定。",
-        "南LDK窓H2200、2寝室は引違い戸H2100。ガラス・防水・耐力は未設計。",
-        "便所：内法 900×1,820 mm。出入口 700 mm は枠厚を控除する前の寸法。",
+        f"階段：{p.risers}R×{p.storey_height/p.risers:.0f}、T{p.tread:.0f}、階段幅 {p.stair_width:.0f}、踊場 {p.stair_landing:.0f} mm。",
+        f"対面キッチン{p.kitchen_width:g}×{p.kitchen_depth:g}・背面通路{aisle:g}。小屋裏北側換気窓2枚各200×450は仮定。",
+        f"南LDK窓H{p.south_window_height:g}、2寝室は引違い戸H{G.door_height:g}。ガラス・防水・耐力は未設計。",
+        f"便所：内法 {p.toilet_width:,g}×{p.toilet_depth:,g} mm。出入口 {wc_door.width:g} mm は枠厚を控除する前の寸法。",
         "構造・防火・耐震・法令適合は未検証。施工図として使用不可。",
         "東京都土木CAD製図基準（令和6年4月）を住宅の図式に準用。",
-        "南側バルコニー8190×1000は仮定。柱なし・ポーチ先端300露出。耐力・防水・排水は未設計。",
+        f"南側バルコニー{p.balcony_width:g}×{p.balcony_depth:g}は仮定。{supports}・{porch}。耐力・防水・排水は未設計。",
     ]
     y = 168
     for index, note in enumerate(notes, 1):
@@ -217,7 +228,7 @@ def _draw_sheet(sheet, floor):
     _title_block(sheet, floor)
 
 
-def add_paper_layout(doc, floor, font_style="HOUSE_UNICODE"):
+def add_paper_layout(doc, floor, font_style="HOUSE_UNICODE", *, p=P):
     """Return the named A3 DXF layout with editable text and locked viewport."""
     if font_style not in doc.styles:
         raise ValueError(f"DXF text style must be registered first: {font_style}")
@@ -244,7 +255,7 @@ def add_paper_layout(doc, floor, font_style="HOUSE_UNICODE"):
     # Keep its administrative entity on the same non-plotting layer.
     for paper_viewport in layout.query("VIEWPORT"):
         paper_viewport.dxf.layer = VIEWPORT_LAYER
-    _draw_sheet(_DxfSheet(layout, font_style), floor)
+    _draw_sheet(_DxfSheet(layout, font_style), floor, p)
     vp_min, vp_max = (18.0, 20.0), (225.0, 245.0)
     center = tuple((a+b)/2 for a, b in zip(vp_min, vp_max))
     size = tuple(b-a for a, b in zip(vp_min, vp_max))
@@ -263,10 +274,10 @@ def add_paper_layout(doc, floor, font_style="HOUSE_UNICODE"):
     return layout
 
 
-def draw_pdf_sheet(canvas, floor, font_name="HouseUnicode"):
+def draw_pdf_sheet(canvas, floor, font_name="HouseUnicode", *, p=P):
     """Draw exactly the same sheet furniture in paper millimetres on a PDF."""
     canvas.saveState()
     try:
-        _draw_sheet(_PdfSheet(canvas, font_name), floor)
+        _draw_sheet(_PdfSheet(canvas, font_name), floor, p)
     finally:
         canvas.restoreState()

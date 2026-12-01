@@ -44,6 +44,8 @@ npm run build
 npm run preview
 ```
 
+ビルド済みの `web/dist` は `web` で `npm run preview` を実行すれば単独で表示できます。ビルド時は公開容量（上限256 MiB）、残量、増減の大きいファイルを表示します。ローカルでは直前の検証済みビルド、GitHubでは直近の成功したmainへのpushで保存された容量記録と比較します。初回は計測値を保存します。
+
 ## 開発時のモデル別検証と橋梁表示
 
 `.venv/bin/python src/cad_pipeline.py --validate-model --model seto-ohashi` は、選択モデルと共通基礎テストを一時コピーで実行します。`--dry-run`で対象を確認できます。公開ゲートは更新せず、公開前の全体検証を維持します。[三言語の操作説明](docs/cad_development_validation.md)

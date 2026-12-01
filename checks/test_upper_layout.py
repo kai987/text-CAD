@@ -25,16 +25,44 @@ class UpperLayoutTests(unittest.TestCase):
                 self.assertTrue(labels)
                 self.assertTrue(all(e.dxf.style == style.dxf.name for e in labels))
 
+    def test_balcony_variant_round_trips_geometry_and_notes_in_both_formats(self):
+        import tempfile
+        from dataclasses import replace
+        import ezdxf
+        import pymupdf
+        from unittest.mock import patch
+        from generate_redesign_plans import write_floor_drawings
+        variant = replace(P, balcony_depth=1200, kitchen_depth=700, toilet_width=950)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Use the bundled Japanese font on every platform, including CI.
+            font = root/'test-japanese.ttf'
+            font.write_bytes(pymupdf.Font(fontname='japan').buffer)
+            with patch('generate_redesign_plans.FONT', font), patch('generate_plans.FONT', font):
+                pdf = write_floor_drawings(root, variant)
+            with pymupdf.open(pdf) as printed:
+                for floor in (1, 2):
+                    sheet = ezdxf.readfile(root/f'DXF/house_{floor}f_plan.dxf')
+                    paper = ' '.join(e.dxf.text for e in sheet.layouts.get('JP_A3_1_50').query('TEXT'))
+                    for text in (paper, printed[floor-1].get_text()):
+                        for note in ('8190×1200', 'ポーチ先端100露出', '2550×700', '背面通路850', '950×1,820'):
+                            self.assertIn(note, text)
+                    if floor == 2:
+                        self.assertIn(1200, [e.get_measurement() for e in sheet.modelspace().query('DIMENSION')])
+                        self.assertIn('1200', printed[1].get_text().splitlines())
+                        # Outer balcony edge is at the requested model-space depth.
+                        self.assertTrue(any(e.dxf.start.y == e.dxf.end.y == -1200
+                                            for e in sheet.modelspace().query('LINE')))
+
     def test_stair_labels_follow_variant_geometry(self):
         from dataclasses import replace
-        from unittest.mock import Mock, patch
+        from unittest.mock import Mock
         import generate_redesign_plans as plans
         variant = replace(plans.P, tread=280, risers=16, storey_height=2880,
                           stair_width=920, stair_landing=960)
         drawing = Mock()
         floor = floor_plan(1, canonical(variant))
-        with patch.object(plans, 'P', variant):
-            plans.draw(drawing, floor)
+        plans.draw(drawing, floor, variant)
         labels = [entry.args[0] for entry in drawing.text.call_args_list]
         self.assertIn('16R x 180 / T280', labels)
         self.assertIn('W920 / 踊場960', labels)

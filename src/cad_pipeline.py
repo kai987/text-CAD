@@ -86,6 +86,12 @@ sys.exit(0 if result.wasSuccessful() else 1)
 
 
 TOWER_MODELS = ('tokyo-tower', 'tokyo-skytree')
+DRAWING_SCRIPTS = {
+    'house': (*GENERATORS[:4], GENERATORS[-1]),
+    'river': ('src/generate_river_plans.py',),
+    'seto-ohashi': ('src/generate_seto_bridge_plans.py',),
+}
+DRAWING_MODELS = frozenset((*DRAWING_SCRIPTS, *TOWER_MODELS))
 MODELS = ('house', 'apartment', 'river', *TOWER_MODELS, 'seto-ohashi')
 _OUTPUT_ROOTS = ('DXF', 'STEP', 'GLB', 'output/pdf', 'output/svg',
                  'output/vector', 'output/review')
@@ -279,10 +285,11 @@ def generation_commands(models: tuple[str, ...], *, drawings_only: bool = False)
     """Select complete model outputs; shared validators always run afterward."""
     selected = set(models)
     if drawings_only:
-        if not selected or not selected.issubset(TOWER_MODELS):
-            raise ValueError('--drawings-only requires a nonempty selection of Tokyo landmark models.')
-        towers = [model for model in TOWER_MODELS if model in selected]
-        return ['src/generate_tower_plans.py' + (f' --model {towers[0]}' if len(towers) == 1 else '')]
+        if not selected or not selected.issubset(DRAWING_MODELS):
+            raise ValueError('--drawings-only requires a nonempty selection of supported drawing models.')
+        scripts = {path for model in selected for path in DRAWING_SCRIPTS.get(model, ())}
+        return [cmd for cmd in generation_commands(models)
+                if cmd in scripts or cmd.split()[0] == 'src/generate_tower_plans.py']
     commands = []
     for path in GENERATORS:
         if path in GENERATORS[:7] or path == 'web/scripts/generate-plan-svg.py':
@@ -322,26 +329,58 @@ def _verification_source(path: str) -> bool:
     return path in _VALIDATION_ONLY or path.startswith('checks/')
 
 
-def dependency_sources(root: Path, model: str) -> set[str]:
-    """Conservative local-import closure, including imports inside functions.
+def _shared_drawing_imports(tree):
+    """Follow globals used by the imported Drawing/FONT API of the legacy CLI.
 
-    The two landmark generators intentionally import both catalogs, but their
-    selectors execute one catalog. Their explicit per-tower source lists in
-    tower_geometry remain authoritative for that conditional branch.
+    Its standalone floor generators also import the house sheets. Importers
+    of the primitives do not call those generators.
     """
+    needed = {'Drawing', 'FONT'}
+    pending = list(tree.body)
+    included = []
+    while pending:
+        deferred = []
+        for stmt in pending:
+            if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+                defines = {alias.asname or alias.name for alias in stmt.names}
+            elif isinstance(stmt, (ast.FunctionDef, ast.ClassDef)):
+                defines = {stmt.name}
+            elif isinstance(stmt, ast.Assign):
+                defines = {t.id for t in stmt.targets if isinstance(t, ast.Name)}
+            else:
+                continue
+            if needed.isdisjoint(defines):
+                deferred.append(stmt)
+            else:
+                included.append(stmt)
+                needed.update(n.id for n in ast.walk(stmt) if isinstance(n, ast.Name))
+        if len(deferred) == len(pending):
+            break
+        pending = deferred
+    return ast.Module(body=included, type_ignores=[])
+
+
+def dependency_sources(root: Path, model: str, *, commands=None) -> set[str]:
+    """Trace generation inputs, including local imports inside functions."""
     all_sources = set(source_paths(root))
-    pending = [shlex.split(command)[0] for command in generation_commands((model,))]
+    roots = generation_commands((model,)) if commands is None else commands
+    pending = [(shlex.split(command)[0], False) for command in roots]
+    visited = set()
     excluded = ({'src/lib/skytree_detail.py', 'src/lib/skytree_outline.py', 'src/lib/skytree_parameters.py'} if model == 'tokyo-tower'
                 else {'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_parameters.py'} if model == 'tokyo-skytree'
                 else set())
     result = set()
     while pending:
-        path = pending.pop()
-        if path in result or path in excluded or path not in all_sources:
+        path, primitives_only = pending.pop()
+        if (path, primitives_only) in visited or path in excluded or path not in all_sources:
             continue
+        visited.add((path, primitives_only))
         result.add(path)
         module_parts = Path(path).relative_to('src').with_suffix('').parts if path.startswith('src/') else ()
-        for node in ast.walk(ast.parse((root/path).read_text(), filename=path)):
+        tree = ast.parse((root/path).read_text(), filename=path)
+        if primitives_only:
+            tree = _shared_drawing_imports(tree)
+        for node in ast.walk(tree):
             names = []
             if isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]
@@ -353,7 +392,9 @@ def dependency_sources(root: Path, model: str) -> set[str]:
             for name in names:
                 candidate = 'src/' + name.replace('.', '/') + '.py'
                 if candidate in all_sources:
-                    pending.append(candidate)
+                    shared = (name == "generate_plans" and isinstance(node, ast.ImportFrom)
+                              and {a.name for a in node.names} <= {"Drawing", "FONT"})
+                    pending.append((candidate, shared))
     return result
 
 
@@ -391,6 +432,30 @@ def verify_reusable_native_inputs(root: Path, previous: dict, models: tuple[str,
         raise ValueError('A completed previous CAD release is required to reuse native artifacts.')
     result = {'artifacts': {}, 'sources': {}}
     for model in models:
+        if model in DRAWING_SCRIPTS:
+            # Authenticate every skipped generator and its transitive inputs,
+            # plus its saved native exports, against the previous release.
+            native = [cmd for cmd in generation_commands((model,)) if cmd not in DRAWING_SCRIPTS[model]]
+            source_names = dependency_sources(root, model, commands=native) | set(native) | {'requirements.txt'}
+            if model == 'house':
+                stems = ['house_3d', 'structure_W', 'structure_S', 'structure_RC']
+                metadata = ['house_3d_assumptions_R01', 'engineering_inputs_R06', 'regulatory_profiles_R07',
+                            'structural_variants_R07', 'structural_cases_R07']
+                metadata += [f'cases/{city}_{system}_R07' for city in ('tokyo','osaka','kyoto','nagoya')
+                             for system in ('W','S','RC')]
+            else:
+                stems = ['river_demo' if model == 'river' else 'seto_ohashi']
+                metadata = [stems[0] + '_manifest']
+            outputs = [f'output/review/{stem}.json' for stem in metadata]
+            for stem in stems:
+                outputs.extend((f'STEP/{stem}.step', f'STEP/{stem}.step.json', f'GLB/{stem}.glb'))
+            for section, names in [('sources', source_names), ('artifacts', outputs)]:
+                current = _hashes(root, sorted(names))
+                for name, actual in current.items():
+                    if previous[section].get(name) != actual:
+                        raise ValueError(f'Native {section} differs from the completed release: {name}')
+                result[section].update(current)
+            continue
         contract = native_model_contract(model)
         paths = [contract['manifest'], *contract['artifacts']]
         try:
@@ -460,6 +525,11 @@ def check_scope(root: Path, previous: dict, models: tuple[str, ...], *, refresh:
             continue
         if path not in current or previous['artifacts'].get(path) != digest(root/path):
             raise ValueError(f'Unselected CAD artifact changed: {path}; restore it or regenerate its model.')
+
+
+def _validation_reports(root: Path):
+    return sorted(path.relative_to(root).as_posix()
+                  for path in (root/'output/review').glob('*validation*.json'))
 
 
 def _output_paths(root: Path) -> list[str]:
@@ -690,6 +760,7 @@ def regenerate(models: tuple[str, ...], *, refresh: bool = False, drawings_only:
         check_scope(root, previous or {}, models, refresh=refresh)
     source_snapshot = _hashes(root, source_paths(root))
     output_snapshot = _hashes(root, _output_paths(root))
+    reports_before = _hashes(root, _validation_reports(root)) if drawings_only else {}
     gate_snapshot = (root/RELEASE).read_bytes() if (root/RELEASE).is_file() else None
     commands = [] if refresh else generation_commands(models, drawings_only=drawings_only)
     with staged_tree(root, keep_failed=True) as stage:
@@ -744,6 +815,15 @@ def regenerate(models: tuple[str, ...], *, refresh: bool = False, drawings_only:
             for path in changed:
                 if artifact_model(path) not in models:
                     raise ValueError(f'Scoped generation changed an unselected output: {path}')
+        if drawings_only:
+            # Reports with embedded DXF/PDF hashes must travel with the drawings.
+            # They remain outside the release hash catalog (some record run times).
+            for path in _validation_reports(stage):
+                if digest(stage/path) != reports_before.get(path):
+                    current = digest(root/path) if (root/path).is_file() else None
+                    if current != reports_before.get(path):
+                        raise RuntimeError(f'CAD validation report changed during staging: {path}')
+                    changed.append(path)
         (stage/RELEASE).write_text(json.dumps(candidate, ensure_ascii=False, indent=2)+'\n')
         promote_outputs(root, stage, changed)
     print(json.dumps(verify(root), ensure_ascii=False), flush=True)
@@ -758,7 +838,7 @@ def main() -> None:
                         help='Run one read-only CI group from the complete validation catalog.')
     parser.add_argument('--refresh-validation', action='store_true', help='Revalidate unchanged saved CAD after pipeline/check-only changes; generation and analysis changes are rejected.')
     parser.add_argument('--model', choices=['all', *MODELS], action='append', help='Model to regenerate or development-validate; repeat for shared dependencies. Regeneration defaults to all.')
-    parser.add_argument('--drawings-only', action='store_true', help='Regenerate selected Tokyo landmark drawings, reusing strictly verified unchanged native artifacts.')
+    parser.add_argument('--drawings-only', action='store_true', help='Regenerate selected house, river, bridge or Tokyo landmark drawings, reusing strictly verified unchanged native artifacts.')
     parser.add_argument('--dry-run', action='store_true', help='Print selected generation commands without changing any files.')
     args = parser.parse_args()
     if sum((args.regenerate, args.validate, args.validate_model, args.refresh_validation)) != 1:
@@ -772,8 +852,8 @@ def main() -> None:
     if args.drawings_only and not args.regenerate:
         parser.error('--drawings-only applies only to --regenerate.')
     models = tuple(MODELS if not args.model or 'all' in args.model else [model for model in MODELS if model in args.model])
-    if args.drawings_only and (not models or not set(models).issubset(TOWER_MODELS)):
-        parser.error('--drawings-only requires --model tokyo-tower and/or --model tokyo-skytree.')
+    if args.drawings_only and (not models or not set(models).issubset(DRAWING_MODELS)):
+        parser.error('--drawings-only requires explicit house, river, seto-ohashi or Tokyo landmark models.')
     if args.dry_run:
         if args.validate_model:
             validators, tests = development_commands(models)

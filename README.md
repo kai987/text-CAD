@@ -46,6 +46,8 @@ npm run build
 npm run preview
 ```
 
+在 `web` 中运行 `npm run preview` 可直接查看已生成的 `web/dist`。构建时会显示 256 MiB 发布容量上限、剩余空间和占用变化最大的文件。默认对比上一次通过校验的本地构建；CI 使用上一次成功推送到 main 时保存的容量记录。首次运行时建立基线。
+
 ## 开发用模型检查与桥梁显示
 
 `.venv/bin/python src/cad_pipeline.py --validate-model --model seto-ohashi` 在临时副本中运行所选模型及公共基础测试；`--dry-run`可查看范围。该模式不更新生产发布记录，发布前仍保留完整验证。[三语使用说明](docs/cad_development_validation.md)

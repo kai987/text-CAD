@@ -13,24 +13,24 @@
   },
   "artifacts": {
     "DXF/seto_ohashi_plan.dxf": {
-      "sha256": "f2724cf75ab004ed259446207702bc465e7d42908f7426a7f945358676e98fd4",
-      "bytes": 117458
+      "sha256": "814dc0635ccb162a24420362cf3a8cf4b96fab9a78a33f59dcfdcb9b761a6959",
+      "bytes": 117470
     },
     "output/svg/seto_ohashi_plan.svg": {
       "sha256": "f455c803e9b1a128290198718f7beb65a8bd2494df4f3a835ec1916cc2e34c1d",
       "bytes": 36874
     },
     "DXF/seto_ohashi_elevation.dxf": {
-      "sha256": "df7fb04b37a8b95e8ddd2fd2adb6459462c3b7fe0f06d9b354e18b14fefdef6b",
-      "bytes": 362974
+      "sha256": "347ba88518d5bf2028bf645b093d0eb5dc4dc95e0fc0dfcbbebd50455ec91332",
+      "bytes": 362976
     },
     "output/svg/seto_ohashi_elevation.svg": {
       "sha256": "ed9e76c7d4a51a86864d6ed72524d416ef43e569ddc2d0164182c688ce19bdcd",
       "bytes": 180339
     },
     "DXF/seto_ohashi_section.dxf": {
-      "sha256": "c1729b9e0b68ecef79dbe8de902ac0ed26e88673adf0f0d6a5e6386e38b975d1",
-      "bytes": 100725
+      "sha256": "2e4fc139ff7cc44118e886df24de0b612239cf484b118bc2844e1d942c3e52db",
+      "bytes": 100717
     },
     "output/svg/seto_ohashi_section.svg": {
       "sha256": "216783b242e923ea39b07fc71f6599a36f2a7b999c28d72769409937cbad54d7",

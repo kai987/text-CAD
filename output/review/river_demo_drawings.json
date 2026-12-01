@@ -10,16 +10,16 @@
   },
   "artifacts": {
     "DXF/river_demo_plan.dxf": {
-      "sha256": "06926cfc5da4fbe2d23dbb5787f5eab6d28e9d894d5b3d3b51a4d6e06212127e",
-      "bytes": 112489
+      "sha256": "a602f6097afec34a3888a380a4602f92900fa67d2bba6470fcdad0f0757ef887",
+      "bytes": 112501
     },
     "output/svg/river_demo_plan.svg": {
       "sha256": "540038ace2d9ee8e7e474bfc66a4456ca85c0f1686c06f3bae35f4302a49f2bd",
       "bytes": 29869
     },
     "DXF/river_demo_section.dxf": {
-      "sha256": "a6c95211d59e2a84b3e3d6ca16715174b87cc69d35ea8144fec9bf90edb90ac3",
-      "bytes": 73984
+      "sha256": "9d9312a651d8158e5eaee93b2cf5afcfc0f78e06d700a801d038d118a050bab6",
+      "bytes": 73996
     },
     "output/svg/river_demo_section.svg": {
       "sha256": "68b3a1192d234028811df044c39ffed9f11b59b4a120ad3fb26a4d76280b925b",

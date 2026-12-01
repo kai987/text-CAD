@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461352.1294444446
+2461376.7275
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461352.1294444446
+2461376.7275
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{0D63B18D-77CB-4C6A-841E-2F8271109B1D}
+{B1E59FBF-7FE5-49EA-ACD4-6FDD32DC8178}
   9
 $VERSIONGUID
   2
-{90EFAA0D-308D-466F-B183-FBA031C12F40}
+{4F60A4C3-2F1C-4F4E-A127-B026CFDD63DF}
   9
 $EXTNAMES
 290
@@ -3471,7 +3471,7 @@ AcDbSymbolTableRecord
 100
 AcDbTextStyleTableRecord
   2
-SETO_UNICODE
+kst32b
  70
 0
  40
@@ -5991,7 +5991,7 @@ AcDbText
   1
 瀬戸大橋 / 南北備讃瀬戸大橋
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6029,7 +6029,7 @@ AcDbText
   1
 橋梁全体平面図 / 橋軸X・横断Y
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6067,7 +6067,7 @@ AcDbText
   1
 BRIDGE-R05  |  A3  |  1:10000  |  単位 mm  |  外観参考図
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6135,7 +6135,7 @@ AcDbText
   1
 公表値と実景を参照 / 未測量・未計算 / NOT FOR CONSTRUCTION
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6173,7 +6173,7 @@ AcDbText
   1
 text-CAD  2026-11-07  PLAN
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6345,7 +6345,7 @@ AcDbText
   1
 01 対象範囲と公表寸法
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6383,7 +6383,7 @@ AcDbText
   1
 北：274,000 + 990,000 + 274,000 = 1,538,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6421,7 +6421,7 @@ AcDbText
   1
 南：274,000 + 1,100,000 + 274,000 = 1,648,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6459,7 +6459,7 @@ AcDbText
   1
 BB4Aは一つの共用アンカレイジ。接続区間は49,000 mm。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6497,7 +6497,7 @@ AcDbText
   1
 橋端間3,333,800 mm：公表区間1611+1723 mとの丸め差。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6535,7 +6535,7 @@ AcDbText
   1
 A-A：北橋中央径間。下層電車は4両×2編成を投影表示。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6573,7 +6573,7 @@ AcDbText
   1
 車・船・電車はt=0の静止位置。経路・速度は説明用の仮定。
   7
-SETO_UNICODE
+kst32b
  11
 222.0
  21
@@ -6611,7 +6611,7 @@ AcDbText
   1
 車両（1:100）
   7
-SETO_UNICODE
+kst32b
  11
 224.0
  21
@@ -6649,7 +6649,7 @@ AcDbText
   1
 遊覧船（1:500）
   7
-SETO_UNICODE
+kst32b
  11
 316.0
  21
@@ -6895,7 +6895,7 @@ AcDbText
   1
 車体・船体・速度・配置は説明用の仮定。Webのみ移動し、CADは静止。
   7
-SETO_UNICODE
+kst32b
  11
 222.0
  21
@@ -6933,7 +6933,7 @@ AcDbText
   1
 参照：JB本四高速 / 川崎製鉄技報。自動車24台・遊覧船4隻・電車2編成は説明用の配置。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -7141,7 +7141,7 @@ AcDbMText
   1
 1538000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -7393,7 +7393,7 @@ AcDbMText
   1
 1648000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -7645,7 +7645,7 @@ AcDbMText
   1
 3333800
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -7897,7 +7897,7 @@ AcDbMText
   1
 4500
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -8149,7 +8149,7 @@ AcDbMText
   1
 24000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -13337,7 +13337,7 @@ AcDbText
   1
 遊覧船：中央径間を横断（仮定）
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -13543,7 +13543,7 @@ AcDbText
   1
 北備讃瀬戸大橋
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -13749,7 +13749,7 @@ AcDbText
   1
 南備讃瀬戸大橋
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -13929,7 +13929,7 @@ AcDbText
   1
 BB1A
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -13993,7 +13993,7 @@ AcDbText
   1
 BB2P
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14057,7 +14057,7 @@ AcDbText
   1
 BB3P
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14121,7 +14121,7 @@ AcDbText
   1
 BB4A
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14185,7 +14185,7 @@ AcDbText
   1
 BB5P
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14249,7 +14249,7 @@ AcDbText
   1
 BB6P
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14313,7 +14313,7 @@ AcDbText
   1
 BB7A
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14377,7 +14377,7 @@ AcDbText
   1
 A
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14415,7 +14415,7 @@ AcDbText
   1
 A
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14453,7 +14453,7 @@ AcDbText
   1
 N / 与島側
   7
-SETO_UNICODE
+kst32b
  11
 -1610700.0
  21
@@ -14489,7 +14489,7 @@ AcDbText
   1
 S / 坂出・番の州側
   7
-SETO_UNICODE
+kst32b
  11
 1413100.0
  21
@@ -16279,7 +16279,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.389931+00:00
+1.4.4 @ 2026-12-01T08:27:36.826460+00:00
   0
 VISUALSTYLE
   5
@@ -23029,7 +23029,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.470672+00:00
+1.4.4 @ 2026-12-01T08:27:36.903601+00:00
   0
 ENDSEC
   0

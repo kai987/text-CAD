@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461352.1294444446
+2461376.727511574
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461352.1294444446
+2461376.727511574
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{916C0AAE-4C7F-475D-BD97-09C3058DE685}
+{4653A08D-EFAB-4AF6-980F-945DA900C151}
   9
 $VERSIONGUID
   2
-{DBF3D12E-BB2C-47EF-810C-5A67B33CE4D1}
+{CCED74C3-0DCC-4444-A334-8DF168926D3E}
   9
 $EXTNAMES
 290
@@ -3471,7 +3471,7 @@ AcDbSymbolTableRecord
 100
 AcDbTextStyleTableRecord
   2
-SETO_UNICODE
+kst32b
  70
 0
  40
@@ -6091,7 +6091,7 @@ AcDbText
   1
 瀬戸大橋 / 南北備讃瀬戸大橋
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6129,7 +6129,7 @@ AcDbText
   1
 A-A 横断面 1:250 / BB4A通過部 1:750 / 軌頂詳細 1:20
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6167,7 +6167,7 @@ AcDbText
   1
 BRIDGE-R05  |  A3  |  1:250  |  単位 mm  |  外観参考図
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6235,7 +6235,7 @@ AcDbText
   1
 公表値と実景を参照 / 未測量・未計算 / NOT FOR CONSTRUCTION
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6273,7 +6273,7 @@ AcDbText
   1
 text-CAD  2026-11-07  SECTION
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6417,7 +6417,7 @@ AcDbText
   1
 断面 X=-793,500 mm / 北橋中央径間
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6455,7 +6455,7 @@ AcDbText
   1
 上層 T.P.+85,065 / 下層 T.P.+72,065 mm（近似）
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6493,7 +6493,7 @@ AcDbText
   1
 車両高5,300・架線高5,400 mmは軌頂からの仮定。
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6531,7 +6531,7 @@ AcDbText
   1
 横桁を1,200 mm下げ、車輪との干渉を解消。
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6569,7 +6569,7 @@ AcDbText
   1
 公表値：主桁間30m・桁高13m・ケーブル間35m。
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6607,7 +6607,7 @@ AcDbText
   1
 車両限界・動揺・電気離隔の法定照査は未実施。
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6749,7 +6749,7 @@ AcDbText
   1
 実際の経路・地盤・安全性を保証する断面図ではない。
   7
-SETO_UNICODE
+kst32b
  11
 249.0
  21
@@ -6891,7 +6891,7 @@ AcDbText
   1
 軌頂詳細 1:20（仮定）
   7
-SETO_UNICODE
+kst32b
  11
 249.0
  21
@@ -6929,7 +6929,7 @@ AcDbText
   1
 寸法はレール頂と下層床上面との差。
   7
-SETO_UNICODE
+kst32b
  11
 343.0
  21
@@ -6967,7 +6967,7 @@ AcDbText
   1
 開口は説明用の仮定。
   7
-SETO_UNICODE
+kst32b
  11
 343.0
  21
@@ -7005,7 +7005,7 @@ AcDbText
   1
 原図のアンカレイジを
   7
-SETO_UNICODE
+kst32b
  11
 343.0
  21
@@ -7043,7 +7043,7 @@ AcDbText
   1
 再現する施工図ではない。
   7
-SETO_UNICODE
+kst32b
  11
 343.0
  21
@@ -7185,7 +7185,7 @@ AcDbText
   1
 BB4A外形 1:2000
   7
-SETO_UNICODE
+kst32b
  11
 149.0
  21
@@ -7393,7 +7393,7 @@ AcDbMText
   1
 35000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -7645,7 +7645,7 @@ AcDbMText
   1
 30000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -7897,7 +7897,7 @@ AcDbMText
   1
 22500
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -8151,7 +8151,7 @@ AcDbMText
   1
 13000
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
@@ -8407,7 +8407,7 @@ AcDbMText
   1
 5300
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
@@ -8663,7 +8663,7 @@ AcDbMText
   1
 11880
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
@@ -8919,7 +8919,7 @@ AcDbMText
   1
 420
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
@@ -9173,7 +9173,7 @@ AcDbMText
   1
 79000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -9425,7 +9425,7 @@ AcDbMText
   1
 53000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
@@ -9679,7 +9679,7 @@ AcDbMText
   1
 86000
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
@@ -11535,7 +11535,7 @@ AcDbText
   1
 上層：道路4車線
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -11573,7 +11573,7 @@ AcDbText
   1
 在来線（複線）
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -11611,7 +11611,7 @@ AcDbText
   1
 新幹線の留保空間
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -11649,7 +11649,7 @@ AcDbText
   1
 A-A
   7
-SETO_UNICODE
+kst32b
  11
 -18000.0
  21
@@ -12405,7 +12405,7 @@ AcDbText
   1
 BB4A：下層鉄道の通過断面
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -12443,7 +12443,7 @@ AcDbText
   1
 通行有効高さ 11,880 mm（仮定）
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -12481,7 +12481,7 @@ AcDbText
   1
 V底 T.P.+52,500 mm
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -12519,7 +12519,7 @@ AcDbText
   1
 下部省略 / 中央Y=-5,500 mm
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -14363,7 +14363,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.779388+00:00
+1.4.4 @ 2026-12-01T08:27:37.185795+00:00
   0
 VISUALSTYLE
   5
@@ -21113,7 +21113,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.788247+00:00
+1.4.4 @ 2026-12-01T08:27:37.194842+00:00
   0
 ENDSEC
   0

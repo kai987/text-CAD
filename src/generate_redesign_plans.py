@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from shutil import copyfile
+from lib.drawing_font import DXF_CJK_STYLE
 from lib.jp_sheet import add_paper_layout, draw_pdf_sheet
 
 from reportlab.pdfgen import canvas
@@ -18,7 +19,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def stairs(g,n):
-    d=dimensions();x,y=d['sx'],d['sy'];sw=P.stair_width;t=P.internal_wall
+    d=dimensions(P);x,y=d['sx'],d['sy'];sw=P.stair_width;t=P.internal_wall
     run=(P.risers//2-1)*P.tread
     for side in (0,sw+t):
         if n==1 and side==sw+t:continue  # Upper flight is overhead above storage.
@@ -34,8 +35,8 @@ def stairs(g,n):
     end=path[-1]
     for offset in (-80,80):g.line(end,(end[0]+offset,end[1]+160),'STAIR')
     g.text('階段 UP' if n==1 else '階段 DOWN',(x+950,y+run+730),175)
-    g.text('16R x 175 / T260',(x+950,y+run+430),125)
-    g.text('W900 / 踊場900',(x+950,y+run+190),125)
+    g.text(f'{P.risers}R x {P.storey_height/P.risers:g} / T{P.tread:g}',(x+950,y+run+430),125)
+    g.text(f'W{sw:g} / 踊場{P.stair_landing:g}',(x+950,y+run+190),125)
 
 
 def draw(g,f):
@@ -91,7 +92,7 @@ def draw(g,f):
                 shown=s if f.number==2 and door.id in ('D21','D23') and not P.bedroom_sliders_open else parked
                 g.line((a-face_offset,shown),(a-face_offset,shown+w),'DOOR')
                 label=(a-450,s+w/2)
-                if door.id=='D04':label=(a+450,s+300)
+                if door.id=='D04':label=(a+450,s+110)
             g.text(f'{door.id} / {w:.0f} 引戸',label,125)
         else:
             g.line((s,a),(s,a+door.direction*w),'DOOR')
@@ -100,18 +101,18 @@ def draw(g,f):
     for r in f.rooms:
         if r.id=='stairs':continue
         x,y=r.label
-        if r.id=='under_stairs':
-            g.text(r.name,(x,y+180),175);g.text(f'{r.area:.2f} m2',(x,y-25),125);g.text('800 x 1760',(x,y-220),125);continue
         if r.id=='wc_hall':
             g.text(r.name,(x,y+125),175);g.text(f'{r.area:.2f} m2',(x,y-125),125);continue
         if r.id=='closet':
             g.text(r.name,(750,3520),175);g.text(f'{r.area:.2f} m2',(1600,3520),125);g.text(r.size_note,(1300,3650),125);continue
-        g.text(r.name,(x,y+180),175)
+        # Narrow annotations to fit the small rooms with LibreCAD's stroke font.
+        width = .70 if r.id in ('under_stairs','wc') else 1.0
+        g.text(r.name,(x,y+180),175,dxf_width=width)
         g.text(f'{r.area:.2f} m2',(x,y-25),125)
         if r.id not in ('ldk','hall'):
-            g.text(r.size_note,(x,y-220),125)
+            g.text(r.size_note,(x,y-220),125,dxf_width=width)
     stairs(g,f.number)
-    d=dimensions()
+    d=dimensions(P)
     if f.number==1:
         g.dim((0,0),(P.width,0),(0,-650))
         g.dim((d['bathr']+100,d['ym']),(d['wcl']-100,d['ym']),(0,P.depth+350))
@@ -139,11 +140,11 @@ def main():
     c.setTitle('R22 under-stair storage and four-person furnishings - engineering pending');c.setAuthor('text-to-CAD')
     for n in (1,2):
         f=floor_plan(n,canonical(P));draw_pdf_sheet(c,f)
-        g=Drawing(c);g.mirror_width=P.width if P.mirror_layout else None;g.ox=37*mm;g.oy=76*mm
+        g=Drawing(c, font_style=DXF_CJK_STYLE);g.mirror_width=P.width if P.mirror_layout else None;g.ox=37*mm;g.oy=76*mm
         g.doc.ezdxf_metadata()['REVISION']=REVISION
         g.doc.ezdxf_metadata()['SCOPE']='住宅参考計画に東京都共通製図規定を準用。R22階段下収納・4人家具・構造計算と法規適合は未検証。'
         draw(g,f)
-        add_paper_layout(g.doc,f)
+        add_paper_layout(g.doc,f,font_style=g.font_style)
         source=ROOT/f'DXF/house_redesign_R10_{n}f.dxf'
         g.doc.saveas(source)
         copyfile(source,ROOT/f'DXF/house_{n}f_plan.dxf')

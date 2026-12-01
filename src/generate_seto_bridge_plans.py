@@ -10,7 +10,6 @@ import hashlib
 import html
 import json
 import math
-import os
 from pathlib import Path
 
 import ezdxf
@@ -21,6 +20,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from lib.drawing_font import DXF_CJK_STYLE, FONT
 from lib.seto_bridge_geometry import (
     MODEL_ID, REVISION, parameters, bridges, stations, cable_z, component_specs, tower_column_outline,
     shared_anchor_profile,
@@ -28,7 +28,6 @@ from lib.seto_bridge_geometry import (
 from lib.seto_bridge_activity import activity_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
-FONT = Path(os.environ.get('TEXT_CAD_CJK_FONT', '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'))
 SOURCES = ['src/lib/seto_bridge_geometry.py', 'src/lib/seto_bridge_activity.py', 'src/generate_seto_bridge_plans.py']
 LAYERS = {
     'environment': 'D-BGD-SEAS', 'foundations': 'D-STR-BASE', 'towers': 'D-STR-TOWR',
@@ -52,7 +51,7 @@ class BridgeDrawing:
         self.doc.header['$MEASUREMENT'] = 1
         self.doc.header['$DIMASSOC'] = 2
         self.doc.header['$LWDISPLAY'] = True
-        self.doc.styles.new('SETO_UNICODE', dxfattribs={'font': 'Arial Unicode.ttf'})
+        self.doc.styles.new(DXF_CJK_STYLE, dxfattribs={'font': FONT.name})
         self.doc.appids.new('SETO_PART')
         for key, layer in LAYERS.items():
             self.doc.layers.new(layer, dxfattribs={'color': 7, 'lineweight': 13 if key in ('axis', 'text', 'dimension') else 25})
@@ -88,7 +87,7 @@ class BridgeDrawing:
         self.labels.append(value)
         self.operations.append(dict(kind='text', points=point, text=value, height=height, align=align))
         item = self.layout.add_text(value, dxfattribs={'layer': LAYERS['sheet_text'], 'height': height,
-            'style': 'SETO_UNICODE', 'color': 7})
+            'style': DXF_CJK_STYLE, 'color': 7})
         item.set_placement(point, align={'left': TextEntityAlignment.MIDDLE_LEFT,
             'center': TextEntityAlignment.MIDDLE_CENTER, 'right': TextEntityAlignment.MIDDLE_RIGHT}[align])
 
@@ -101,6 +100,8 @@ class BridgeDrawing:
             closed=closed, color=color, fill=fill, width=width))
 
     def line(self, a, b, group='axis', color=INK, width=.12, name=None):
+        if tuple(a) == tuple(b):  # A transverse member seen end-on has no visible axis.
+            return
         self.poly([a, b], group, color=color, width=width, name=name)
 
     def rect(self, bounds, group='truss', color=INK, fill=None, width=.12, name=None):
@@ -110,7 +111,7 @@ class BridgeDrawing:
     def text(self, value, point, height=3, align='left'):
         self.labels.append(value)
         item = self.msp.add_text(value, dxfattribs={'layer': LAYERS['text'], 'height': height*self.scale,
-            'style': 'SETO_UNICODE', 'color': 7})
+            'style': DXF_CJK_STYLE, 'color': 7})
         item.set_placement(self.model_point(point), align=TextEntityAlignment.MIDDLE_CENTER
             if align == 'center' else TextEntityAlignment.MIDDLE_LEFT)
         self.operations.append(dict(kind='text', points=self.paper_point(point), text=value, height=height, align=align))
@@ -123,7 +124,7 @@ class BridgeDrawing:
                 'dimtxt': 3*self.scale, 'dimasz': 1.2*self.scale, 'dimgap': .7*self.scale,
                 'dimexo': .6*self.scale, 'dimexe': .8*self.scale, 'dimdec': 0,
                 'dimlfac': 1, 'dimlunit': 2, 'dimtad': 1, 'dimtsep': 44,
-                'dimclrd': 7, 'dimclre': 7, 'dimclrt': 7, 'dimtxsty': 'SETO_UNICODE'},
+                'dimclrd': 7, 'dimclre': 7, 'dimclrt': 7, 'dimtxsty': DXF_CJK_STYLE},
             dxfattribs={'layer': LAYERS['dimension'], 'color': 7})
         dim.render()
         for entity in self.doc.blocks.get(dim.dimension.dxf.geometry):

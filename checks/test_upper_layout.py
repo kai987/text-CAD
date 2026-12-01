@@ -2,7 +2,8 @@
 import sys
 import unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
 from lib.house_plan import P, floor_plan
 from lib.house_geometry import G, door_group, wall_groups
 from lib.house_redesign_plan import dimensions, hall_basin_bounds
@@ -13,6 +14,34 @@ from shapely.geometry import box
 
 
 class UpperLayoutTests(unittest.TestCase):
+    def test_saved_floor_labels_use_japanese_stroke_font_and_editable_text(self):
+        import ezdxf
+        for floor in (1, 2):
+            doc = ezdxf.readfile(ROOT / f'DXF/house_{floor}f_plan.dxf')
+            style = doc.styles.get('kst32b')
+            self.assertTrue(style.dxf.font.lower().endswith('.ttf'))
+            for space in (doc.modelspace(), doc.layouts.get('JP_A3_1_50')):
+                labels = list(space.query('TEXT'))
+                self.assertTrue(labels)
+                self.assertTrue(all(e.dxf.style == style.dxf.name for e in labels))
+
+    def test_stair_labels_follow_variant_geometry(self):
+        from dataclasses import replace
+        from unittest.mock import Mock, patch
+        import generate_redesign_plans as plans
+        variant = replace(plans.P, tread=280, risers=16, storey_height=2880,
+                          stair_width=920, stair_landing=960)
+        drawing = Mock()
+        floor = floor_plan(1, canonical(variant))
+        with patch.object(plans, 'P', variant):
+            plans.draw(drawing, floor)
+        labels = [entry.args[0] for entry in drawing.text.call_args_list]
+        self.assertIn('16R x 180 / T280', labels)
+        self.assertIn('W920 / 踊場960', labels)
+        self.assertIn('820 × 1900', labels)
+        stair_lines = [entry.args for entry in drawing.line.call_args_list if entry.args[2] == 'STAIR']
+        self.assertEqual(stair_lines[1][0][1] - stair_lines[0][0][1], 280)
+
     def test_bath_fills_clear_room_span_and_shower_is_at_east_south_corner(self):
         from lib.fixture_geometry import fixture_group
         floor=floor_plan(1);bath=next(r for r in floor.rooms if r.id=='bath')

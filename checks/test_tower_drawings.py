@@ -57,7 +57,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
                     doc=ezdxf.readfile(ROOT/f'DXF/{stem}_{view}.dxf')
                     self.assertFalse(doc.audit().has_errors)
                     self.assertTrue(list(doc.modelspace().query('TEXT')))
-                    self.assertEqual(doc.styles.get('TOWER_UNICODE').dxf.font,'Arial Unicode.ttf')
+                    self.assertEqual(doc.styles.get('kst32b').dxf.font,doc.ezdxf_metadata()['TEXT_FONT'])
                     for entity in doc.modelspace():
                         self.assertIn(entity.dxf.color,(7,256))
                         self.assertFalse(entity.dxf.hasattr('true_color'))
@@ -410,6 +410,25 @@ class TowerProjectionTests(unittest.TestCase):
         sys.path.insert(0,str(ROOT/'src'))
         import generate_tower_plans
         cls.module=generate_tower_plans
+
+    def test_overview_combines_exact_outlines_and_roundtrips_both_part_ids(self):
+        import tempfile
+        from unittest.mock import patch
+        with patch.object(self.module, 'FONT', Path('AlternateCJK.ttf')):
+            drawing = self.module.TowerDrawing('tokyo-tower', 'plan', 500, (130,157))
+        self.assertEqual(drawing.doc.styles.get('kst32b').dxf.font, 'AlternateCJK.ttf')
+        def outline(d):
+            for part in ('front', 'rear'):
+                d.poly([(0, 0), (1, 2), (2, 0)], part=part)
+            d.poly([(0, 0), (1, 2.01), (2, 0)], part='offset')
+        with patch.object(self.module, 'draw_components', outline):
+            self.module.draw_overview(drawing)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'overview.dxf'
+            drawing.doc.saveas(path)
+            entities = ezdxf.readfile(path).modelspace().query('LWPOLYLINE')
+            self.assertEqual([[tag.value for tag in e.get_xdata('TOWER_PART')] for e in entities],
+                             [['front', 'rear'], ['offset']])
 
     def test_built_up_overview_keeps_real_hole_contours_without_tessellation_or_solid_fill(self):
         from lib.tower_geometry import component_specs

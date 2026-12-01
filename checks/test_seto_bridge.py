@@ -44,6 +44,14 @@ def portable_fingerprint(rows):
 
 
 class SetoBridgeTests(unittest.TestCase):
+    def test_saved_elevation_has_no_collapsed_member_axes(self):
+        import ezdxf
+        doc = ezdxf.readfile(Path(__file__).resolve().parents[1] / 'DXF/seto_ohashi_elevation.dxf')
+        axes = [e for e in doc.modelspace().query('LWPOLYLINE') if e.has_xdata('SETO_PART')]
+        self.assertTrue(axes)
+        for e in axes:
+            self.assertGreater(len(set(map(tuple, e.get_points('xy')))), 1, e.get_xdata('SETO_PART'))
+
     def test_published_span_chains_and_shared_anchor_spacing(self):
         p=parameters();n,s=bridges(p)
         self.assertEqual(n['end']-n['start'],1538000)

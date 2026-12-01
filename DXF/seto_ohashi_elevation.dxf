@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461352.1294444446
+2461376.7275
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461352.1294444446
+2461376.727511574
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-729
+631
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3FD630AE-B319-463E-A014-FAAEAB3B9DEE}
+{A0BE3713-D7E3-472D-9831-1BDF59B531D5}
   9
 $VERSIONGUID
   2
-{9C076B7F-54ED-4874-A29F-D979BC9CF408}
+{91A97C14-BFB8-4C55-826D-F617BF20BDFE}
   9
 $EXTNAMES
 290
@@ -1377,7 +1377,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-725
+62D
 330
 8
 100
@@ -3471,7 +3471,7 @@ AcDbSymbolTableRecord
 100
 AcDbTextStyleTableRecord
   2
-SETO_UNICODE
+kst32b
  70
 0
  40
@@ -3561,7 +3561,7 @@ SETO_PART
   0
 APPID
   5
-726
+62E
 330
 3
 100
@@ -3575,7 +3575,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-727
+62F
 330
 3
 100
@@ -5401,7 +5401,7 @@ A0
   0
 BLOCK_RECORD
   5
-64E
+556
 330
 9
 100
@@ -5421,7 +5421,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-65D
+565
 330
 9
 100
@@ -5441,7 +5441,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-66D
+575
 330
 9
 100
@@ -5461,7 +5461,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-67C
+584
 330
 9
 100
@@ -5481,7 +5481,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-68C
+594
 330
 9
 100
@@ -5501,7 +5501,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-6C8
+5D0
 330
 9
 100
@@ -5521,7 +5521,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-6D7
+5DF
 330
 9
 100
@@ -5541,7 +5541,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-704
+60C
 330
 9
 100
@@ -5561,7 +5561,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-713
+61B
 330
 9
 100
@@ -6071,7 +6071,7 @@ AcDbText
   1
 瀬戸大橋 / 南北備讃瀬戸大橋
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6109,7 +6109,7 @@ AcDbText
   1
 橋梁全体側面図1:10000（鉛直倍率なし） / 主塔正面1:2000・参考
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6147,7 +6147,7 @@ AcDbText
   1
 BRIDGE-R05  |  A3  |  1:10000  |  単位 mm  |  外観参考図
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6215,7 +6215,7 @@ AcDbText
   1
 公表値と実景を参照 / 未測量・未計算 / NOT FOR CONSTRUCTION
   7
-SETO_UNICODE
+kst32b
  11
 17.0
  21
@@ -6253,7 +6253,7 @@ AcDbText
   1
 text-CAD  2026-11-07  ELEVATION
   7
-SETO_UNICODE
+kst32b
  72
 2
  11
@@ -6269,7 +6269,7 @@ AcDbText
   0
 VIEWPORT
   5
-69A
+5A2
 330
 9D
 100
@@ -6373,7 +6373,7 @@ AcDbViewport
   0
 TEXT
   5
-69B
+5A3
 330
 9D
 100
@@ -6397,7 +6397,7 @@ AcDbText
   1
 全体側面図：模型の橋面はBB4Aから両側へ約1%低下。北側勾配は南側の対称仮定。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6411,7 +6411,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-69C
+5A4
 330
 9D
 100
@@ -6439,7 +6439,7 @@ AcDbPolyline
   0
 TEXT
   5
-69D
+5A5
 330
 9D
 100
@@ -6463,7 +6463,7 @@ AcDbText
   1
 公式の支配寸法
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -6477,7 +6477,7 @@ AcDbText
   0
 TEXT
   5
-69E
+5A6
 330
 9D
 100
@@ -6501,7 +6501,7 @@ AcDbText
   1
 北橋・中央径間
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6515,7 +6515,7 @@ AcDbText
   0
 TEXT
   5
-69F
+5A7
 330
 9D
 100
@@ -6539,7 +6539,7 @@ AcDbText
   1
 990,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6553,7 +6553,7 @@ AcDbText
   0
 TEXT
   5
-6A0
+5A8
 330
 9D
 100
@@ -6577,7 +6577,7 @@ AcDbText
   1
 南橋・中央径間
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6591,7 +6591,7 @@ AcDbText
   0
 TEXT
   5
-6A1
+5A9
 330
 9D
 100
@@ -6615,7 +6615,7 @@ AcDbText
   1
 1,100,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6629,7 +6629,7 @@ AcDbText
   0
 TEXT
   5
-6A2
+5AA
 330
 9D
 100
@@ -6653,7 +6653,7 @@ AcDbText
   1
 北橋・主塔頂高
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6667,7 +6667,7 @@ AcDbText
   0
 TEXT
   5
-6A3
+5AB
 330
 9D
 100
@@ -6691,7 +6691,7 @@ AcDbText
   1
 T.P. +184,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6705,7 +6705,7 @@ AcDbText
   0
 TEXT
   5
-6A4
+5AC
 330
 9D
 100
@@ -6729,7 +6729,7 @@ AcDbText
   1
 南橋・主塔頂高
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6743,7 +6743,7 @@ AcDbText
   0
 TEXT
   5
-6A5
+5AD
 330
 9D
 100
@@ -6767,7 +6767,7 @@ AcDbText
   1
 T.P. +194,000 mm
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6781,7 +6781,7 @@ AcDbText
   0
 TEXT
   5
-6A6
+5AE
 330
 9D
 100
@@ -6805,7 +6805,7 @@ AcDbText
   1
 北橋・主ケーブル径
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6819,7 +6819,7 @@ AcDbText
   0
 TEXT
   5
-6A7
+5AF
 330
 9D
 100
@@ -6843,7 +6843,7 @@ AcDbText
   1
 998 mm（被覆を除く）
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6857,7 +6857,7 @@ AcDbText
   0
 TEXT
   5
-6A8
+5B0
 330
 9D
 100
@@ -6881,7 +6881,7 @@ AcDbText
   1
 南橋・主ケーブル径
   7
-SETO_UNICODE
+kst32b
  11
 22.0
  21
@@ -6895,7 +6895,7 @@ AcDbText
   0
 TEXT
   5
-6A9
+5B1
 330
 9D
 100
@@ -6919,7 +6919,7 @@ AcDbText
   1
 1,062 mm（被覆を除く）
   7
-SETO_UNICODE
+kst32b
  11
 107.0
  21
@@ -6933,7 +6933,7 @@ AcDbText
   0
 TEXT
   5
-6AA
+5B2
 330
 9D
 100
@@ -6957,7 +6957,7 @@ AcDbText
   1
 主塔正面図（参考）1:2000
   7
-SETO_UNICODE
+kst32b
  11
 222.0
  21
@@ -6971,7 +6971,7 @@ AcDbText
   0
 VIEWPORT
   5
-6E5
+5ED
 330
 9D
 100
@@ -7075,7 +7075,7 @@ AcDbViewport
   0
 TEXT
   5
-6E6
+5EE
 330
 9D
 100
@@ -7099,7 +7099,7 @@ AcDbText
   1
 北橋・3P型
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -7115,7 +7115,7 @@ AcDbText
   0
 VIEWPORT
   5
-721
+629
 330
 9D
 100
@@ -7219,7 +7219,7 @@ AcDbViewport
   0
 TEXT
   5
-722
+62A
 330
 9D
 100
@@ -7243,7 +7243,7 @@ AcDbText
   1
 南橋・5P型
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -7259,7 +7259,7 @@ AcDbText
   0
 TEXT
   5
-723
+62B
 330
 9D
 100
@@ -7283,7 +7283,7 @@ AcDbText
   1
 上部2X / 下部X＋山形。塔柱は十字形3セル外包の近似。
   7
-SETO_UNICODE
+kst32b
  11
 222.0
  21
@@ -7297,7 +7297,7 @@ AcDbText
   0
 TEXT
   5
-724
+62C
 330
 9D
 100
@@ -7321,7 +7321,7 @@ AcDbText
   1
 出典：JB本四高速・本四公団 / 塔正面：建設の機械化1986.5 Fig.3・駒井1986 Fig.1。
   7
-SETO_UNICODE
+kst32b
  11
 20.0
  21
@@ -7347,9 +7347,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-64F
+557
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7373,9 +7373,9 @@ AcDbBlockBegin
   0
 LINE
   5
-651
+559
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7399,9 +7399,9 @@ AcDbLine
   0
 LINE
   5
-652
+55A
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7425,9 +7425,9 @@ AcDbLine
   0
 INSERT
   5
-653
+55B
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7453,9 +7453,9 @@ _ARCHTICK
   0
 INSERT
   5
-655
+55D
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7479,9 +7479,9 @@ _ARCHTICK
   0
 LINE
   5
-657
+55F
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7505,9 +7505,9 @@ AcDbLine
   0
 MTEXT
   5
-658
+560
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7529,13 +7529,13 @@ AcDbMText
   1
 1538000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-659
+561
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7551,9 +7551,9 @@ AcDbPoint
   0
 POINT
   5
-65A
+562
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7569,9 +7569,9 @@ AcDbPoint
   0
 POINT
   5
-65B
+563
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7587,9 +7587,9 @@ AcDbPoint
   0
 ENDBLK
   5
-650
+558
 330
-64E
+556
 100
 AcDbEntity
   8
@@ -7599,9 +7599,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-65E
+566
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7625,9 +7625,9 @@ AcDbBlockBegin
   0
 LINE
   5
-660
+568
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7651,9 +7651,9 @@ AcDbLine
   0
 LINE
   5
-661
+569
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7677,9 +7677,9 @@ AcDbLine
   0
 INSERT
   5
-662
+56A
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7705,9 +7705,9 @@ _ARCHTICK
   0
 INSERT
   5
-664
+56C
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7731,9 +7731,9 @@ _ARCHTICK
   0
 LINE
   5
-666
+56E
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7757,9 +7757,9 @@ AcDbLine
   0
 MTEXT
   5
-667
+56F
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7781,13 +7781,13 @@ AcDbMText
   1
 990000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-668
+570
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7803,9 +7803,9 @@ AcDbPoint
   0
 POINT
   5
-669
+571
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7821,9 +7821,9 @@ AcDbPoint
   0
 POINT
   5
-66A
+572
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7839,9 +7839,9 @@ AcDbPoint
   0
 ENDBLK
   5
-65F
+567
 330
-65D
+565
 100
 AcDbEntity
   8
@@ -7851,9 +7851,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-66E
+576
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -7877,9 +7877,9 @@ AcDbBlockBegin
   0
 LINE
   5
-670
+578
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -7903,9 +7903,9 @@ AcDbLine
   0
 LINE
   5
-671
+579
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -7929,9 +7929,9 @@ AcDbLine
   0
 INSERT
   5
-672
+57A
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -7957,9 +7957,9 @@ _ARCHTICK
   0
 INSERT
   5
-674
+57C
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -7983,9 +7983,9 @@ _ARCHTICK
   0
 LINE
   5
-676
+57E
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8009,9 +8009,9 @@ AcDbLine
   0
 MTEXT
   5
-677
+57F
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8033,13 +8033,13 @@ AcDbMText
   1
 1648000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-678
+580
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8055,9 +8055,9 @@ AcDbPoint
   0
 POINT
   5
-679
+581
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8073,9 +8073,9 @@ AcDbPoint
   0
 POINT
   5
-67A
+582
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8091,9 +8091,9 @@ AcDbPoint
   0
 ENDBLK
   5
-66F
+577
 330
-66D
+575
 100
 AcDbEntity
   8
@@ -8103,9 +8103,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-67D
+585
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8129,9 +8129,9 @@ AcDbBlockBegin
   0
 LINE
   5
-67F
+587
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8155,9 +8155,9 @@ AcDbLine
   0
 LINE
   5
-680
+588
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8181,9 +8181,9 @@ AcDbLine
   0
 INSERT
   5
-681
+589
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8209,9 +8209,9 @@ _ARCHTICK
   0
 INSERT
   5
-683
+58B
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8235,9 +8235,9 @@ _ARCHTICK
   0
 LINE
   5
-685
+58D
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8261,9 +8261,9 @@ AcDbLine
   0
 MTEXT
   5
-686
+58E
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8285,13 +8285,13 @@ AcDbMText
   1
 1100000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-687
+58F
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8307,9 +8307,9 @@ AcDbPoint
   0
 POINT
   5
-688
+590
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8325,9 +8325,9 @@ AcDbPoint
   0
 POINT
   5
-689
+591
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8343,9 +8343,9 @@ AcDbPoint
   0
 ENDBLK
   5
-67E
+586
 330
-67C
+584
 100
 AcDbEntity
   8
@@ -8355,9 +8355,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-68D
+595
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8381,9 +8381,9 @@ AcDbBlockBegin
   0
 LINE
   5
-68F
+597
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8407,9 +8407,9 @@ AcDbLine
   0
 LINE
   5
-690
+598
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8433,9 +8433,9 @@ AcDbLine
   0
 INSERT
   5
-691
+599
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8461,9 +8461,9 @@ _ARCHTICK
   0
 INSERT
   5
-693
+59B
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8487,9 +8487,9 @@ _ARCHTICK
   0
 LINE
   5
-695
+59D
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8513,9 +8513,9 @@ AcDbLine
   0
 MTEXT
   5
-696
+59E
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8537,13 +8537,13 @@ AcDbMText
   1
 3333800
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-697
+59F
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8559,9 +8559,9 @@ AcDbPoint
   0
 POINT
   5
-698
+5A0
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8577,9 +8577,9 @@ AcDbPoint
   0
 POINT
   5
-699
+5A1
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8595,9 +8595,9 @@ AcDbPoint
   0
 ENDBLK
   5
-68E
+596
 330
-68C
+594
 100
 AcDbEntity
   8
@@ -8607,9 +8607,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-6C9
+5D1
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8633,9 +8633,9 @@ AcDbBlockBegin
   0
 LINE
   5
-6CB
+5D3
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8659,9 +8659,9 @@ AcDbLine
   0
 LINE
   5
-6CC
+5D4
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8685,9 +8685,9 @@ AcDbLine
   0
 INSERT
   5
-6CD
+5D5
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8713,9 +8713,9 @@ _ARCHTICK
   0
 INSERT
   5
-6CF
+5D7
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8739,9 +8739,9 @@ _ARCHTICK
   0
 LINE
   5
-6D1
+5D9
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8765,9 +8765,9 @@ AcDbLine
   0
 MTEXT
   5
-6D2
+5DA
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8789,13 +8789,13 @@ AcDbMText
   1
 35000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-6D3
+5DB
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8811,9 +8811,9 @@ AcDbPoint
   0
 POINT
   5
-6D4
+5DC
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8829,9 +8829,9 @@ AcDbPoint
   0
 POINT
   5
-6D5
+5DD
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8847,9 +8847,9 @@ AcDbPoint
   0
 ENDBLK
   5
-6CA
+5D2
 330
-6C8
+5D0
 100
 AcDbEntity
   8
@@ -8859,9 +8859,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-6D8
+5E0
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -8885,9 +8885,9 @@ AcDbBlockBegin
   0
 LINE
   5
-6DA
+5E2
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -8911,9 +8911,9 @@ AcDbLine
   0
 LINE
   5
-6DB
+5E3
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -8937,9 +8937,9 @@ AcDbLine
   0
 INSERT
   5
-6DC
+5E4
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -8965,9 +8965,9 @@ _ARCHTICK
   0
 INSERT
   5
-6DE
+5E6
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -8993,9 +8993,9 @@ _ARCHTICK
   0
 LINE
   5
-6E0
+5E8
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9019,9 +9019,9 @@ AcDbLine
   0
 MTEXT
   5
-6E1
+5E9
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9043,15 +9043,15 @@ AcDbMText
   1
 184000
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
 POINT
   5
-6E2
+5EA
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9067,9 +9067,9 @@ AcDbPoint
   0
 POINT
   5
-6E3
+5EB
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9085,9 +9085,9 @@ AcDbPoint
   0
 POINT
   5
-6E4
+5EC
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9103,9 +9103,9 @@ AcDbPoint
   0
 ENDBLK
   5
-6D9
+5E1
 330
-6D7
+5DF
 100
 AcDbEntity
   8
@@ -9115,9 +9115,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-705
+60D
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9141,9 +9141,9 @@ AcDbBlockBegin
   0
 LINE
   5
-707
+60F
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9167,9 +9167,9 @@ AcDbLine
   0
 LINE
   5
-708
+610
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9193,9 +9193,9 @@ AcDbLine
   0
 INSERT
   5
-709
+611
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9221,9 +9221,9 @@ _ARCHTICK
   0
 INSERT
   5
-70B
+613
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9247,9 +9247,9 @@ _ARCHTICK
   0
 LINE
   5
-70D
+615
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9273,9 +9273,9 @@ AcDbLine
   0
 MTEXT
   5
-70E
+616
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9297,13 +9297,13 @@ AcDbMText
   1
 35000
   7
-SETO_UNICODE
+kst32b
   0
 POINT
   5
-70F
+617
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9319,9 +9319,9 @@ AcDbPoint
   0
 POINT
   5
-710
+618
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9337,9 +9337,9 @@ AcDbPoint
   0
 POINT
   5
-711
+619
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9355,9 +9355,9 @@ AcDbPoint
   0
 ENDBLK
   5
-706
+60E
 330
-704
+60C
 100
 AcDbEntity
   8
@@ -9367,9 +9367,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-714
+61C
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9393,9 +9393,9 @@ AcDbBlockBegin
   0
 LINE
   5
-716
+61E
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9419,9 +9419,9 @@ AcDbLine
   0
 LINE
   5
-717
+61F
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9445,9 +9445,9 @@ AcDbLine
   0
 INSERT
   5
-718
+620
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9473,9 +9473,9 @@ _ARCHTICK
   0
 INSERT
   5
-71A
+622
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9501,9 +9501,9 @@ _ARCHTICK
   0
 LINE
   5
-71C
+624
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9527,9 +9527,9 @@ AcDbLine
   0
 MTEXT
   5
-71D
+625
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9551,15 +9551,15 @@ AcDbMText
   1
 194000
   7
-SETO_UNICODE
+kst32b
  50
 90.0
   0
 POINT
   5
-71E
+626
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9575,9 +9575,9 @@ AcDbPoint
   0
 POINT
   5
-71F
+627
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9593,9 +9593,9 @@ AcDbPoint
   0
 POINT
   5
-720
+628
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -9611,9 +9611,9 @@ AcDbPoint
   0
 ENDBLK
   5
-715
+61D
 330
-713
+61B
 100
 AcDbEntity
   8
@@ -20985,36 +20985,6 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1523064.1025641025
- 20
-77769.35897435897
- 10
--1523064.1025641025
- 20
-77769.35897435897
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:2
-  0
-LWPOLYLINE
-  5
-224
-330
-17
-100
-AcDbEntity
-  8
 D-STR-HANG
  62
 7
@@ -21039,37 +21009,7 @@ hangers:north:hanger:-1:3
   0
 LWPOLYLINE
   5
-225
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1509918.8034188035
- 20
-77900.81196581197
- 10
--1509918.8034188035
- 20
-77900.81196581197
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:3
-  0
-LWPOLYLINE
-  5
-226
+224
 330
 17
 100
@@ -21099,37 +21039,7 @@ hangers:north:hanger:-1:4
   0
 LWPOLYLINE
   5
-227
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1496773.5042735043
- 20
-78032.26495726495
- 10
--1496773.5042735043
- 20
-78032.26495726495
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:4
-  0
-LWPOLYLINE
-  5
-228
+225
 330
 17
 100
@@ -21159,37 +21069,7 @@ hangers:north:hanger:-1:5
   0
 LWPOLYLINE
   5
-229
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1483628.205128205
- 20
-78163.71794871795
- 10
--1483628.205128205
- 20
-78163.71794871795
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:5
-  0
-LWPOLYLINE
-  5
-22A
+226
 330
 17
 100
@@ -21219,37 +21099,7 @@ hangers:north:hanger:-1:6
   0
 LWPOLYLINE
   5
-22B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1470482.905982906
- 20
-78295.17094017094
- 10
--1470482.905982906
- 20
-78295.17094017094
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:6
-  0
-LWPOLYLINE
-  5
-22C
+227
 330
 17
 100
@@ -21279,37 +21129,7 @@ hangers:north:hanger:-1:7
   0
 LWPOLYLINE
   5
-22D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1457337.6068376068
- 20
-78426.62393162394
- 10
--1457337.6068376068
- 20
-78426.62393162394
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:7
-  0
-LWPOLYLINE
-  5
-22E
+228
 330
 17
 100
@@ -21339,37 +21159,7 @@ hangers:north:hanger:-1:8
   0
 LWPOLYLINE
   5
-22F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1444192.3076923077
- 20
-78558.07692307692
- 10
--1444192.3076923077
- 20
-78558.07692307692
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:8
-  0
-LWPOLYLINE
-  5
-230
+229
 330
 17
 100
@@ -21399,37 +21189,7 @@ hangers:north:hanger:-1:9
   0
 LWPOLYLINE
   5
-231
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1431047.0085470085
- 20
-78689.5299145299
- 10
--1431047.0085470085
- 20
-78689.5299145299
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:9
-  0
-LWPOLYLINE
-  5
-232
+22A
 330
 17
 100
@@ -21459,37 +21219,7 @@ hangers:north:hanger:-1:10
   0
 LWPOLYLINE
   5
-233
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1417901.7094017095
- 20
-78820.9829059829
- 10
--1417901.7094017095
- 20
-78820.9829059829
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:10
-  0
-LWPOLYLINE
-  5
-234
+22B
 330
 17
 100
@@ -21519,37 +21249,7 @@ hangers:north:hanger:-1:11
   0
 LWPOLYLINE
   5
-235
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1404756.4102564103
- 20
-78952.43589743589
- 10
--1404756.4102564103
- 20
-78952.43589743589
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:11
-  0
-LWPOLYLINE
-  5
-236
+22C
 330
 17
 100
@@ -21579,37 +21279,7 @@ hangers:north:hanger:-1:12
   0
 LWPOLYLINE
   5
-237
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1391611.111111111
- 20
-79083.88888888889
- 10
--1391611.111111111
- 20
-79083.88888888889
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:12
-  0
-LWPOLYLINE
-  5
-238
+22D
 330
 17
 100
@@ -21639,37 +21309,7 @@ hangers:north:hanger:-1:13
   0
 LWPOLYLINE
   5
-239
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1378465.811965812
- 20
-79215.34188034188
- 10
--1378465.811965812
- 20
-79215.34188034188
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:13
-  0
-LWPOLYLINE
-  5
-23A
+22E
 330
 17
 100
@@ -21699,37 +21339,7 @@ hangers:north:hanger:-1:14
   0
 LWPOLYLINE
   5
-23B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1365320.5128205128
- 20
-79346.79487179487
- 10
--1365320.5128205128
- 20
-79346.79487179487
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:14
-  0
-LWPOLYLINE
-  5
-23C
+22F
 330
 17
 100
@@ -21759,37 +21369,7 @@ hangers:north:hanger:-1:15
   0
 LWPOLYLINE
   5
-23D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1352175.2136752137
- 20
-79478.24786324786
- 10
--1352175.2136752137
- 20
-79478.24786324786
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:15
-  0
-LWPOLYLINE
-  5
-23E
+230
 330
 17
 100
@@ -21819,37 +21399,7 @@ hangers:north:hanger:-1:16
   0
 LWPOLYLINE
   5
-23F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1339029.9145299145
- 20
-79609.70085470086
- 10
--1339029.9145299145
- 20
-79609.70085470086
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:16
-  0
-LWPOLYLINE
-  5
-240
+231
 330
 17
 100
@@ -21879,37 +21429,7 @@ hangers:north:hanger:-1:17
   0
 LWPOLYLINE
   5
-241
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1325884.6153846155
- 20
-79741.15384615384
- 10
--1325884.6153846155
- 20
-79741.15384615384
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:17
-  0
-LWPOLYLINE
-  5
-242
+232
 330
 17
 100
@@ -21939,37 +21459,7 @@ hangers:north:hanger:-1:18
   0
 LWPOLYLINE
   5
-243
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1312739.3162393162
- 20
-79872.60683760684
- 10
--1312739.3162393162
- 20
-79872.60683760684
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:18
-  0
-LWPOLYLINE
-  5
-244
+233
 330
 17
 100
@@ -21999,37 +21489,7 @@ hangers:north:hanger:-1:19
   0
 LWPOLYLINE
   5
-245
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1299594.017094017
- 20
-80004.05982905983
- 10
--1299594.017094017
- 20
-80004.05982905983
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:19
-  0
-LWPOLYLINE
-  5
-246
+234
 330
 17
 100
@@ -22059,37 +21519,7 @@ hangers:north:hanger:-1:20
   0
 LWPOLYLINE
   5
-247
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1286448.717948718
- 20
-80135.51282051281
- 10
--1286448.717948718
- 20
-80135.51282051281
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:20
-  0
-LWPOLYLINE
-  5
-248
+235
 330
 17
 100
@@ -22119,37 +21549,7 @@ hangers:north:hanger:-1:21
   0
 LWPOLYLINE
   5
-249
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1273303.4188034188
- 20
-80266.96581196581
- 10
--1273303.4188034188
- 20
-80266.96581196581
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:21
-  0
-LWPOLYLINE
-  5
-24A
+236
 330
 17
 100
@@ -22179,37 +21579,7 @@ hangers:north:hanger:-1:22
   0
 LWPOLYLINE
   5
-24B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1260158.1196581197
- 20
-80398.4188034188
- 10
--1260158.1196581197
- 20
-80398.4188034188
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:22
-  0
-LWPOLYLINE
-  5
-24C
+237
 330
 17
 100
@@ -22239,37 +21609,7 @@ hangers:north:hanger:-1:23
   0
 LWPOLYLINE
   5
-24D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1247012.8205128205
- 20
-80529.8717948718
- 10
--1247012.8205128205
- 20
-80529.8717948718
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:23
-  0
-LWPOLYLINE
-  5
-24E
+238
 330
 17
 100
@@ -22299,37 +21639,7 @@ hangers:north:hanger:-1:24
   0
 LWPOLYLINE
   5
-24F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1233867.5213675215
- 20
-80661.32478632478
- 10
--1233867.5213675215
- 20
-80661.32478632478
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:24
-  0
-LWPOLYLINE
-  5
-250
+239
 330
 17
 100
@@ -22359,37 +21669,7 @@ hangers:north:hanger:-1:25
   0
 LWPOLYLINE
   5
-251
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1220722.2222222222
- 20
-80792.77777777778
- 10
--1220722.2222222222
- 20
-80792.77777777778
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:25
-  0
-LWPOLYLINE
-  5
-252
+23A
 330
 17
 100
@@ -22419,37 +21699,7 @@ hangers:north:hanger:-1:26
   0
 LWPOLYLINE
   5
-253
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1207576.923076923
- 20
-80924.23076923077
- 10
--1207576.923076923
- 20
-80924.23076923077
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:26
-  0
-LWPOLYLINE
-  5
-254
+23B
 330
 17
 100
@@ -22479,37 +21729,7 @@ hangers:north:hanger:-1:27
   0
 LWPOLYLINE
   5
-255
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1194431.623931624
- 20
-81055.68376068377
- 10
--1194431.623931624
- 20
-81055.68376068377
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:27
-  0
-LWPOLYLINE
-  5
-256
+23C
 330
 17
 100
@@ -22539,37 +21759,7 @@ hangers:north:hanger:-1:28
   0
 LWPOLYLINE
   5
-257
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1181286.3247863248
- 20
-81187.13675213675
- 10
--1181286.3247863248
- 20
-81187.13675213675
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:28
-  0
-LWPOLYLINE
-  5
-258
+23D
 330
 17
 100
@@ -22599,37 +21789,7 @@ hangers:north:hanger:-1:29
   0
 LWPOLYLINE
   5
-259
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1168141.0256410255
- 20
-81318.58974358975
- 10
--1168141.0256410255
- 20
-81318.58974358975
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:29
-  0
-LWPOLYLINE
-  5
-25A
+23E
 330
 17
 100
@@ -22659,37 +21819,7 @@ hangers:north:hanger:-1:30
   0
 LWPOLYLINE
   5
-25B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1154995.7264957265
- 20
-81450.04273504273
- 10
--1154995.7264957265
- 20
-81450.04273504273
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:30
-  0
-LWPOLYLINE
-  5
-25C
+23F
 330
 17
 100
@@ -22719,37 +21849,7 @@ hangers:north:hanger:-1:31
   0
 LWPOLYLINE
   5
-25D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1141850.4273504275
- 20
-81581.49572649572
- 10
--1141850.4273504275
- 20
-81581.49572649572
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:31
-  0
-LWPOLYLINE
-  5
-25E
+240
 330
 17
 100
@@ -22779,37 +21879,7 @@ hangers:north:hanger:-1:32
   0
 LWPOLYLINE
   5
-25F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1128705.1282051282
- 20
-81712.94871794872
- 10
--1128705.1282051282
- 20
-81712.94871794872
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:32
-  0
-LWPOLYLINE
-  5
-260
+241
 330
 17
 100
@@ -22839,37 +21909,7 @@ hangers:north:hanger:-1:33
   0
 LWPOLYLINE
   5
-261
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1115559.829059829
- 20
-81844.4017094017
- 10
--1115559.829059829
- 20
-81844.4017094017
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:33
-  0
-LWPOLYLINE
-  5
-262
+242
 330
 17
 100
@@ -22899,37 +21939,7 @@ hangers:north:hanger:-1:34
   0
 LWPOLYLINE
   5
-263
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1102414.52991453
- 20
-81975.8547008547
- 10
--1102414.52991453
- 20
-81975.8547008547
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:34
-  0
-LWPOLYLINE
-  5
-264
+243
 330
 17
 100
@@ -22959,37 +21969,7 @@ hangers:north:hanger:-1:35
   0
 LWPOLYLINE
   5
-265
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1089269.2307692308
- 20
-82107.30769230769
- 10
--1089269.2307692308
- 20
-82107.30769230769
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:35
-  0
-LWPOLYLINE
-  5
-266
+244
 330
 17
 100
@@ -23019,37 +21999,7 @@ hangers:north:hanger:-1:36
   0
 LWPOLYLINE
   5
-267
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1076123.9316239315
- 20
-82238.76068376069
- 10
--1076123.9316239315
- 20
-82238.76068376069
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:36
-  0
-LWPOLYLINE
-  5
-268
+245
 330
 17
 100
@@ -23079,37 +22029,7 @@ hangers:north:hanger:-1:37
   0
 LWPOLYLINE
   5
-269
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1062978.6324786325
- 20
-82370.21367521367
- 10
--1062978.6324786325
- 20
-82370.21367521367
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:37
-  0
-LWPOLYLINE
-  5
-26A
+246
 330
 17
 100
@@ -23139,37 +22059,7 @@ hangers:north:hanger:-1:38
   0
 LWPOLYLINE
   5
-26B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1049833.3333333333
- 20
-82501.66666666667
- 10
--1049833.3333333333
- 20
-82501.66666666667
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:38
-  0
-LWPOLYLINE
-  5
-26C
+247
 330
 17
 100
@@ -23199,37 +22089,7 @@ hangers:north:hanger:-1:39
   0
 LWPOLYLINE
   5
-26D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1036688.0341880342
- 20
-82633.11965811966
- 10
--1036688.0341880342
- 20
-82633.11965811966
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:39
-  0
-LWPOLYLINE
-  5
-26E
+248
 330
 17
 100
@@ -23259,37 +22119,7 @@ hangers:north:hanger:-1:40
   0
 LWPOLYLINE
   5
-26F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1023542.735042735
- 20
-82764.57264957266
- 10
--1023542.735042735
- 20
-82764.57264957266
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:40
-  0
-LWPOLYLINE
-  5
-270
+249
 330
 17
 100
@@ -23319,37 +22149,7 @@ hangers:north:hanger:-1:41
   0
 LWPOLYLINE
   5
-271
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1010397.4358974359
- 20
-82896.02564102564
- 10
--1010397.4358974359
- 20
-82896.02564102564
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:41
-  0
-LWPOLYLINE
-  5
-272
+24A
 330
 17
 100
@@ -23379,37 +22179,7 @@ hangers:north:hanger:-1:42
   0
 LWPOLYLINE
   5
-273
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--997252.1367521368
- 20
-83027.47863247863
- 10
--997252.1367521368
- 20
-83027.47863247863
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:42
-  0
-LWPOLYLINE
-  5
-274
+24B
 330
 17
 100
@@ -23439,37 +22209,7 @@ hangers:north:hanger:-1:43
   0
 LWPOLYLINE
   5
-275
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--984106.8376068376
- 20
-83158.93162393162
- 10
--984106.8376068376
- 20
-83158.93162393162
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:43
-  0
-LWPOLYLINE
-  5
-276
+24C
 330
 17
 100
@@ -23499,37 +22239,7 @@ hangers:north:hanger:-1:44
   0
 LWPOLYLINE
   5
-277
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--970961.5384615385
- 20
-83290.38461538461
- 10
--970961.5384615385
- 20
-83290.38461538461
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:44
-  0
-LWPOLYLINE
-  5
-278
+24D
 330
 17
 100
@@ -23559,37 +22269,7 @@ hangers:north:hanger:-1:45
   0
 LWPOLYLINE
   5
-279
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--957816.2393162394
- 20
-83421.83760683761
- 10
--957816.2393162394
- 20
-83421.83760683761
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:45
-  0
-LWPOLYLINE
-  5
-27A
+24E
 330
 17
 100
@@ -23619,37 +22299,7 @@ hangers:north:hanger:-1:46
   0
 LWPOLYLINE
   5
-27B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--944670.9401709401
- 20
-83553.2905982906
- 10
--944670.9401709401
- 20
-83553.2905982906
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:46
-  0
-LWPOLYLINE
-  5
-27C
+24F
 330
 17
 100
@@ -23679,37 +22329,7 @@ hangers:north:hanger:-1:47
   0
 LWPOLYLINE
   5
-27D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--931525.641025641
- 20
-83684.7435897436
- 10
--931525.641025641
- 20
-83684.7435897436
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:47
-  0
-LWPOLYLINE
-  5
-27E
+250
 330
 17
 100
@@ -23739,37 +22359,7 @@ hangers:north:hanger:-1:48
   0
 LWPOLYLINE
   5
-27F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--918380.3418803419
- 20
-83816.19658119658
- 10
--918380.3418803419
- 20
-83816.19658119658
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:48
-  0
-LWPOLYLINE
-  5
-280
+251
 330
 17
 100
@@ -23799,37 +22389,7 @@ hangers:north:hanger:-1:49
   0
 LWPOLYLINE
   5
-281
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--905235.0427350427
- 20
-83947.64957264958
- 10
--905235.0427350427
- 20
-83947.64957264958
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:49
-  0
-LWPOLYLINE
-  5
-282
+252
 330
 17
 100
@@ -23859,37 +22419,7 @@ hangers:north:hanger:-1:50
   0
 LWPOLYLINE
   5
-283
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--892089.7435897436
- 20
-84079.10256410256
- 10
--892089.7435897436
- 20
-84079.10256410256
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:50
-  0
-LWPOLYLINE
-  5
-284
+253
 330
 17
 100
@@ -23919,37 +22449,7 @@ hangers:north:hanger:-1:51
   0
 LWPOLYLINE
   5
-285
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--878944.4444444445
- 20
-84210.55555555556
- 10
--878944.4444444445
- 20
-84210.55555555556
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:51
-  0
-LWPOLYLINE
-  5
-286
+254
 330
 17
 100
@@ -23979,37 +22479,7 @@ hangers:north:hanger:-1:52
   0
 LWPOLYLINE
   5
-287
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--865799.1452991453
- 20
-84342.00854700855
- 10
--865799.1452991453
- 20
-84342.00854700855
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:52
-  0
-LWPOLYLINE
-  5
-288
+255
 330
 17
 100
@@ -24039,37 +22509,7 @@ hangers:north:hanger:-1:53
   0
 LWPOLYLINE
   5
-289
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--852653.8461538461
- 20
-84473.46153846153
- 10
--852653.8461538461
- 20
-84473.46153846153
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:53
-  0
-LWPOLYLINE
-  5
-28A
+256
 330
 17
 100
@@ -24099,37 +22539,7 @@ hangers:north:hanger:-1:54
   0
 LWPOLYLINE
   5
-28B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--839508.547008547
- 20
-84604.91452991453
- 10
--839508.547008547
- 20
-84604.91452991453
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:54
-  0
-LWPOLYLINE
-  5
-28C
+257
 330
 17
 100
@@ -24159,37 +22569,7 @@ hangers:north:hanger:-1:55
   0
 LWPOLYLINE
   5
-28D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--826363.2478632479
- 20
-84736.36752136752
- 10
--826363.2478632479
- 20
-84736.36752136752
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:55
-  0
-LWPOLYLINE
-  5
-28E
+258
 330
 17
 100
@@ -24219,37 +22599,7 @@ hangers:north:hanger:-1:56
   0
 LWPOLYLINE
   5
-28F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--813217.9487179487
- 20
-84867.82051282052
- 10
--813217.9487179487
- 20
-84867.82051282052
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:56
-  0
-LWPOLYLINE
-  5
-290
+259
 330
 17
 100
@@ -24279,37 +22629,7 @@ hangers:north:hanger:-1:57
   0
 LWPOLYLINE
   5
-291
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--800072.6495726496
- 20
-84999.2735042735
- 10
--800072.6495726496
- 20
-84999.2735042735
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:57
-  0
-LWPOLYLINE
-  5
-292
+25A
 330
 17
 100
@@ -24339,37 +22659,7 @@ hangers:north:hanger:-1:58
   0
 LWPOLYLINE
   5
-293
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--786927.3504273504
- 20
-85130.7264957265
- 10
--786927.3504273504
- 20
-85130.7264957265
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:58
-  0
-LWPOLYLINE
-  5
-294
+25B
 330
 17
 100
@@ -24399,37 +22689,7 @@ hangers:north:hanger:-1:59
   0
 LWPOLYLINE
   5
-295
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--773782.0512820513
- 20
-85262.17948717948
- 10
--773782.0512820513
- 20
-85262.17948717948
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:59
-  0
-LWPOLYLINE
-  5
-296
+25C
 330
 17
 100
@@ -24459,37 +22719,7 @@ hangers:north:hanger:-1:60
   0
 LWPOLYLINE
   5
-297
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--760636.7521367521
- 20
-85393.63247863248
- 10
--760636.7521367521
- 20
-85393.63247863248
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:60
-  0
-LWPOLYLINE
-  5
-298
+25D
 330
 17
 100
@@ -24519,37 +22749,7 @@ hangers:north:hanger:-1:61
   0
 LWPOLYLINE
   5
-299
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--747491.452991453
- 20
-85525.08547008547
- 10
--747491.452991453
- 20
-85525.08547008547
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:61
-  0
-LWPOLYLINE
-  5
-29A
+25E
 330
 17
 100
@@ -24579,37 +22779,7 @@ hangers:north:hanger:-1:62
   0
 LWPOLYLINE
   5
-29B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--734346.1538461539
- 20
-85656.53846153847
- 10
--734346.1538461539
- 20
-85656.53846153847
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:62
-  0
-LWPOLYLINE
-  5
-29C
+25F
 330
 17
 100
@@ -24639,37 +22809,7 @@ hangers:north:hanger:-1:63
   0
 LWPOLYLINE
   5
-29D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--721200.8547008547
- 20
-85787.99145299145
- 10
--721200.8547008547
- 20
-85787.99145299145
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:63
-  0
-LWPOLYLINE
-  5
-29E
+260
 330
 17
 100
@@ -24699,37 +22839,7 @@ hangers:north:hanger:-1:64
   0
 LWPOLYLINE
   5
-29F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--708055.5555555555
- 20
-85919.44444444444
- 10
--708055.5555555555
- 20
-85919.44444444444
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:64
-  0
-LWPOLYLINE
-  5
-2A0
+261
 330
 17
 100
@@ -24759,37 +22869,7 @@ hangers:north:hanger:-1:65
   0
 LWPOLYLINE
   5
-2A1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--694910.2564102564
- 20
-86050.89743589744
- 10
--694910.2564102564
- 20
-86050.89743589744
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:65
-  0
-LWPOLYLINE
-  5
-2A2
+262
 330
 17
 100
@@ -24819,37 +22899,7 @@ hangers:north:hanger:-1:66
   0
 LWPOLYLINE
   5
-2A3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--681764.9572649573
- 20
-86182.35042735042
- 10
--681764.9572649573
- 20
-86182.35042735042
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:66
-  0
-LWPOLYLINE
-  5
-2A4
+263
 330
 17
 100
@@ -24879,37 +22929,7 @@ hangers:north:hanger:-1:67
   0
 LWPOLYLINE
   5
-2A5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--668619.6581196581
- 20
-86313.80341880342
- 10
--668619.6581196581
- 20
-86313.80341880342
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:67
-  0
-LWPOLYLINE
-  5
-2A6
+264
 330
 17
 100
@@ -24939,37 +22959,7 @@ hangers:north:hanger:-1:68
   0
 LWPOLYLINE
   5
-2A7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--655474.358974359
- 20
-86445.2564102564
- 10
--655474.358974359
- 20
-86445.2564102564
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:68
-  0
-LWPOLYLINE
-  5
-2A8
+265
 330
 17
 100
@@ -24999,37 +22989,7 @@ hangers:north:hanger:-1:69
   0
 LWPOLYLINE
   5
-2A9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--642329.0598290599
- 20
-86576.7094017094
- 10
--642329.0598290599
- 20
-86576.7094017094
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:69
-  0
-LWPOLYLINE
-  5
-2AA
+266
 330
 17
 100
@@ -25059,37 +23019,7 @@ hangers:north:hanger:-1:70
   0
 LWPOLYLINE
   5
-2AB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--629183.7606837606
- 20
-86708.16239316239
- 10
--629183.7606837606
- 20
-86708.16239316239
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:70
-  0
-LWPOLYLINE
-  5
-2AC
+267
 330
 17
 100
@@ -25119,37 +23049,7 @@ hangers:north:hanger:-1:71
   0
 LWPOLYLINE
   5
-2AD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--616038.4615384615
- 20
-86839.61538461539
- 10
--616038.4615384615
- 20
-86839.61538461539
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:71
-  0
-LWPOLYLINE
-  5
-2AE
+268
 330
 17
 100
@@ -25179,37 +23079,7 @@ hangers:north:hanger:-1:72
   0
 LWPOLYLINE
   5
-2AF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--602893.1623931624
- 20
-86971.06837606838
- 10
--602893.1623931624
- 20
-86971.06837606838
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:72
-  0
-LWPOLYLINE
-  5
-2B0
+269
 330
 17
 100
@@ -25239,37 +23109,7 @@ hangers:north:hanger:-1:73
   0
 LWPOLYLINE
   5
-2B1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--589747.8632478632
- 20
-87102.52136752137
- 10
--589747.8632478632
- 20
-87102.52136752137
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:73
-  0
-LWPOLYLINE
-  5
-2B2
+26A
 330
 17
 100
@@ -25299,37 +23139,7 @@ hangers:north:hanger:-1:74
   0
 LWPOLYLINE
   5
-2B3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--576602.5641025641
- 20
-87233.97435897436
- 10
--576602.5641025641
- 20
-87233.97435897436
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:74
-  0
-LWPOLYLINE
-  5
-2B4
+26B
 330
 17
 100
@@ -25359,37 +23169,7 @@ hangers:north:hanger:-1:75
   0
 LWPOLYLINE
   5
-2B5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--563457.264957265
- 20
-87365.42735042734
- 10
--563457.264957265
- 20
-87365.42735042734
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:75
-  0
-LWPOLYLINE
-  5
-2B6
+26C
 330
 17
 100
@@ -25419,37 +23199,7 @@ hangers:north:hanger:-1:76
   0
 LWPOLYLINE
   5
-2B7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--550311.9658119658
- 20
-87496.88034188034
- 10
--550311.9658119658
- 20
-87496.88034188034
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:76
-  0
-LWPOLYLINE
-  5
-2B8
+26D
 330
 17
 100
@@ -25479,37 +23229,7 @@ hangers:north:hanger:-1:77
   0
 LWPOLYLINE
   5
-2B9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--537166.6666666666
- 20
-87628.33333333333
- 10
--537166.6666666666
- 20
-87628.33333333333
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:77
-  0
-LWPOLYLINE
-  5
-2BA
+26E
 330
 17
 100
@@ -25539,37 +23259,7 @@ hangers:north:hanger:-1:78
   0
 LWPOLYLINE
   5
-2BB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--524021.3675213675
- 20
-87759.78632478633
- 10
--524021.3675213675
- 20
-87759.78632478633
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:78
-  0
-LWPOLYLINE
-  5
-2BC
+26F
 330
 17
 100
@@ -25599,37 +23289,7 @@ hangers:north:hanger:-1:79
   0
 LWPOLYLINE
   5
-2BD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--510876.0683760685
- 20
-87891.23931623931
- 10
--510876.0683760685
- 20
-87891.23931623931
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:79
-  0
-LWPOLYLINE
-  5
-2BE
+270
 330
 17
 100
@@ -25659,37 +23319,7 @@ hangers:north:hanger:-1:80
   0
 LWPOLYLINE
   5
-2BF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--497730.76923076925
- 20
-88022.69230769231
- 10
--497730.76923076925
- 20
-88022.69230769231
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:80
-  0
-LWPOLYLINE
-  5
-2C0
+271
 330
 17
 100
@@ -25719,37 +23349,7 @@ hangers:north:hanger:-1:81
   0
 LWPOLYLINE
   5
-2C1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--484585.47008547
- 20
-88154.1452991453
- 10
--484585.47008547
- 20
-88154.1452991453
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:81
-  0
-LWPOLYLINE
-  5
-2C2
+272
 330
 17
 100
@@ -25779,37 +23379,7 @@ hangers:north:hanger:-1:82
   0
 LWPOLYLINE
   5
-2C3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--471440.170940171
- 20
-88285.5982905983
- 10
--471440.170940171
- 20
-88285.5982905983
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:82
-  0
-LWPOLYLINE
-  5
-2C4
+273
 330
 17
 100
@@ -25839,37 +23409,7 @@ hangers:north:hanger:-1:83
   0
 LWPOLYLINE
   5
-2C5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--458294.87179487175
- 20
-88417.05128205128
- 10
--458294.87179487175
- 20
-88417.05128205128
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:83
-  0
-LWPOLYLINE
-  5
-2C6
+274
 330
 17
 100
@@ -25899,37 +23439,7 @@ hangers:north:hanger:-1:84
   0
 LWPOLYLINE
   5
-2C7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--445149.57264957274
- 20
-88548.50427350427
- 10
--445149.57264957274
- 20
-88548.50427350427
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:84
-  0
-LWPOLYLINE
-  5
-2C8
+275
 330
 17
 100
@@ -25959,37 +23469,7 @@ hangers:north:hanger:-1:85
   0
 LWPOLYLINE
   5
-2C9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--432004.2735042735
- 20
-88679.95726495727
- 10
--432004.2735042735
- 20
-88679.95726495727
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:85
-  0
-LWPOLYLINE
-  5
-2CA
+276
 330
 17
 100
@@ -26019,37 +23499,7 @@ hangers:north:hanger:-1:86
   0
 LWPOLYLINE
   5
-2CB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--418858.97435897426
- 20
-88811.41025641025
- 10
--418858.97435897426
- 20
-88811.41025641025
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:86
-  0
-LWPOLYLINE
-  5
-2CC
+277
 330
 17
 100
@@ -26079,37 +23529,7 @@ hangers:north:hanger:-1:87
   0
 LWPOLYLINE
   5
-2CD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--405713.67521367525
- 20
-88942.86324786325
- 10
--405713.67521367525
- 20
-88942.86324786325
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:87
-  0
-LWPOLYLINE
-  5
-2CE
+278
 330
 17
 100
@@ -26139,37 +23559,7 @@ hangers:north:hanger:-1:88
   0
 LWPOLYLINE
   5
-2CF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--392568.376068376
- 20
-89074.31623931623
- 10
--392568.376068376
- 20
-89074.31623931623
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:88
-  0
-LWPOLYLINE
-  5
-2D0
+279
 330
 17
 100
@@ -26199,37 +23589,7 @@ hangers:north:hanger:-1:89
   0
 LWPOLYLINE
   5
-2D1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--379423.076923077
- 20
-89205.76923076923
- 10
--379423.076923077
- 20
-89205.76923076923
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:89
-  0
-LWPOLYLINE
-  5
-2D2
+27A
 330
 17
 100
@@ -26259,37 +23619,7 @@ hangers:north:hanger:-1:90
   0
 LWPOLYLINE
   5
-2D3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--366277.77777777775
- 20
-89337.22222222222
- 10
--366277.77777777775
- 20
-89337.22222222222
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:90
-  0
-LWPOLYLINE
-  5
-2D4
+27B
 330
 17
 100
@@ -26319,37 +23649,7 @@ hangers:north:hanger:-1:91
   0
 LWPOLYLINE
   5
-2D5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--353132.47863247874
- 20
-89468.67521367522
- 10
--353132.47863247874
- 20
-89468.67521367522
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:91
-  0
-LWPOLYLINE
-  5
-2D6
+27C
 330
 17
 100
@@ -26379,37 +23679,7 @@ hangers:north:hanger:-1:92
   0
 LWPOLYLINE
   5
-2D7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--339987.1794871795
- 20
-89600.1282051282
- 10
--339987.1794871795
- 20
-89600.1282051282
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:92
-  0
-LWPOLYLINE
-  5
-2D8
+27D
 330
 17
 100
@@ -26439,37 +23709,7 @@ hangers:north:hanger:-1:93
   0
 LWPOLYLINE
   5
-2D9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--326841.88034188026
- 20
-89731.5811965812
- 10
--326841.88034188026
- 20
-89731.5811965812
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:93
-  0
-LWPOLYLINE
-  5
-2DA
+27E
 330
 17
 100
@@ -26499,37 +23739,7 @@ hangers:north:hanger:-1:94
   0
 LWPOLYLINE
   5
-2DB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--313696.58119658125
- 20
-89863.03418803419
- 10
--313696.58119658125
- 20
-89863.03418803419
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:94
-  0
-LWPOLYLINE
-  5
-2DC
+27F
 330
 17
 100
@@ -26559,37 +23769,7 @@ hangers:north:hanger:-1:95
   0
 LWPOLYLINE
   5
-2DD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--300551.282051282
- 20
-89994.48717948719
- 10
--300551.282051282
- 20
-89994.48717948719
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:95
-  0
-LWPOLYLINE
-  5
-2DE
+280
 330
 17
 100
@@ -26619,37 +23799,7 @@ hangers:north:hanger:-1:96
   0
 LWPOLYLINE
   5
-2DF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--287405.982905983
- 20
-90125.94017094017
- 10
--287405.982905983
- 20
-90125.94017094017
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:96
-  0
-LWPOLYLINE
-  5
-2E0
+281
 330
 17
 100
@@ -26679,37 +23829,7 @@ hangers:north:hanger:-1:97
   0
 LWPOLYLINE
   5
-2E1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--274260.68376068375
- 20
-90257.39316239316
- 10
--274260.68376068375
- 20
-90257.39316239316
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:97
-  0
-LWPOLYLINE
-  5
-2E2
+282
 330
 17
 100
@@ -26739,37 +23859,7 @@ hangers:north:hanger:-1:98
   0
 LWPOLYLINE
   5
-2E3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--261115.3846153845
- 20
-90388.84615384616
- 10
--261115.3846153845
- 20
-90388.84615384616
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:98
-  0
-LWPOLYLINE
-  5
-2E4
+283
 330
 17
 100
@@ -26799,37 +23889,7 @@ hangers:north:hanger:-1:99
   0
 LWPOLYLINE
   5
-2E5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--247970.0854700855
- 20
-90520.29914529914
- 10
--247970.0854700855
- 20
-90520.29914529914
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:99
-  0
-LWPOLYLINE
-  5
-2E6
+284
 330
 17
 100
@@ -26859,37 +23919,7 @@ hangers:north:hanger:-1:100
   0
 LWPOLYLINE
   5
-2E7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--234824.78632478626
- 20
-90651.75213675214
- 10
--234824.78632478626
- 20
-90651.75213675214
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:100
-  0
-LWPOLYLINE
-  5
-2E8
+285
 330
 17
 100
@@ -26919,37 +23949,7 @@ hangers:north:hanger:-1:101
   0
 LWPOLYLINE
   5
-2E9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--221679.48717948725
- 20
-90783.20512820513
- 10
--221679.48717948725
- 20
-90783.20512820513
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:101
-  0
-LWPOLYLINE
-  5
-2EA
+286
 330
 17
 100
@@ -26979,37 +23979,7 @@ hangers:north:hanger:-1:102
   0
 LWPOLYLINE
   5
-2EB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--208534.188034188
- 20
-90914.65811965812
- 10
--208534.188034188
- 20
-90914.65811965812
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:102
-  0
-LWPOLYLINE
-  5
-2EC
+287
 330
 17
 100
@@ -27039,37 +24009,7 @@ hangers:north:hanger:-1:103
   0
 LWPOLYLINE
   5
-2ED
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--195388.888888889
- 20
-91046.11111111111
- 10
--195388.888888889
- 20
-91046.11111111111
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:103
-  0
-LWPOLYLINE
-  5
-2EE
+288
 330
 17
 100
@@ -27099,37 +24039,7 @@ hangers:north:hanger:-1:104
   0
 LWPOLYLINE
   5
-2EF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--182243.58974358975
- 20
-91177.56410256411
- 10
--182243.58974358975
- 20
-91177.56410256411
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:104
-  0
-LWPOLYLINE
-  5
-2F0
+289
 330
 17
 100
@@ -27159,37 +24069,7 @@ hangers:north:hanger:-1:105
   0
 LWPOLYLINE
   5
-2F1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--169098.2905982905
- 20
-91309.0170940171
- 10
--169098.2905982905
- 20
-91309.0170940171
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:105
-  0
-LWPOLYLINE
-  5
-2F2
+28A
 330
 17
 100
@@ -27219,37 +24099,7 @@ hangers:north:hanger:-1:106
   0
 LWPOLYLINE
   5
-2F3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--155952.9914529915
- 20
-91440.47008547008
- 10
--155952.9914529915
- 20
-91440.47008547008
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:106
-  0
-LWPOLYLINE
-  5
-2F4
+28B
 330
 17
 100
@@ -27279,37 +24129,7 @@ hangers:north:hanger:-1:107
   0
 LWPOLYLINE
   5
-2F5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--142807.69230769225
- 20
-91571.92307692308
- 10
--142807.69230769225
- 20
-91571.92307692308
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:107
-  0
-LWPOLYLINE
-  5
-2F6
+28C
 330
 17
 100
@@ -27339,37 +24159,7 @@ hangers:north:hanger:-1:108
   0
 LWPOLYLINE
   5
-2F7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--129662.39316239324
- 20
-91703.37606837606
- 10
--129662.39316239324
- 20
-91703.37606837606
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:108
-  0
-LWPOLYLINE
-  5
-2F8
+28D
 330
 17
 100
@@ -27399,37 +24189,7 @@ hangers:north:hanger:-1:109
   0
 LWPOLYLINE
   5
-2F9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--116517.094017094
- 20
-91834.82905982906
- 10
--116517.094017094
- 20
-91834.82905982906
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:109
-  0
-LWPOLYLINE
-  5
-2FA
+28E
 330
 17
 100
@@ -27459,37 +24219,7 @@ hangers:north:hanger:-1:110
   0
 LWPOLYLINE
   5
-2FB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--103371.79487179476
- 20
-91966.28205128205
- 10
--103371.79487179476
- 20
-91966.28205128205
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:110
-  0
-LWPOLYLINE
-  5
-2FC
+28F
 330
 17
 100
@@ -27519,37 +24249,7 @@ hangers:north:hanger:-1:111
   0
 LWPOLYLINE
   5
-2FD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--90226.49572649575
- 20
-92097.73504273505
- 10
--90226.49572649575
- 20
-92097.73504273505
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:111
-  0
-LWPOLYLINE
-  5
-2FE
+290
 330
 17
 100
@@ -27579,37 +24279,7 @@ hangers:north:hanger:-1:112
   0
 LWPOLYLINE
   5
-2FF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--77081.1965811965
- 20
-92229.18803418803
- 10
--77081.1965811965
- 20
-92229.18803418803
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:112
-  0
-LWPOLYLINE
-  5
-300
+291
 330
 17
 100
@@ -27639,37 +24309,7 @@ hangers:north:hanger:-1:113
   0
 LWPOLYLINE
   5
-301
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--63935.897435897496
- 20
-92360.64102564103
- 10
--63935.897435897496
- 20
-92360.64102564103
-1001
-SETO_PART
-1000
-truss:north:hanger_bracket:-1:113
-  0
-LWPOLYLINE
-  5
-302
+292
 330
 17
 100
@@ -27699,7 +24339,7 @@ road:north:outer_barrier:-1
   0
 LWPOLYLINE
   5
-303
+293
 330
 17
 100
@@ -27729,7 +24369,7 @@ road:north:median
   0
 LWPOLYLINE
   5
-304
+294
 330
 17
 100
@@ -27767,7 +24407,7 @@ foundations:south:tower_1:marine_caisson_assumed
   0
 LWPOLYLINE
   5
-305
+295
 330
 17
 100
@@ -27805,7 +24445,7 @@ foundations:south:tower_1:pier
   0
 LWPOLYLINE
   5
-306
+296
 330
 17
 100
@@ -27843,7 +24483,7 @@ towers:south:tower_1:leg_-1
   0
 LWPOLYLINE
   5
-307
+297
 330
 17
 100
@@ -27873,7 +24513,7 @@ towers:south:tower_1:lower_chevron_L
   0
 LWPOLYLINE
   5
-308
+298
 330
 17
 100
@@ -27911,7 +24551,7 @@ foundations:south:tower_2:marine_caisson_assumed
   0
 LWPOLYLINE
   5
-309
+299
 330
 17
 100
@@ -27949,7 +24589,7 @@ foundations:south:tower_2:pier
   0
 LWPOLYLINE
   5
-30A
+29A
 330
 17
 100
@@ -27987,7 +24627,7 @@ towers:south:tower_2:leg_-1
   0
 LWPOLYLINE
   5
-30B
+29B
 330
 17
 100
@@ -28017,7 +24657,7 @@ towers:south:tower_2:lower_chevron_L
   0
 LWPOLYLINE
   5
-30C
+29C
 330
 17
 100
@@ -28055,7 +24695,7 @@ road:south:deck
   0
 LWPOLYLINE
   5
-30D
+29D
 330
 17
 100
@@ -28093,7 +24733,7 @@ railway:south:deck
   0
 LWPOLYLINE
   5
-30E
+29E
 330
 17
 100
@@ -28123,7 +24763,7 @@ truss:south:chord:upper:-1
   0
 LWPOLYLINE
   5
-30F
+29F
 330
 17
 100
@@ -28153,7 +24793,7 @@ truss:south:chord:lower:-1
   0
 LWPOLYLINE
   5
-310
+2A0
 330
 17
 100
@@ -28183,7 +24823,7 @@ truss:south:vertical:-1:0
   0
 LWPOLYLINE
   5
-311
+2A1
 330
 17
 100
@@ -28213,7 +24853,7 @@ truss:south:vertical:-1:1
   0
 LWPOLYLINE
   5
-312
+2A2
 330
 17
 100
@@ -28243,7 +24883,7 @@ truss:south:vertical:-1:2
   0
 LWPOLYLINE
   5
-313
+2A3
 330
 17
 100
@@ -28273,7 +24913,7 @@ truss:south:vertical:-1:3
   0
 LWPOLYLINE
   5
-314
+2A4
 330
 17
 100
@@ -28303,7 +24943,7 @@ truss:south:vertical:-1:4
   0
 LWPOLYLINE
   5
-315
+2A5
 330
 17
 100
@@ -28333,7 +24973,7 @@ truss:south:vertical:-1:5
   0
 LWPOLYLINE
   5
-316
+2A6
 330
 17
 100
@@ -28363,7 +25003,7 @@ truss:south:vertical:-1:6
   0
 LWPOLYLINE
   5
-317
+2A7
 330
 17
 100
@@ -28393,7 +25033,7 @@ truss:south:vertical:-1:7
   0
 LWPOLYLINE
   5
-318
+2A8
 330
 17
 100
@@ -28423,7 +25063,7 @@ truss:south:vertical:-1:8
   0
 LWPOLYLINE
   5
-319
+2A9
 330
 17
 100
@@ -28453,7 +25093,7 @@ truss:south:vertical:-1:9
   0
 LWPOLYLINE
   5
-31A
+2AA
 330
 17
 100
@@ -28483,7 +25123,7 @@ truss:south:vertical:-1:10
   0
 LWPOLYLINE
   5
-31B
+2AB
 330
 17
 100
@@ -28513,7 +25153,7 @@ truss:south:vertical:-1:11
   0
 LWPOLYLINE
   5
-31C
+2AC
 330
 17
 100
@@ -28543,7 +25183,7 @@ truss:south:vertical:-1:12
   0
 LWPOLYLINE
   5
-31D
+2AD
 330
 17
 100
@@ -28573,7 +25213,7 @@ truss:south:vertical:-1:13
   0
 LWPOLYLINE
   5
-31E
+2AE
 330
 17
 100
@@ -28603,7 +25243,7 @@ truss:south:vertical:-1:14
   0
 LWPOLYLINE
   5
-31F
+2AF
 330
 17
 100
@@ -28633,7 +25273,7 @@ truss:south:vertical:-1:15
   0
 LWPOLYLINE
   5
-320
+2B0
 330
 17
 100
@@ -28663,7 +25303,7 @@ truss:south:vertical:-1:16
   0
 LWPOLYLINE
   5
-321
+2B1
 330
 17
 100
@@ -28693,7 +25333,7 @@ truss:south:vertical:-1:17
   0
 LWPOLYLINE
   5
-322
+2B2
 330
 17
 100
@@ -28723,7 +25363,7 @@ truss:south:vertical:-1:18
   0
 LWPOLYLINE
   5
-323
+2B3
 330
 17
 100
@@ -28753,7 +25393,7 @@ truss:south:vertical:-1:19
   0
 LWPOLYLINE
   5
-324
+2B4
 330
 17
 100
@@ -28783,7 +25423,7 @@ truss:south:vertical:-1:20
   0
 LWPOLYLINE
   5
-325
+2B5
 330
 17
 100
@@ -28813,7 +25453,7 @@ truss:south:vertical:-1:21
   0
 LWPOLYLINE
   5
-326
+2B6
 330
 17
 100
@@ -28843,7 +25483,7 @@ truss:south:vertical:-1:22
   0
 LWPOLYLINE
   5
-327
+2B7
 330
 17
 100
@@ -28873,7 +25513,7 @@ truss:south:vertical:-1:23
   0
 LWPOLYLINE
   5
-328
+2B8
 330
 17
 100
@@ -28903,7 +25543,7 @@ truss:south:vertical:-1:24
   0
 LWPOLYLINE
   5
-329
+2B9
 330
 17
 100
@@ -28933,7 +25573,7 @@ truss:south:vertical:-1:25
   0
 LWPOLYLINE
   5
-32A
+2BA
 330
 17
 100
@@ -28963,7 +25603,7 @@ truss:south:vertical:-1:26
   0
 LWPOLYLINE
   5
-32B
+2BB
 330
 17
 100
@@ -28993,7 +25633,7 @@ truss:south:vertical:-1:27
   0
 LWPOLYLINE
   5
-32C
+2BC
 330
 17
 100
@@ -29023,7 +25663,7 @@ truss:south:vertical:-1:28
   0
 LWPOLYLINE
   5
-32D
+2BD
 330
 17
 100
@@ -29053,7 +25693,7 @@ truss:south:vertical:-1:29
   0
 LWPOLYLINE
   5
-32E
+2BE
 330
 17
 100
@@ -29083,7 +25723,7 @@ truss:south:vertical:-1:30
   0
 LWPOLYLINE
   5
-32F
+2BF
 330
 17
 100
@@ -29113,7 +25753,7 @@ truss:south:vertical:-1:31
   0
 LWPOLYLINE
   5
-330
+2C0
 330
 17
 100
@@ -29143,7 +25783,7 @@ truss:south:vertical:-1:32
   0
 LWPOLYLINE
   5
-331
+2C1
 330
 17
 100
@@ -29173,7 +25813,7 @@ truss:south:vertical:-1:33
   0
 LWPOLYLINE
   5
-332
+2C2
 330
 17
 100
@@ -29203,7 +25843,7 @@ truss:south:vertical:-1:34
   0
 LWPOLYLINE
   5
-333
+2C3
 330
 17
 100
@@ -29233,7 +25873,7 @@ truss:south:vertical:-1:35
   0
 LWPOLYLINE
   5
-334
+2C4
 330
 17
 100
@@ -29263,7 +25903,7 @@ truss:south:vertical:-1:36
   0
 LWPOLYLINE
   5
-335
+2C5
 330
 17
 100
@@ -29293,7 +25933,7 @@ truss:south:vertical:-1:37
   0
 LWPOLYLINE
   5
-336
+2C6
 330
 17
 100
@@ -29323,7 +25963,7 @@ truss:south:vertical:-1:38
   0
 LWPOLYLINE
   5
-337
+2C7
 330
 17
 100
@@ -29353,7 +25993,7 @@ truss:south:vertical:-1:39
   0
 LWPOLYLINE
   5
-338
+2C8
 330
 17
 100
@@ -29383,7 +26023,7 @@ truss:south:vertical:-1:40
   0
 LWPOLYLINE
   5
-339
+2C9
 330
 17
 100
@@ -29413,7 +26053,7 @@ truss:south:vertical:-1:41
   0
 LWPOLYLINE
   5
-33A
+2CA
 330
 17
 100
@@ -29443,7 +26083,7 @@ truss:south:vertical:-1:42
   0
 LWPOLYLINE
   5
-33B
+2CB
 330
 17
 100
@@ -29473,7 +26113,7 @@ truss:south:vertical:-1:43
   0
 LWPOLYLINE
   5
-33C
+2CC
 330
 17
 100
@@ -29503,7 +26143,7 @@ truss:south:vertical:-1:44
   0
 LWPOLYLINE
   5
-33D
+2CD
 330
 17
 100
@@ -29533,7 +26173,7 @@ truss:south:vertical:-1:45
   0
 LWPOLYLINE
   5
-33E
+2CE
 330
 17
 100
@@ -29563,7 +26203,7 @@ truss:south:vertical:-1:46
   0
 LWPOLYLINE
   5
-33F
+2CF
 330
 17
 100
@@ -29593,7 +26233,7 @@ truss:south:vertical:-1:47
   0
 LWPOLYLINE
   5
-340
+2D0
 330
 17
 100
@@ -29623,7 +26263,7 @@ truss:south:vertical:-1:48
   0
 LWPOLYLINE
   5
-341
+2D1
 330
 17
 100
@@ -29653,7 +26293,7 @@ truss:south:vertical:-1:49
   0
 LWPOLYLINE
   5
-342
+2D2
 330
 17
 100
@@ -29683,7 +26323,7 @@ truss:south:vertical:-1:50
   0
 LWPOLYLINE
   5
-343
+2D3
 330
 17
 100
@@ -29713,7 +26353,7 @@ truss:south:vertical:-1:51
   0
 LWPOLYLINE
   5
-344
+2D4
 330
 17
 100
@@ -29743,7 +26383,7 @@ truss:south:vertical:-1:52
   0
 LWPOLYLINE
   5
-345
+2D5
 330
 17
 100
@@ -29773,7 +26413,7 @@ truss:south:vertical:-1:53
   0
 LWPOLYLINE
   5
-346
+2D6
 330
 17
 100
@@ -29803,7 +26443,7 @@ truss:south:vertical:-1:54
   0
 LWPOLYLINE
   5
-347
+2D7
 330
 17
 100
@@ -29833,7 +26473,7 @@ truss:south:vertical:-1:55
   0
 LWPOLYLINE
   5
-348
+2D8
 330
 17
 100
@@ -29863,7 +26503,7 @@ truss:south:vertical:-1:56
   0
 LWPOLYLINE
   5
-349
+2D9
 330
 17
 100
@@ -29893,7 +26533,7 @@ truss:south:vertical:-1:57
   0
 LWPOLYLINE
   5
-34A
+2DA
 330
 17
 100
@@ -29923,7 +26563,7 @@ truss:south:vertical:-1:58
   0
 LWPOLYLINE
   5
-34B
+2DB
 330
 17
 100
@@ -29953,7 +26593,7 @@ truss:south:vertical:-1:59
   0
 LWPOLYLINE
   5
-34C
+2DC
 330
 17
 100
@@ -29983,7 +26623,7 @@ truss:south:vertical:-1:60
   0
 LWPOLYLINE
   5
-34D
+2DD
 330
 17
 100
@@ -30013,7 +26653,7 @@ truss:south:vertical:-1:61
   0
 LWPOLYLINE
   5
-34E
+2DE
 330
 17
 100
@@ -30043,7 +26683,7 @@ truss:south:vertical:-1:62
   0
 LWPOLYLINE
   5
-34F
+2DF
 330
 17
 100
@@ -30073,7 +26713,7 @@ truss:south:vertical:-1:63
   0
 LWPOLYLINE
   5
-350
+2E0
 330
 17
 100
@@ -30103,7 +26743,7 @@ truss:south:vertical:-1:64
   0
 LWPOLYLINE
   5
-351
+2E1
 330
 17
 100
@@ -30133,7 +26773,7 @@ truss:south:vertical:-1:65
   0
 LWPOLYLINE
   5
-352
+2E2
 330
 17
 100
@@ -30163,7 +26803,7 @@ truss:south:vertical:-1:66
   0
 LWPOLYLINE
   5
-353
+2E3
 330
 17
 100
@@ -30193,7 +26833,7 @@ truss:south:vertical:-1:67
   0
 LWPOLYLINE
   5
-354
+2E4
 330
 17
 100
@@ -30223,7 +26863,7 @@ truss:south:vertical:-1:68
   0
 LWPOLYLINE
   5
-355
+2E5
 330
 17
 100
@@ -30253,7 +26893,7 @@ truss:south:vertical:-1:69
   0
 LWPOLYLINE
   5
-356
+2E6
 330
 17
 100
@@ -30283,7 +26923,7 @@ truss:south:vertical:-1:70
   0
 LWPOLYLINE
   5
-357
+2E7
 330
 17
 100
@@ -30313,7 +26953,7 @@ truss:south:vertical:-1:71
   0
 LWPOLYLINE
   5
-358
+2E8
 330
 17
 100
@@ -30343,7 +26983,7 @@ truss:south:vertical:-1:72
   0
 LWPOLYLINE
   5
-359
+2E9
 330
 17
 100
@@ -30373,7 +27013,7 @@ truss:south:vertical:-1:73
   0
 LWPOLYLINE
   5
-35A
+2EA
 330
 17
 100
@@ -30403,7 +27043,7 @@ truss:south:vertical:-1:74
   0
 LWPOLYLINE
   5
-35B
+2EB
 330
 17
 100
@@ -30433,7 +27073,7 @@ truss:south:vertical:-1:75
   0
 LWPOLYLINE
   5
-35C
+2EC
 330
 17
 100
@@ -30463,7 +27103,7 @@ truss:south:vertical:-1:76
   0
 LWPOLYLINE
   5
-35D
+2ED
 330
 17
 100
@@ -30493,7 +27133,7 @@ truss:south:vertical:-1:77
   0
 LWPOLYLINE
   5
-35E
+2EE
 330
 17
 100
@@ -30523,7 +27163,7 @@ truss:south:vertical:-1:78
   0
 LWPOLYLINE
   5
-35F
+2EF
 330
 17
 100
@@ -30553,7 +27193,7 @@ truss:south:vertical:-1:79
   0
 LWPOLYLINE
   5
-360
+2F0
 330
 17
 100
@@ -30583,7 +27223,7 @@ truss:south:vertical:-1:80
   0
 LWPOLYLINE
   5
-361
+2F1
 330
 17
 100
@@ -30613,7 +27253,7 @@ truss:south:vertical:-1:81
   0
 LWPOLYLINE
   5
-362
+2F2
 330
 17
 100
@@ -30643,7 +27283,7 @@ truss:south:vertical:-1:82
   0
 LWPOLYLINE
   5
-363
+2F3
 330
 17
 100
@@ -30673,7 +27313,7 @@ truss:south:vertical:-1:83
   0
 LWPOLYLINE
   5
-364
+2F4
 330
 17
 100
@@ -30703,7 +27343,7 @@ truss:south:vertical:-1:84
   0
 LWPOLYLINE
   5
-365
+2F5
 330
 17
 100
@@ -30733,7 +27373,7 @@ truss:south:vertical:-1:85
   0
 LWPOLYLINE
   5
-366
+2F6
 330
 17
 100
@@ -30763,7 +27403,7 @@ truss:south:vertical:-1:86
   0
 LWPOLYLINE
   5
-367
+2F7
 330
 17
 100
@@ -30793,7 +27433,7 @@ truss:south:vertical:-1:87
   0
 LWPOLYLINE
   5
-368
+2F8
 330
 17
 100
@@ -30823,7 +27463,7 @@ truss:south:vertical:-1:88
   0
 LWPOLYLINE
   5
-369
+2F9
 330
 17
 100
@@ -30853,7 +27493,7 @@ truss:south:vertical:-1:89
   0
 LWPOLYLINE
   5
-36A
+2FA
 330
 17
 100
@@ -30883,7 +27523,7 @@ truss:south:vertical:-1:90
   0
 LWPOLYLINE
   5
-36B
+2FB
 330
 17
 100
@@ -30913,7 +27553,7 @@ truss:south:vertical:-1:91
   0
 LWPOLYLINE
   5
-36C
+2FC
 330
 17
 100
@@ -30943,7 +27583,7 @@ truss:south:vertical:-1:92
   0
 LWPOLYLINE
   5
-36D
+2FD
 330
 17
 100
@@ -30973,7 +27613,7 @@ truss:south:vertical:-1:93
   0
 LWPOLYLINE
   5
-36E
+2FE
 330
 17
 100
@@ -31003,7 +27643,7 @@ truss:south:vertical:-1:94
   0
 LWPOLYLINE
   5
-36F
+2FF
 330
 17
 100
@@ -31033,7 +27673,7 @@ truss:south:vertical:-1:95
   0
 LWPOLYLINE
   5
-370
+300
 330
 17
 100
@@ -31063,7 +27703,7 @@ truss:south:vertical:-1:96
   0
 LWPOLYLINE
   5
-371
+301
 330
 17
 100
@@ -31093,7 +27733,7 @@ truss:south:vertical:-1:97
   0
 LWPOLYLINE
   5
-372
+302
 330
 17
 100
@@ -31123,7 +27763,7 @@ truss:south:vertical:-1:98
   0
 LWPOLYLINE
   5
-373
+303
 330
 17
 100
@@ -31153,7 +27793,7 @@ truss:south:vertical:-1:99
   0
 LWPOLYLINE
   5
-374
+304
 330
 17
 100
@@ -31183,7 +27823,7 @@ truss:south:vertical:-1:100
   0
 LWPOLYLINE
   5
-375
+305
 330
 17
 100
@@ -31213,7 +27853,7 @@ truss:south:vertical:-1:101
   0
 LWPOLYLINE
   5
-376
+306
 330
 17
 100
@@ -31243,7 +27883,7 @@ truss:south:vertical:-1:102
   0
 LWPOLYLINE
   5
-377
+307
 330
 17
 100
@@ -31273,7 +27913,7 @@ truss:south:vertical:-1:103
   0
 LWPOLYLINE
   5
-378
+308
 330
 17
 100
@@ -31303,7 +27943,7 @@ truss:south:vertical:-1:104
   0
 LWPOLYLINE
   5
-379
+309
 330
 17
 100
@@ -31333,7 +27973,7 @@ truss:south:vertical:-1:105
   0
 LWPOLYLINE
   5
-37A
+30A
 330
 17
 100
@@ -31363,7 +28003,7 @@ truss:south:vertical:-1:106
   0
 LWPOLYLINE
   5
-37B
+30B
 330
 17
 100
@@ -31393,7 +28033,7 @@ truss:south:vertical:-1:107
   0
 LWPOLYLINE
   5
-37C
+30C
 330
 17
 100
@@ -31423,7 +28063,7 @@ truss:south:vertical:-1:108
   0
 LWPOLYLINE
   5
-37D
+30D
 330
 17
 100
@@ -31453,7 +28093,7 @@ truss:south:vertical:-1:109
   0
 LWPOLYLINE
   5
-37E
+30E
 330
 17
 100
@@ -31483,7 +28123,7 @@ truss:south:vertical:-1:110
   0
 LWPOLYLINE
   5
-37F
+30F
 330
 17
 100
@@ -31513,7 +28153,7 @@ truss:south:vertical:-1:111
   0
 LWPOLYLINE
   5
-380
+310
 330
 17
 100
@@ -31543,7 +28183,7 @@ truss:south:vertical:-1:112
   0
 LWPOLYLINE
   5
-381
+311
 330
 17
 100
@@ -31573,7 +28213,7 @@ truss:south:vertical:-1:113
   0
 LWPOLYLINE
   5
-382
+312
 330
 17
 100
@@ -31603,7 +28243,7 @@ truss:south:vertical:-1:114
   0
 LWPOLYLINE
   5
-383
+313
 330
 17
 100
@@ -31633,7 +28273,7 @@ truss:south:vertical:-1:115
   0
 LWPOLYLINE
   5
-384
+314
 330
 17
 100
@@ -31663,7 +28303,7 @@ truss:south:vertical:-1:116
   0
 LWPOLYLINE
   5
-385
+315
 330
 17
 100
@@ -31693,7 +28333,7 @@ truss:south:vertical:-1:117
   0
 LWPOLYLINE
   5
-386
+316
 330
 17
 100
@@ -31723,7 +28363,7 @@ truss:south:vertical:-1:118
   0
 LWPOLYLINE
   5
-387
+317
 330
 17
 100
@@ -31753,7 +28393,7 @@ truss:south:vertical:-1:119
   0
 LWPOLYLINE
   5
-388
+318
 330
 17
 100
@@ -31783,7 +28423,7 @@ truss:south:vertical:-1:120
   0
 LWPOLYLINE
   5
-389
+319
 330
 17
 100
@@ -31813,7 +28453,7 @@ truss:south:vertical:-1:121
   0
 LWPOLYLINE
   5
-38A
+31A
 330
 17
 100
@@ -31843,7 +28483,7 @@ truss:south:vertical:-1:122
   0
 LWPOLYLINE
   5
-38B
+31B
 330
 17
 100
@@ -31873,7 +28513,7 @@ truss:south:vertical:-1:123
   0
 LWPOLYLINE
   5
-38C
+31C
 330
 17
 100
@@ -31903,7 +28543,7 @@ truss:south:vertical:-1:124
   0
 LWPOLYLINE
   5
-38D
+31D
 330
 17
 100
@@ -31933,7 +28573,7 @@ truss:south:vertical:-1:125
   0
 LWPOLYLINE
   5
-38E
+31E
 330
 17
 100
@@ -31963,7 +28603,7 @@ truss:south:diagonal:-1:0
   0
 LWPOLYLINE
   5
-38F
+31F
 330
 17
 100
@@ -31993,7 +28633,7 @@ truss:south:diagonal:-1:1
   0
 LWPOLYLINE
   5
-390
+320
 330
 17
 100
@@ -32023,7 +28663,7 @@ truss:south:diagonal:-1:2
   0
 LWPOLYLINE
   5
-391
+321
 330
 17
 100
@@ -32053,7 +28693,7 @@ truss:south:diagonal:-1:3
   0
 LWPOLYLINE
   5
-392
+322
 330
 17
 100
@@ -32083,7 +28723,7 @@ truss:south:diagonal:-1:4
   0
 LWPOLYLINE
   5
-393
+323
 330
 17
 100
@@ -32113,7 +28753,7 @@ truss:south:diagonal:-1:5
   0
 LWPOLYLINE
   5
-394
+324
 330
 17
 100
@@ -32143,7 +28783,7 @@ truss:south:diagonal:-1:6
   0
 LWPOLYLINE
   5
-395
+325
 330
 17
 100
@@ -32173,7 +28813,7 @@ truss:south:diagonal:-1:7
   0
 LWPOLYLINE
   5
-396
+326
 330
 17
 100
@@ -32203,7 +28843,7 @@ truss:south:diagonal:-1:8
   0
 LWPOLYLINE
   5
-397
+327
 330
 17
 100
@@ -32233,7 +28873,7 @@ truss:south:diagonal:-1:9
   0
 LWPOLYLINE
   5
-398
+328
 330
 17
 100
@@ -32263,7 +28903,7 @@ truss:south:diagonal:-1:10
   0
 LWPOLYLINE
   5
-399
+329
 330
 17
 100
@@ -32293,7 +28933,7 @@ truss:south:diagonal:-1:11
   0
 LWPOLYLINE
   5
-39A
+32A
 330
 17
 100
@@ -32323,7 +28963,7 @@ truss:south:diagonal:-1:12
   0
 LWPOLYLINE
   5
-39B
+32B
 330
 17
 100
@@ -32353,7 +28993,7 @@ truss:south:diagonal:-1:13
   0
 LWPOLYLINE
   5
-39C
+32C
 330
 17
 100
@@ -32383,7 +29023,7 @@ truss:south:diagonal:-1:14
   0
 LWPOLYLINE
   5
-39D
+32D
 330
 17
 100
@@ -32413,7 +29053,7 @@ truss:south:diagonal:-1:15
   0
 LWPOLYLINE
   5
-39E
+32E
 330
 17
 100
@@ -32443,7 +29083,7 @@ truss:south:diagonal:-1:16
   0
 LWPOLYLINE
   5
-39F
+32F
 330
 17
 100
@@ -32473,7 +29113,7 @@ truss:south:diagonal:-1:17
   0
 LWPOLYLINE
   5
-3A0
+330
 330
 17
 100
@@ -32503,7 +29143,7 @@ truss:south:diagonal:-1:18
   0
 LWPOLYLINE
   5
-3A1
+331
 330
 17
 100
@@ -32533,7 +29173,7 @@ truss:south:diagonal:-1:19
   0
 LWPOLYLINE
   5
-3A2
+332
 330
 17
 100
@@ -32563,7 +29203,7 @@ truss:south:diagonal:-1:20
   0
 LWPOLYLINE
   5
-3A3
+333
 330
 17
 100
@@ -32593,7 +29233,7 @@ truss:south:diagonal:-1:21
   0
 LWPOLYLINE
   5
-3A4
+334
 330
 17
 100
@@ -32623,7 +29263,7 @@ truss:south:diagonal:-1:22
   0
 LWPOLYLINE
   5
-3A5
+335
 330
 17
 100
@@ -32653,7 +29293,7 @@ truss:south:diagonal:-1:23
   0
 LWPOLYLINE
   5
-3A6
+336
 330
 17
 100
@@ -32683,7 +29323,7 @@ truss:south:diagonal:-1:24
   0
 LWPOLYLINE
   5
-3A7
+337
 330
 17
 100
@@ -32713,7 +29353,7 @@ truss:south:diagonal:-1:25
   0
 LWPOLYLINE
   5
-3A8
+338
 330
 17
 100
@@ -32743,7 +29383,7 @@ truss:south:diagonal:-1:26
   0
 LWPOLYLINE
   5
-3A9
+339
 330
 17
 100
@@ -32773,7 +29413,7 @@ truss:south:diagonal:-1:27
   0
 LWPOLYLINE
   5
-3AA
+33A
 330
 17
 100
@@ -32803,7 +29443,7 @@ truss:south:diagonal:-1:28
   0
 LWPOLYLINE
   5
-3AB
+33B
 330
 17
 100
@@ -32833,7 +29473,7 @@ truss:south:diagonal:-1:29
   0
 LWPOLYLINE
   5
-3AC
+33C
 330
 17
 100
@@ -32863,7 +29503,7 @@ truss:south:diagonal:-1:30
   0
 LWPOLYLINE
   5
-3AD
+33D
 330
 17
 100
@@ -32893,7 +29533,7 @@ truss:south:diagonal:-1:31
   0
 LWPOLYLINE
   5
-3AE
+33E
 330
 17
 100
@@ -32923,7 +29563,7 @@ truss:south:diagonal:-1:32
   0
 LWPOLYLINE
   5
-3AF
+33F
 330
 17
 100
@@ -32953,7 +29593,7 @@ truss:south:diagonal:-1:33
   0
 LWPOLYLINE
   5
-3B0
+340
 330
 17
 100
@@ -32983,7 +29623,7 @@ truss:south:diagonal:-1:34
   0
 LWPOLYLINE
   5
-3B1
+341
 330
 17
 100
@@ -33013,7 +29653,7 @@ truss:south:diagonal:-1:35
   0
 LWPOLYLINE
   5
-3B2
+342
 330
 17
 100
@@ -33043,7 +29683,7 @@ truss:south:diagonal:-1:36
   0
 LWPOLYLINE
   5
-3B3
+343
 330
 17
 100
@@ -33073,7 +29713,7 @@ truss:south:diagonal:-1:37
   0
 LWPOLYLINE
   5
-3B4
+344
 330
 17
 100
@@ -33103,7 +29743,7 @@ truss:south:diagonal:-1:38
   0
 LWPOLYLINE
   5
-3B5
+345
 330
 17
 100
@@ -33133,7 +29773,7 @@ truss:south:diagonal:-1:39
   0
 LWPOLYLINE
   5
-3B6
+346
 330
 17
 100
@@ -33163,7 +29803,7 @@ truss:south:diagonal:-1:40
   0
 LWPOLYLINE
   5
-3B7
+347
 330
 17
 100
@@ -33193,7 +29833,7 @@ truss:south:diagonal:-1:41
   0
 LWPOLYLINE
   5
-3B8
+348
 330
 17
 100
@@ -33223,7 +29863,7 @@ truss:south:diagonal:-1:42
   0
 LWPOLYLINE
   5
-3B9
+349
 330
 17
 100
@@ -33253,7 +29893,7 @@ truss:south:diagonal:-1:43
   0
 LWPOLYLINE
   5
-3BA
+34A
 330
 17
 100
@@ -33283,7 +29923,7 @@ truss:south:diagonal:-1:44
   0
 LWPOLYLINE
   5
-3BB
+34B
 330
 17
 100
@@ -33313,7 +29953,7 @@ truss:south:diagonal:-1:45
   0
 LWPOLYLINE
   5
-3BC
+34C
 330
 17
 100
@@ -33343,7 +29983,7 @@ truss:south:diagonal:-1:46
   0
 LWPOLYLINE
   5
-3BD
+34D
 330
 17
 100
@@ -33373,7 +30013,7 @@ truss:south:diagonal:-1:47
   0
 LWPOLYLINE
   5
-3BE
+34E
 330
 17
 100
@@ -33403,7 +30043,7 @@ truss:south:diagonal:-1:48
   0
 LWPOLYLINE
   5
-3BF
+34F
 330
 17
 100
@@ -33433,7 +30073,7 @@ truss:south:diagonal:-1:49
   0
 LWPOLYLINE
   5
-3C0
+350
 330
 17
 100
@@ -33463,7 +30103,7 @@ truss:south:diagonal:-1:50
   0
 LWPOLYLINE
   5
-3C1
+351
 330
 17
 100
@@ -33493,7 +30133,7 @@ truss:south:diagonal:-1:51
   0
 LWPOLYLINE
   5
-3C2
+352
 330
 17
 100
@@ -33523,7 +30163,7 @@ truss:south:diagonal:-1:52
   0
 LWPOLYLINE
   5
-3C3
+353
 330
 17
 100
@@ -33553,7 +30193,7 @@ truss:south:diagonal:-1:53
   0
 LWPOLYLINE
   5
-3C4
+354
 330
 17
 100
@@ -33583,7 +30223,7 @@ truss:south:diagonal:-1:54
   0
 LWPOLYLINE
   5
-3C5
+355
 330
 17
 100
@@ -33613,7 +30253,7 @@ truss:south:diagonal:-1:55
   0
 LWPOLYLINE
   5
-3C6
+356
 330
 17
 100
@@ -33643,7 +30283,7 @@ truss:south:diagonal:-1:56
   0
 LWPOLYLINE
   5
-3C7
+357
 330
 17
 100
@@ -33673,7 +30313,7 @@ truss:south:diagonal:-1:57
   0
 LWPOLYLINE
   5
-3C8
+358
 330
 17
 100
@@ -33703,7 +30343,7 @@ truss:south:diagonal:-1:58
   0
 LWPOLYLINE
   5
-3C9
+359
 330
 17
 100
@@ -33733,7 +30373,7 @@ truss:south:diagonal:-1:59
   0
 LWPOLYLINE
   5
-3CA
+35A
 330
 17
 100
@@ -33763,7 +30403,7 @@ truss:south:diagonal:-1:60
   0
 LWPOLYLINE
   5
-3CB
+35B
 330
 17
 100
@@ -33793,7 +30433,7 @@ truss:south:diagonal:-1:61
   0
 LWPOLYLINE
   5
-3CC
+35C
 330
 17
 100
@@ -33823,7 +30463,7 @@ truss:south:diagonal:-1:62
   0
 LWPOLYLINE
   5
-3CD
+35D
 330
 17
 100
@@ -33853,7 +30493,7 @@ truss:south:diagonal:-1:63
   0
 LWPOLYLINE
   5
-3CE
+35E
 330
 17
 100
@@ -33883,7 +30523,7 @@ truss:south:diagonal:-1:64
   0
 LWPOLYLINE
   5
-3CF
+35F
 330
 17
 100
@@ -33913,7 +30553,7 @@ truss:south:diagonal:-1:65
   0
 LWPOLYLINE
   5
-3D0
+360
 330
 17
 100
@@ -33943,7 +30583,7 @@ truss:south:diagonal:-1:66
   0
 LWPOLYLINE
   5
-3D1
+361
 330
 17
 100
@@ -33973,7 +30613,7 @@ truss:south:diagonal:-1:67
   0
 LWPOLYLINE
   5
-3D2
+362
 330
 17
 100
@@ -34003,7 +30643,7 @@ truss:south:diagonal:-1:68
   0
 LWPOLYLINE
   5
-3D3
+363
 330
 17
 100
@@ -34033,7 +30673,7 @@ truss:south:diagonal:-1:69
   0
 LWPOLYLINE
   5
-3D4
+364
 330
 17
 100
@@ -34063,7 +30703,7 @@ truss:south:diagonal:-1:70
   0
 LWPOLYLINE
   5
-3D5
+365
 330
 17
 100
@@ -34093,7 +30733,7 @@ truss:south:diagonal:-1:71
   0
 LWPOLYLINE
   5
-3D6
+366
 330
 17
 100
@@ -34123,7 +30763,7 @@ truss:south:diagonal:-1:72
   0
 LWPOLYLINE
   5
-3D7
+367
 330
 17
 100
@@ -34153,7 +30793,7 @@ truss:south:diagonal:-1:73
   0
 LWPOLYLINE
   5
-3D8
+368
 330
 17
 100
@@ -34183,7 +30823,7 @@ truss:south:diagonal:-1:74
   0
 LWPOLYLINE
   5
-3D9
+369
 330
 17
 100
@@ -34213,7 +30853,7 @@ truss:south:diagonal:-1:75
   0
 LWPOLYLINE
   5
-3DA
+36A
 330
 17
 100
@@ -34243,7 +30883,7 @@ truss:south:diagonal:-1:76
   0
 LWPOLYLINE
   5
-3DB
+36B
 330
 17
 100
@@ -34273,7 +30913,7 @@ truss:south:diagonal:-1:77
   0
 LWPOLYLINE
   5
-3DC
+36C
 330
 17
 100
@@ -34303,7 +30943,7 @@ truss:south:diagonal:-1:78
   0
 LWPOLYLINE
   5
-3DD
+36D
 330
 17
 100
@@ -34333,7 +30973,7 @@ truss:south:diagonal:-1:79
   0
 LWPOLYLINE
   5
-3DE
+36E
 330
 17
 100
@@ -34363,7 +31003,7 @@ truss:south:diagonal:-1:80
   0
 LWPOLYLINE
   5
-3DF
+36F
 330
 17
 100
@@ -34393,7 +31033,7 @@ truss:south:diagonal:-1:81
   0
 LWPOLYLINE
   5
-3E0
+370
 330
 17
 100
@@ -34423,7 +31063,7 @@ truss:south:diagonal:-1:82
   0
 LWPOLYLINE
   5
-3E1
+371
 330
 17
 100
@@ -34453,7 +31093,7 @@ truss:south:diagonal:-1:83
   0
 LWPOLYLINE
   5
-3E2
+372
 330
 17
 100
@@ -34483,7 +31123,7 @@ truss:south:diagonal:-1:84
   0
 LWPOLYLINE
   5
-3E3
+373
 330
 17
 100
@@ -34513,7 +31153,7 @@ truss:south:diagonal:-1:85
   0
 LWPOLYLINE
   5
-3E4
+374
 330
 17
 100
@@ -34543,7 +31183,7 @@ truss:south:diagonal:-1:86
   0
 LWPOLYLINE
   5
-3E5
+375
 330
 17
 100
@@ -34573,7 +31213,7 @@ truss:south:diagonal:-1:87
   0
 LWPOLYLINE
   5
-3E6
+376
 330
 17
 100
@@ -34603,7 +31243,7 @@ truss:south:diagonal:-1:88
   0
 LWPOLYLINE
   5
-3E7
+377
 330
 17
 100
@@ -34633,7 +31273,7 @@ truss:south:diagonal:-1:89
   0
 LWPOLYLINE
   5
-3E8
+378
 330
 17
 100
@@ -34663,7 +31303,7 @@ truss:south:diagonal:-1:90
   0
 LWPOLYLINE
   5
-3E9
+379
 330
 17
 100
@@ -34693,7 +31333,7 @@ truss:south:diagonal:-1:91
   0
 LWPOLYLINE
   5
-3EA
+37A
 330
 17
 100
@@ -34723,7 +31363,7 @@ truss:south:diagonal:-1:92
   0
 LWPOLYLINE
   5
-3EB
+37B
 330
 17
 100
@@ -34753,7 +31393,7 @@ truss:south:diagonal:-1:93
   0
 LWPOLYLINE
   5
-3EC
+37C
 330
 17
 100
@@ -34783,7 +31423,7 @@ truss:south:diagonal:-1:94
   0
 LWPOLYLINE
   5
-3ED
+37D
 330
 17
 100
@@ -34813,7 +31453,7 @@ truss:south:diagonal:-1:95
   0
 LWPOLYLINE
   5
-3EE
+37E
 330
 17
 100
@@ -34843,7 +31483,7 @@ truss:south:diagonal:-1:96
   0
 LWPOLYLINE
   5
-3EF
+37F
 330
 17
 100
@@ -34873,7 +31513,7 @@ truss:south:diagonal:-1:97
   0
 LWPOLYLINE
   5
-3F0
+380
 330
 17
 100
@@ -34903,7 +31543,7 @@ truss:south:diagonal:-1:98
   0
 LWPOLYLINE
   5
-3F1
+381
 330
 17
 100
@@ -34933,7 +31573,7 @@ truss:south:diagonal:-1:99
   0
 LWPOLYLINE
   5
-3F2
+382
 330
 17
 100
@@ -34963,7 +31603,7 @@ truss:south:diagonal:-1:100
   0
 LWPOLYLINE
   5
-3F3
+383
 330
 17
 100
@@ -34993,7 +31633,7 @@ truss:south:diagonal:-1:101
   0
 LWPOLYLINE
   5
-3F4
+384
 330
 17
 100
@@ -35023,7 +31663,7 @@ truss:south:diagonal:-1:102
   0
 LWPOLYLINE
   5
-3F5
+385
 330
 17
 100
@@ -35053,7 +31693,7 @@ truss:south:diagonal:-1:103
   0
 LWPOLYLINE
   5
-3F6
+386
 330
 17
 100
@@ -35083,7 +31723,7 @@ truss:south:diagonal:-1:104
   0
 LWPOLYLINE
   5
-3F7
+387
 330
 17
 100
@@ -35113,7 +31753,7 @@ truss:south:diagonal:-1:105
   0
 LWPOLYLINE
   5
-3F8
+388
 330
 17
 100
@@ -35143,7 +31783,7 @@ truss:south:diagonal:-1:106
   0
 LWPOLYLINE
   5
-3F9
+389
 330
 17
 100
@@ -35173,7 +31813,7 @@ truss:south:diagonal:-1:107
   0
 LWPOLYLINE
   5
-3FA
+38A
 330
 17
 100
@@ -35203,7 +31843,7 @@ truss:south:diagonal:-1:108
   0
 LWPOLYLINE
   5
-3FB
+38B
 330
 17
 100
@@ -35233,7 +31873,7 @@ truss:south:diagonal:-1:109
   0
 LWPOLYLINE
   5
-3FC
+38C
 330
 17
 100
@@ -35263,7 +31903,7 @@ truss:south:diagonal:-1:110
   0
 LWPOLYLINE
   5
-3FD
+38D
 330
 17
 100
@@ -35293,7 +31933,7 @@ truss:south:diagonal:-1:111
   0
 LWPOLYLINE
   5
-3FE
+38E
 330
 17
 100
@@ -35323,7 +31963,7 @@ truss:south:diagonal:-1:112
   0
 LWPOLYLINE
   5
-3FF
+38F
 330
 17
 100
@@ -35353,7 +31993,7 @@ truss:south:diagonal:-1:113
   0
 LWPOLYLINE
   5
-400
+390
 330
 17
 100
@@ -35383,7 +32023,7 @@ truss:south:diagonal:-1:114
   0
 LWPOLYLINE
   5
-401
+391
 330
 17
 100
@@ -35413,7 +32053,7 @@ truss:south:diagonal:-1:115
   0
 LWPOLYLINE
   5
-402
+392
 330
 17
 100
@@ -35443,7 +32083,7 @@ truss:south:diagonal:-1:116
   0
 LWPOLYLINE
   5
-403
+393
 330
 17
 100
@@ -35473,7 +32113,7 @@ truss:south:diagonal:-1:117
   0
 LWPOLYLINE
   5
-404
+394
 330
 17
 100
@@ -35503,7 +32143,7 @@ truss:south:diagonal:-1:118
   0
 LWPOLYLINE
   5
-405
+395
 330
 17
 100
@@ -35533,7 +32173,7 @@ truss:south:diagonal:-1:119
   0
 LWPOLYLINE
   5
-406
+396
 330
 17
 100
@@ -35563,7 +32203,7 @@ truss:south:diagonal:-1:120
   0
 LWPOLYLINE
   5
-407
+397
 330
 17
 100
@@ -35593,7 +32233,7 @@ truss:south:diagonal:-1:121
   0
 LWPOLYLINE
   5
-408
+398
 330
 17
 100
@@ -35623,7 +32263,7 @@ truss:south:diagonal:-1:122
   0
 LWPOLYLINE
   5
-409
+399
 330
 17
 100
@@ -35653,7 +32293,7 @@ truss:south:diagonal:-1:123
   0
 LWPOLYLINE
   5
-40A
+39A
 330
 17
 100
@@ -35683,7 +32323,7 @@ truss:south:diagonal:-1:124
   0
 LWPOLYLINE
   5
-40B
+39B
 330
 17
 100
@@ -35713,7 +32353,7 @@ cables:south:main:-1:0
   0
 LWPOLYLINE
   5
-40C
+39C
 330
 17
 100
@@ -35743,7 +32383,7 @@ cables:south:main:-1:1
   0
 LWPOLYLINE
   5
-40D
+39D
 330
 17
 100
@@ -35773,7 +32413,7 @@ cables:south:main:-1:2
   0
 LWPOLYLINE
   5
-40E
+39E
 330
 17
 100
@@ -35803,7 +32443,7 @@ cables:south:main:-1:3
   0
 LWPOLYLINE
   5
-40F
+39F
 330
 17
 100
@@ -35833,7 +32473,7 @@ cables:south:main:-1:4
   0
 LWPOLYLINE
   5
-410
+3A0
 330
 17
 100
@@ -35863,7 +32503,7 @@ cables:south:main:-1:5
   0
 LWPOLYLINE
   5
-411
+3A1
 330
 17
 100
@@ -35893,7 +32533,7 @@ cables:south:main:-1:6
   0
 LWPOLYLINE
   5
-412
+3A2
 330
 17
 100
@@ -35923,7 +32563,7 @@ cables:south:main:-1:7
   0
 LWPOLYLINE
   5
-413
+3A3
 330
 17
 100
@@ -35953,7 +32593,7 @@ cables:south:main:-1:8
   0
 LWPOLYLINE
   5
-414
+3A4
 330
 17
 100
@@ -35983,7 +32623,7 @@ cables:south:main:-1:9
   0
 LWPOLYLINE
   5
-415
+3A5
 330
 17
 100
@@ -36013,7 +32653,7 @@ cables:south:main:-1:10
   0
 LWPOLYLINE
   5
-416
+3A6
 330
 17
 100
@@ -36043,7 +32683,7 @@ cables:south:main:-1:11
   0
 LWPOLYLINE
   5
-417
+3A7
 330
 17
 100
@@ -36073,7 +32713,7 @@ cables:south:main:-1:12
   0
 LWPOLYLINE
   5
-418
+3A8
 330
 17
 100
@@ -36103,7 +32743,7 @@ cables:south:main:-1:13
   0
 LWPOLYLINE
   5
-419
+3A9
 330
 17
 100
@@ -36133,7 +32773,7 @@ cables:south:main:-1:14
   0
 LWPOLYLINE
   5
-41A
+3AA
 330
 17
 100
@@ -36163,7 +32803,7 @@ cables:south:main:-1:15
   0
 LWPOLYLINE
   5
-41B
+3AB
 330
 17
 100
@@ -36193,7 +32833,7 @@ cables:south:main:-1:16
   0
 LWPOLYLINE
   5
-41C
+3AC
 330
 17
 100
@@ -36223,7 +32863,7 @@ cables:south:main:-1:17
   0
 LWPOLYLINE
   5
-41D
+3AD
 330
 17
 100
@@ -36253,7 +32893,7 @@ cables:south:main:-1:18
   0
 LWPOLYLINE
   5
-41E
+3AE
 330
 17
 100
@@ -36283,7 +32923,7 @@ cables:south:main:-1:19
   0
 LWPOLYLINE
   5
-41F
+3AF
 330
 17
 100
@@ -36313,7 +32953,7 @@ cables:south:main:-1:20
   0
 LWPOLYLINE
   5
-420
+3B0
 330
 17
 100
@@ -36343,7 +32983,7 @@ cables:south:main:-1:21
   0
 LWPOLYLINE
   5
-421
+3B1
 330
 17
 100
@@ -36373,7 +33013,7 @@ cables:south:main:-1:22
   0
 LWPOLYLINE
   5
-422
+3B2
 330
 17
 100
@@ -36403,7 +33043,7 @@ cables:south:main:-1:23
   0
 LWPOLYLINE
   5
-423
+3B3
 330
 17
 100
@@ -36433,7 +33073,7 @@ cables:south:main:-1:24
   0
 LWPOLYLINE
   5
-424
+3B4
 330
 17
 100
@@ -36463,7 +33103,7 @@ cables:south:main:-1:25
   0
 LWPOLYLINE
   5
-425
+3B5
 330
 17
 100
@@ -36493,7 +33133,7 @@ cables:south:main:-1:26
   0
 LWPOLYLINE
   5
-426
+3B6
 330
 17
 100
@@ -36523,7 +33163,7 @@ cables:south:main:-1:27
   0
 LWPOLYLINE
   5
-427
+3B7
 330
 17
 100
@@ -36553,7 +33193,7 @@ cables:south:main:-1:28
   0
 LWPOLYLINE
   5
-428
+3B8
 330
 17
 100
@@ -36583,7 +33223,7 @@ cables:south:main:-1:29
   0
 LWPOLYLINE
   5
-429
+3B9
 330
 17
 100
@@ -36613,7 +33253,7 @@ cables:south:main:-1:30
   0
 LWPOLYLINE
   5
-42A
+3BA
 330
 17
 100
@@ -36643,7 +33283,7 @@ cables:south:main:-1:31
   0
 LWPOLYLINE
   5
-42B
+3BB
 330
 17
 100
@@ -36673,7 +33313,7 @@ cables:south:main:-1:32
   0
 LWPOLYLINE
   5
-42C
+3BC
 330
 17
 100
@@ -36703,7 +33343,7 @@ cables:south:main:-1:33
   0
 LWPOLYLINE
   5
-42D
+3BD
 330
 17
 100
@@ -36733,7 +33373,7 @@ cables:south:main:-1:34
   0
 LWPOLYLINE
   5
-42E
+3BE
 330
 17
 100
@@ -36763,7 +33403,7 @@ cables:south:main:-1:35
   0
 LWPOLYLINE
   5
-42F
+3BF
 330
 17
 100
@@ -36793,7 +33433,7 @@ cables:south:main:-1:36
   0
 LWPOLYLINE
   5
-430
+3C0
 330
 17
 100
@@ -36823,7 +33463,7 @@ cables:south:main:-1:37
   0
 LWPOLYLINE
   5
-431
+3C1
 330
 17
 100
@@ -36853,7 +33493,7 @@ cables:south:main:-1:38
   0
 LWPOLYLINE
   5
-432
+3C2
 330
 17
 100
@@ -36883,7 +33523,7 @@ cables:south:main:-1:39
   0
 LWPOLYLINE
   5
-433
+3C3
 330
 17
 100
@@ -36913,7 +33553,7 @@ cables:south:main:-1:40
   0
 LWPOLYLINE
   5
-434
+3C4
 330
 17
 100
@@ -36943,7 +33583,7 @@ cables:south:main:-1:41
   0
 LWPOLYLINE
   5
-435
+3C5
 330
 17
 100
@@ -36973,7 +33613,7 @@ cables:south:main:-1:42
   0
 LWPOLYLINE
   5
-436
+3C6
 330
 17
 100
@@ -37003,7 +33643,7 @@ cables:south:main:-1:43
   0
 LWPOLYLINE
   5
-437
+3C7
 330
 17
 100
@@ -37033,7 +33673,7 @@ cables:south:main:-1:44
   0
 LWPOLYLINE
   5
-438
+3C8
 330
 17
 100
@@ -37063,7 +33703,7 @@ cables:south:main:-1:45
   0
 LWPOLYLINE
   5
-439
+3C9
 330
 17
 100
@@ -37093,7 +33733,7 @@ cables:south:main:-1:46
   0
 LWPOLYLINE
   5
-43A
+3CA
 330
 17
 100
@@ -37123,7 +33763,7 @@ cables:south:main:-1:47
   0
 LWPOLYLINE
   5
-43B
+3CB
 330
 17
 100
@@ -37153,7 +33793,7 @@ cables:south:main:-1:48
   0
 LWPOLYLINE
   5
-43C
+3CC
 330
 17
 100
@@ -37183,7 +33823,7 @@ cables:south:main:-1:49
   0
 LWPOLYLINE
   5
-43D
+3CD
 330
 17
 100
@@ -37213,7 +33853,7 @@ cables:south:main:-1:50
   0
 LWPOLYLINE
   5
-43E
+3CE
 330
 17
 100
@@ -37243,7 +33883,7 @@ cables:south:main:-1:51
   0
 LWPOLYLINE
   5
-43F
+3CF
 330
 17
 100
@@ -37273,7 +33913,7 @@ cables:south:main:-1:52
   0
 LWPOLYLINE
   5
-440
+3D0
 330
 17
 100
@@ -37303,7 +33943,7 @@ cables:south:main:-1:53
   0
 LWPOLYLINE
   5
-441
+3D1
 330
 17
 100
@@ -37333,7 +33973,7 @@ cables:south:main:-1:54
   0
 LWPOLYLINE
   5
-442
+3D2
 330
 17
 100
@@ -37363,7 +34003,7 @@ cables:south:main:-1:55
   0
 LWPOLYLINE
   5
-443
+3D3
 330
 17
 100
@@ -37393,7 +34033,7 @@ cables:south:main:-1:56
   0
 LWPOLYLINE
   5
-444
+3D4
 330
 17
 100
@@ -37423,7 +34063,7 @@ cables:south:main:-1:57
   0
 LWPOLYLINE
   5
-445
+3D5
 330
 17
 100
@@ -37453,7 +34093,7 @@ cables:south:main:-1:58
   0
 LWPOLYLINE
   5
-446
+3D6
 330
 17
 100
@@ -37483,7 +34123,7 @@ cables:south:main:-1:59
   0
 LWPOLYLINE
   5
-447
+3D7
 330
 17
 100
@@ -37513,7 +34153,7 @@ cables:south:main:-1:60
   0
 LWPOLYLINE
   5
-448
+3D8
 330
 17
 100
@@ -37543,7 +34183,7 @@ cables:south:main:-1:61
   0
 LWPOLYLINE
   5
-449
+3D9
 330
 17
 100
@@ -37573,7 +34213,7 @@ cables:south:main:-1:62
   0
 LWPOLYLINE
   5
-44A
+3DA
 330
 17
 100
@@ -37603,7 +34243,7 @@ cables:south:main:-1:63
   0
 LWPOLYLINE
   5
-44B
+3DB
 330
 17
 100
@@ -37633,7 +34273,7 @@ cables:south:main:-1:64
   0
 LWPOLYLINE
   5
-44C
+3DC
 330
 17
 100
@@ -37663,7 +34303,7 @@ cables:south:main:-1:65
   0
 LWPOLYLINE
   5
-44D
+3DD
 330
 17
 100
@@ -37693,7 +34333,7 @@ cables:south:main:-1:66
   0
 LWPOLYLINE
   5
-44E
+3DE
 330
 17
 100
@@ -37723,7 +34363,7 @@ cables:south:main:-1:67
   0
 LWPOLYLINE
   5
-44F
+3DF
 330
 17
 100
@@ -37753,7 +34393,7 @@ cables:south:main:-1:68
   0
 LWPOLYLINE
   5
-450
+3E0
 330
 17
 100
@@ -37783,7 +34423,7 @@ cables:south:main:-1:69
   0
 LWPOLYLINE
   5
-451
+3E1
 330
 17
 100
@@ -37813,7 +34453,7 @@ cables:south:main:-1:70
   0
 LWPOLYLINE
   5
-452
+3E2
 330
 17
 100
@@ -37843,7 +34483,7 @@ cables:south:main:-1:71
   0
 LWPOLYLINE
   5
-453
+3E3
 330
 17
 100
@@ -37873,7 +34513,7 @@ cables:south:main:-1:72
   0
 LWPOLYLINE
   5
-454
+3E4
 330
 17
 100
@@ -37903,7 +34543,7 @@ cables:south:main:-1:73
   0
 LWPOLYLINE
   5
-455
+3E5
 330
 17
 100
@@ -37933,7 +34573,7 @@ cables:south:main:-1:74
   0
 LWPOLYLINE
   5
-456
+3E6
 330
 17
 100
@@ -37963,7 +34603,7 @@ cables:south:main:-1:75
   0
 LWPOLYLINE
   5
-457
+3E7
 330
 17
 100
@@ -37993,7 +34633,7 @@ cables:south:main:-1:76
   0
 LWPOLYLINE
   5
-458
+3E8
 330
 17
 100
@@ -38023,7 +34663,7 @@ cables:south:main:-1:77
   0
 LWPOLYLINE
   5
-459
+3E9
 330
 17
 100
@@ -38053,7 +34693,7 @@ cables:south:main:-1:78
   0
 LWPOLYLINE
   5
-45A
+3EA
 330
 17
 100
@@ -38083,7 +34723,7 @@ cables:south:main:-1:79
   0
 LWPOLYLINE
   5
-45B
+3EB
 330
 17
 100
@@ -38113,7 +34753,7 @@ cables:south:main:-1:80
   0
 LWPOLYLINE
   5
-45C
+3EC
 330
 17
 100
@@ -38143,7 +34783,7 @@ cables:south:main:-1:81
   0
 LWPOLYLINE
   5
-45D
+3ED
 330
 17
 100
@@ -38173,7 +34813,7 @@ cables:south:main:-1:82
   0
 LWPOLYLINE
   5
-45E
+3EE
 330
 17
 100
@@ -38203,7 +34843,7 @@ cables:south:main:-1:83
   0
 LWPOLYLINE
   5
-45F
+3EF
 330
 17
 100
@@ -38233,7 +34873,7 @@ cables:south:main:-1:84
   0
 LWPOLYLINE
   5
-460
+3F0
 330
 17
 100
@@ -38263,7 +34903,7 @@ cables:south:main:-1:85
   0
 LWPOLYLINE
   5
-461
+3F1
 330
 17
 100
@@ -38293,7 +34933,7 @@ cables:south:main:-1:86
   0
 LWPOLYLINE
   5
-462
+3F2
 330
 17
 100
@@ -38323,7 +34963,7 @@ cables:south:main:-1:87
   0
 LWPOLYLINE
   5
-463
+3F3
 330
 17
 100
@@ -38353,7 +34993,7 @@ cables:south:main:-1:88
   0
 LWPOLYLINE
   5
-464
+3F4
 330
 17
 100
@@ -38383,7 +35023,7 @@ cables:south:main:-1:89
   0
 LWPOLYLINE
   5
-465
+3F5
 330
 17
 100
@@ -38413,7 +35053,7 @@ cables:south:main:-1:90
   0
 LWPOLYLINE
   5
-466
+3F6
 330
 17
 100
@@ -38443,7 +35083,7 @@ cables:south:main:-1:91
   0
 LWPOLYLINE
   5
-467
+3F7
 330
 17
 100
@@ -38473,7 +35113,7 @@ cables:south:main:-1:92
   0
 LWPOLYLINE
   5
-468
+3F8
 330
 17
 100
@@ -38503,7 +35143,7 @@ cables:south:main:-1:93
   0
 LWPOLYLINE
   5
-469
+3F9
 330
 17
 100
@@ -38533,7 +35173,7 @@ cables:south:main:-1:94
   0
 LWPOLYLINE
   5
-46A
+3FA
 330
 17
 100
@@ -38563,7 +35203,7 @@ cables:south:main:-1:95
   0
 LWPOLYLINE
   5
-46B
+3FB
 330
 17
 100
@@ -38593,7 +35233,7 @@ cables:south:main:-1:96
   0
 LWPOLYLINE
   5
-46C
+3FC
 330
 17
 100
@@ -38623,7 +35263,7 @@ cables:south:main:-1:97
   0
 LWPOLYLINE
   5
-46D
+3FD
 330
 17
 100
@@ -38653,7 +35293,7 @@ cables:south:main:-1:98
   0
 LWPOLYLINE
   5
-46E
+3FE
 330
 17
 100
@@ -38683,7 +35323,7 @@ cables:south:main:-1:99
   0
 LWPOLYLINE
   5
-46F
+3FF
 330
 17
 100
@@ -38713,7 +35353,7 @@ cables:south:main:-1:100
   0
 LWPOLYLINE
   5
-470
+400
 330
 17
 100
@@ -38743,7 +35383,7 @@ cables:south:main:-1:101
   0
 LWPOLYLINE
   5
-471
+401
 330
 17
 100
@@ -38773,7 +35413,7 @@ cables:south:main:-1:102
   0
 LWPOLYLINE
   5
-472
+402
 330
 17
 100
@@ -38803,7 +35443,7 @@ cables:south:main:-1:103
   0
 LWPOLYLINE
   5
-473
+403
 330
 17
 100
@@ -38833,7 +35473,7 @@ cables:south:main:-1:104
   0
 LWPOLYLINE
   5
-474
+404
 330
 17
 100
@@ -38863,7 +35503,7 @@ cables:south:main:-1:105
   0
 LWPOLYLINE
   5
-475
+405
 330
 17
 100
@@ -38893,7 +35533,7 @@ cables:south:main:-1:106
   0
 LWPOLYLINE
   5
-476
+406
 330
 17
 100
@@ -38923,7 +35563,7 @@ cables:south:main:-1:107
   0
 LWPOLYLINE
   5
-477
+407
 330
 17
 100
@@ -38953,7 +35593,7 @@ cables:south:main:-1:108
   0
 LWPOLYLINE
   5
-478
+408
 330
 17
 100
@@ -38983,7 +35623,7 @@ cables:south:main:-1:109
   0
 LWPOLYLINE
   5
-479
+409
 330
 17
 100
@@ -39013,7 +35653,7 @@ cables:south:main:-1:110
   0
 LWPOLYLINE
   5
-47A
+40A
 330
 17
 100
@@ -39043,7 +35683,7 @@ cables:south:main:-1:111
   0
 LWPOLYLINE
   5
-47B
+40B
 330
 17
 100
@@ -39073,7 +35713,7 @@ cables:south:main:-1:112
   0
 LWPOLYLINE
   5
-47C
+40C
 330
 17
 100
@@ -39103,7 +35743,7 @@ cables:south:main:-1:113
   0
 LWPOLYLINE
   5
-47D
+40D
 330
 17
 100
@@ -39133,7 +35773,7 @@ cables:south:main:-1:114
   0
 LWPOLYLINE
   5
-47E
+40E
 330
 17
 100
@@ -39163,7 +35803,7 @@ cables:south:main:-1:115
   0
 LWPOLYLINE
   5
-47F
+40F
 330
 17
 100
@@ -39193,7 +35833,7 @@ cables:south:main:-1:116
   0
 LWPOLYLINE
   5
-480
+410
 330
 17
 100
@@ -39223,7 +35863,7 @@ cables:south:main:-1:117
   0
 LWPOLYLINE
   5
-481
+411
 330
 17
 100
@@ -39253,7 +35893,7 @@ cables:south:main:-1:118
   0
 LWPOLYLINE
   5
-482
+412
 330
 17
 100
@@ -39283,7 +35923,7 @@ cables:south:main:-1:119
   0
 LWPOLYLINE
   5
-483
+413
 330
 17
 100
@@ -39313,7 +35953,7 @@ cables:south:main:-1:120
   0
 LWPOLYLINE
   5
-484
+414
 330
 17
 100
@@ -39343,7 +35983,7 @@ cables:south:main:-1:121
   0
 LWPOLYLINE
   5
-485
+415
 330
 17
 100
@@ -39373,7 +36013,7 @@ cables:south:main:-1:122
   0
 LWPOLYLINE
   5
-486
+416
 330
 17
 100
@@ -39403,7 +36043,7 @@ cables:south:main:-1:123
   0
 LWPOLYLINE
   5
-487
+417
 330
 17
 100
@@ -39433,7 +36073,7 @@ cables:south:main:-1:124
   0
 LWPOLYLINE
   5
-488
+418
 330
 17
 100
@@ -39463,7 +36103,7 @@ cables:south:main:-1:125
   0
 LWPOLYLINE
   5
-489
+419
 330
 17
 100
@@ -39493,7 +36133,7 @@ cables:south:main:-1:126
   0
 LWPOLYLINE
   5
-48A
+41A
 330
 17
 100
@@ -39523,37 +36163,7 @@ hangers:south:hanger:-1:2
   0
 LWPOLYLINE
   5
-48B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-64052.0
- 20
-92359.48
- 10
-64052.0
- 20
-92359.48
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:2
-  0
-LWPOLYLINE
-  5
-48C
+41B
 330
 17
 100
@@ -39583,37 +36193,7 @@ hangers:south:hanger:-1:3
   0
 LWPOLYLINE
   5
-48D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-77236.0
- 20
-92227.64
- 10
-77236.0
- 20
-92227.64
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:3
-  0
-LWPOLYLINE
-  5
-48E
+41C
 330
 17
 100
@@ -39643,37 +36223,7 @@ hangers:south:hanger:-1:4
   0
 LWPOLYLINE
   5
-48F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-90420.0
- 20
-92095.8
- 10
-90420.0
- 20
-92095.8
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:4
-  0
-LWPOLYLINE
-  5
-490
+41D
 330
 17
 100
@@ -39703,37 +36253,7 @@ hangers:south:hanger:-1:5
   0
 LWPOLYLINE
   5
-491
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-103604.0
- 20
-91963.96
- 10
-103604.0
- 20
-91963.96
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:5
-  0
-LWPOLYLINE
-  5
-492
+41E
 330
 17
 100
@@ -39763,37 +36283,7 @@ hangers:south:hanger:-1:6
   0
 LWPOLYLINE
   5
-493
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-116788.0
- 20
-91832.12
- 10
-116788.0
- 20
-91832.12
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:6
-  0
-LWPOLYLINE
-  5
-494
+41F
 330
 17
 100
@@ -39823,37 +36313,7 @@ hangers:south:hanger:-1:7
   0
 LWPOLYLINE
   5
-495
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-129972.0
- 20
-91700.28
- 10
-129972.0
- 20
-91700.28
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:7
-  0
-LWPOLYLINE
-  5
-496
+420
 330
 17
 100
@@ -39883,37 +36343,7 @@ hangers:south:hanger:-1:8
   0
 LWPOLYLINE
   5
-497
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-143156.0
- 20
-91568.44
- 10
-143156.0
- 20
-91568.44
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:8
-  0
-LWPOLYLINE
-  5
-498
+421
 330
 17
 100
@@ -39943,37 +36373,7 @@ hangers:south:hanger:-1:9
   0
 LWPOLYLINE
   5
-499
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-156340.0
- 20
-91436.6
- 10
-156340.0
- 20
-91436.6
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:9
-  0
-LWPOLYLINE
-  5
-49A
+422
 330
 17
 100
@@ -40003,37 +36403,7 @@ hangers:south:hanger:-1:10
   0
 LWPOLYLINE
   5
-49B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-169524.0
- 20
-91304.76
- 10
-169524.0
- 20
-91304.76
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:10
-  0
-LWPOLYLINE
-  5
-49C
+423
 330
 17
 100
@@ -40063,37 +36433,7 @@ hangers:south:hanger:-1:11
   0
 LWPOLYLINE
   5
-49D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-182708.0
- 20
-91172.92
- 10
-182708.0
- 20
-91172.92
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:11
-  0
-LWPOLYLINE
-  5
-49E
+424
 330
 17
 100
@@ -40123,37 +36463,7 @@ hangers:south:hanger:-1:12
   0
 LWPOLYLINE
   5
-49F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-195892.0
- 20
-91041.08
- 10
-195892.0
- 20
-91041.08
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:12
-  0
-LWPOLYLINE
-  5
-4A0
+425
 330
 17
 100
@@ -40183,37 +36493,7 @@ hangers:south:hanger:-1:13
   0
 LWPOLYLINE
   5
-4A1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-209076.0
- 20
-90909.24
- 10
-209076.0
- 20
-90909.24
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:13
-  0
-LWPOLYLINE
-  5
-4A2
+426
 330
 17
 100
@@ -40243,37 +36523,7 @@ hangers:south:hanger:-1:14
   0
 LWPOLYLINE
   5
-4A3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-222260.0
- 20
-90777.4
- 10
-222260.0
- 20
-90777.4
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:14
-  0
-LWPOLYLINE
-  5
-4A4
+427
 330
 17
 100
@@ -40303,37 +36553,7 @@ hangers:south:hanger:-1:15
   0
 LWPOLYLINE
   5
-4A5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-235444.0
- 20
-90645.56
- 10
-235444.0
- 20
-90645.56
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:15
-  0
-LWPOLYLINE
-  5
-4A6
+428
 330
 17
 100
@@ -40363,37 +36583,7 @@ hangers:south:hanger:-1:16
   0
 LWPOLYLINE
   5
-4A7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-248628.0
- 20
-90513.72
- 10
-248628.0
- 20
-90513.72
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:16
-  0
-LWPOLYLINE
-  5
-4A8
+429
 330
 17
 100
@@ -40423,37 +36613,7 @@ hangers:south:hanger:-1:17
   0
 LWPOLYLINE
   5
-4A9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-261812.0
- 20
-90381.88
- 10
-261812.0
- 20
-90381.88
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:17
-  0
-LWPOLYLINE
-  5
-4AA
+42A
 330
 17
 100
@@ -40483,37 +36643,7 @@ hangers:south:hanger:-1:18
   0
 LWPOLYLINE
   5
-4AB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-274996.0
- 20
-90250.04
- 10
-274996.0
- 20
-90250.04
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:18
-  0
-LWPOLYLINE
-  5
-4AC
+42B
 330
 17
 100
@@ -40543,37 +36673,7 @@ hangers:south:hanger:-1:19
   0
 LWPOLYLINE
   5
-4AD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-288180.0
- 20
-90118.2
- 10
-288180.0
- 20
-90118.2
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:19
-  0
-LWPOLYLINE
-  5
-4AE
+42C
 330
 17
 100
@@ -40603,37 +36703,7 @@ hangers:south:hanger:-1:20
   0
 LWPOLYLINE
   5
-4AF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-301364.0
- 20
-89986.36
- 10
-301364.0
- 20
-89986.36
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:20
-  0
-LWPOLYLINE
-  5
-4B0
+42D
 330
 17
 100
@@ -40663,37 +36733,7 @@ hangers:south:hanger:-1:21
   0
 LWPOLYLINE
   5
-4B1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-314548.0
- 20
-89854.52
- 10
-314548.0
- 20
-89854.52
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:21
-  0
-LWPOLYLINE
-  5
-4B2
+42E
 330
 17
 100
@@ -40723,37 +36763,7 @@ hangers:south:hanger:-1:22
   0
 LWPOLYLINE
   5
-4B3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-327732.0
- 20
-89722.68
- 10
-327732.0
- 20
-89722.68
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:22
-  0
-LWPOLYLINE
-  5
-4B4
+42F
 330
 17
 100
@@ -40783,37 +36793,7 @@ hangers:south:hanger:-1:23
   0
 LWPOLYLINE
   5
-4B5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-340916.0
- 20
-89590.84
- 10
-340916.0
- 20
-89590.84
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:23
-  0
-LWPOLYLINE
-  5
-4B6
+430
 330
 17
 100
@@ -40843,37 +36823,7 @@ hangers:south:hanger:-1:24
   0
 LWPOLYLINE
   5
-4B7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-354100.0
- 20
-89459.0
- 10
-354100.0
- 20
-89459.0
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:24
-  0
-LWPOLYLINE
-  5
-4B8
+431
 330
 17
 100
@@ -40903,37 +36853,7 @@ hangers:south:hanger:-1:25
   0
 LWPOLYLINE
   5
-4B9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-367284.0
- 20
-89327.16
- 10
-367284.0
- 20
-89327.16
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:25
-  0
-LWPOLYLINE
-  5
-4BA
+432
 330
 17
 100
@@ -40963,37 +36883,7 @@ hangers:south:hanger:-1:26
   0
 LWPOLYLINE
   5
-4BB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-380468.0
- 20
-89195.32
- 10
-380468.0
- 20
-89195.32
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:26
-  0
-LWPOLYLINE
-  5
-4BC
+433
 330
 17
 100
@@ -41023,37 +36913,7 @@ hangers:south:hanger:-1:27
   0
 LWPOLYLINE
   5
-4BD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-393652.0
- 20
-89063.48
- 10
-393652.0
- 20
-89063.48
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:27
-  0
-LWPOLYLINE
-  5
-4BE
+434
 330
 17
 100
@@ -41083,37 +36943,7 @@ hangers:south:hanger:-1:28
   0
 LWPOLYLINE
   5
-4BF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-406836.0
- 20
-88931.64
- 10
-406836.0
- 20
-88931.64
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:28
-  0
-LWPOLYLINE
-  5
-4C0
+435
 330
 17
 100
@@ -41143,37 +36973,7 @@ hangers:south:hanger:-1:29
   0
 LWPOLYLINE
   5
-4C1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-420020.0
- 20
-88799.8
- 10
-420020.0
- 20
-88799.8
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:29
-  0
-LWPOLYLINE
-  5
-4C2
+436
 330
 17
 100
@@ -41203,37 +37003,7 @@ hangers:south:hanger:-1:30
   0
 LWPOLYLINE
   5
-4C3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-433204.0
- 20
-88667.96
- 10
-433204.0
- 20
-88667.96
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:30
-  0
-LWPOLYLINE
-  5
-4C4
+437
 330
 17
 100
@@ -41263,37 +37033,7 @@ hangers:south:hanger:-1:31
   0
 LWPOLYLINE
   5
-4C5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-446388.0
- 20
-88536.12
- 10
-446388.0
- 20
-88536.12
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:31
-  0
-LWPOLYLINE
-  5
-4C6
+438
 330
 17
 100
@@ -41323,37 +37063,7 @@ hangers:south:hanger:-1:32
   0
 LWPOLYLINE
   5
-4C7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-459572.0
- 20
-88404.28
- 10
-459572.0
- 20
-88404.28
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:32
-  0
-LWPOLYLINE
-  5
-4C8
+439
 330
 17
 100
@@ -41383,37 +37093,7 @@ hangers:south:hanger:-1:33
   0
 LWPOLYLINE
   5
-4C9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-472756.0
- 20
-88272.44
- 10
-472756.0
- 20
-88272.44
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:33
-  0
-LWPOLYLINE
-  5
-4CA
+43A
 330
 17
 100
@@ -41443,37 +37123,7 @@ hangers:south:hanger:-1:34
   0
 LWPOLYLINE
   5
-4CB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-485940.0
- 20
-88140.6
- 10
-485940.0
- 20
-88140.6
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:34
-  0
-LWPOLYLINE
-  5
-4CC
+43B
 330
 17
 100
@@ -41503,37 +37153,7 @@ hangers:south:hanger:-1:35
   0
 LWPOLYLINE
   5
-4CD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-499124.0
- 20
-88008.76
- 10
-499124.0
- 20
-88008.76
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:35
-  0
-LWPOLYLINE
-  5
-4CE
+43C
 330
 17
 100
@@ -41563,37 +37183,7 @@ hangers:south:hanger:-1:36
   0
 LWPOLYLINE
   5
-4CF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-512308.0
- 20
-87876.92
- 10
-512308.0
- 20
-87876.92
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:36
-  0
-LWPOLYLINE
-  5
-4D0
+43D
 330
 17
 100
@@ -41623,37 +37213,7 @@ hangers:south:hanger:-1:37
   0
 LWPOLYLINE
   5
-4D1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-525492.0
- 20
-87745.08
- 10
-525492.0
- 20
-87745.08
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:37
-  0
-LWPOLYLINE
-  5
-4D2
+43E
 330
 17
 100
@@ -41683,37 +37243,7 @@ hangers:south:hanger:-1:38
   0
 LWPOLYLINE
   5
-4D3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-538676.0
- 20
-87613.24
- 10
-538676.0
- 20
-87613.24
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:38
-  0
-LWPOLYLINE
-  5
-4D4
+43F
 330
 17
 100
@@ -41743,37 +37273,7 @@ hangers:south:hanger:-1:39
   0
 LWPOLYLINE
   5
-4D5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-551860.0
- 20
-87481.4
- 10
-551860.0
- 20
-87481.4
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:39
-  0
-LWPOLYLINE
-  5
-4D6
+440
 330
 17
 100
@@ -41803,37 +37303,7 @@ hangers:south:hanger:-1:40
   0
 LWPOLYLINE
   5
-4D7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-565044.0
- 20
-87349.56
- 10
-565044.0
- 20
-87349.56
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:40
-  0
-LWPOLYLINE
-  5
-4D8
+441
 330
 17
 100
@@ -41863,37 +37333,7 @@ hangers:south:hanger:-1:41
   0
 LWPOLYLINE
   5
-4D9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-578228.0
- 20
-87217.72
- 10
-578228.0
- 20
-87217.72
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:41
-  0
-LWPOLYLINE
-  5
-4DA
+442
 330
 17
 100
@@ -41923,37 +37363,7 @@ hangers:south:hanger:-1:42
   0
 LWPOLYLINE
   5
-4DB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-591412.0
- 20
-87085.88
- 10
-591412.0
- 20
-87085.88
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:42
-  0
-LWPOLYLINE
-  5
-4DC
+443
 330
 17
 100
@@ -41983,37 +37393,7 @@ hangers:south:hanger:-1:43
   0
 LWPOLYLINE
   5
-4DD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-604596.0
- 20
-86954.04
- 10
-604596.0
- 20
-86954.04
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:43
-  0
-LWPOLYLINE
-  5
-4DE
+444
 330
 17
 100
@@ -42043,37 +37423,7 @@ hangers:south:hanger:-1:44
   0
 LWPOLYLINE
   5
-4DF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-617780.0
- 20
-86822.2
- 10
-617780.0
- 20
-86822.2
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:44
-  0
-LWPOLYLINE
-  5
-4E0
+445
 330
 17
 100
@@ -42103,37 +37453,7 @@ hangers:south:hanger:-1:45
   0
 LWPOLYLINE
   5
-4E1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-630964.0
- 20
-86690.36
- 10
-630964.0
- 20
-86690.36
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:45
-  0
-LWPOLYLINE
-  5
-4E2
+446
 330
 17
 100
@@ -42163,37 +37483,7 @@ hangers:south:hanger:-1:46
   0
 LWPOLYLINE
   5
-4E3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-644148.0
- 20
-86558.52
- 10
-644148.0
- 20
-86558.52
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:46
-  0
-LWPOLYLINE
-  5
-4E4
+447
 330
 17
 100
@@ -42223,37 +37513,7 @@ hangers:south:hanger:-1:47
   0
 LWPOLYLINE
   5
-4E5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-657332.0
- 20
-86426.68
- 10
-657332.0
- 20
-86426.68
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:47
-  0
-LWPOLYLINE
-  5
-4E6
+448
 330
 17
 100
@@ -42283,37 +37543,7 @@ hangers:south:hanger:-1:48
   0
 LWPOLYLINE
   5
-4E7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-670516.0
- 20
-86294.84
- 10
-670516.0
- 20
-86294.84
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:48
-  0
-LWPOLYLINE
-  5
-4E8
+449
 330
 17
 100
@@ -42343,37 +37573,7 @@ hangers:south:hanger:-1:49
   0
 LWPOLYLINE
   5
-4E9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-683700.0
- 20
-86163.0
- 10
-683700.0
- 20
-86163.0
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:49
-  0
-LWPOLYLINE
-  5
-4EA
+44A
 330
 17
 100
@@ -42403,37 +37603,7 @@ hangers:south:hanger:-1:50
   0
 LWPOLYLINE
   5
-4EB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-696884.0
- 20
-86031.16
- 10
-696884.0
- 20
-86031.16
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:50
-  0
-LWPOLYLINE
-  5
-4EC
+44B
 330
 17
 100
@@ -42463,37 +37633,7 @@ hangers:south:hanger:-1:51
   0
 LWPOLYLINE
   5
-4ED
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-710068.0
- 20
-85899.32
- 10
-710068.0
- 20
-85899.32
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:51
-  0
-LWPOLYLINE
-  5
-4EE
+44C
 330
 17
 100
@@ -42523,37 +37663,7 @@ hangers:south:hanger:-1:52
   0
 LWPOLYLINE
   5
-4EF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-723252.0
- 20
-85767.48
- 10
-723252.0
- 20
-85767.48
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:52
-  0
-LWPOLYLINE
-  5
-4F0
+44D
 330
 17
 100
@@ -42583,37 +37693,7 @@ hangers:south:hanger:-1:53
   0
 LWPOLYLINE
   5
-4F1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-736436.0
- 20
-85635.64
- 10
-736436.0
- 20
-85635.64
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:53
-  0
-LWPOLYLINE
-  5
-4F2
+44E
 330
 17
 100
@@ -42643,37 +37723,7 @@ hangers:south:hanger:-1:54
   0
 LWPOLYLINE
   5
-4F3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-749620.0
- 20
-85503.8
- 10
-749620.0
- 20
-85503.8
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:54
-  0
-LWPOLYLINE
-  5
-4F4
+44F
 330
 17
 100
@@ -42703,37 +37753,7 @@ hangers:south:hanger:-1:55
   0
 LWPOLYLINE
   5
-4F5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-762804.0
- 20
-85371.96
- 10
-762804.0
- 20
-85371.96
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:55
-  0
-LWPOLYLINE
-  5
-4F6
+450
 330
 17
 100
@@ -42763,37 +37783,7 @@ hangers:south:hanger:-1:56
   0
 LWPOLYLINE
   5
-4F7
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-775988.0
- 20
-85240.12
- 10
-775988.0
- 20
-85240.12
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:56
-  0
-LWPOLYLINE
-  5
-4F8
+451
 330
 17
 100
@@ -42823,37 +37813,7 @@ hangers:south:hanger:-1:57
   0
 LWPOLYLINE
   5
-4F9
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-789172.0
- 20
-85108.28
- 10
-789172.0
- 20
-85108.28
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:57
-  0
-LWPOLYLINE
-  5
-4FA
+452
 330
 17
 100
@@ -42883,37 +37843,7 @@ hangers:south:hanger:-1:58
   0
 LWPOLYLINE
   5
-4FB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-802356.0
- 20
-84976.44
- 10
-802356.0
- 20
-84976.44
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:58
-  0
-LWPOLYLINE
-  5
-4FC
+453
 330
 17
 100
@@ -42943,37 +37873,7 @@ hangers:south:hanger:-1:59
   0
 LWPOLYLINE
   5
-4FD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-815540.0
- 20
-84844.6
- 10
-815540.0
- 20
-84844.6
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:59
-  0
-LWPOLYLINE
-  5
-4FE
+454
 330
 17
 100
@@ -43003,37 +37903,7 @@ hangers:south:hanger:-1:60
   0
 LWPOLYLINE
   5
-4FF
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-828724.0
- 20
-84712.76
- 10
-828724.0
- 20
-84712.76
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:60
-  0
-LWPOLYLINE
-  5
-500
+455
 330
 17
 100
@@ -43063,37 +37933,7 @@ hangers:south:hanger:-1:61
   0
 LWPOLYLINE
   5
-501
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-841908.0
- 20
-84580.92
- 10
-841908.0
- 20
-84580.92
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:61
-  0
-LWPOLYLINE
-  5
-502
+456
 330
 17
 100
@@ -43123,37 +37963,7 @@ hangers:south:hanger:-1:62
   0
 LWPOLYLINE
   5
-503
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-855092.0
- 20
-84449.08
- 10
-855092.0
- 20
-84449.08
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:62
-  0
-LWPOLYLINE
-  5
-504
+457
 330
 17
 100
@@ -43183,37 +37993,7 @@ hangers:south:hanger:-1:63
   0
 LWPOLYLINE
   5
-505
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-868276.0
- 20
-84317.24
- 10
-868276.0
- 20
-84317.24
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:63
-  0
-LWPOLYLINE
-  5
-506
+458
 330
 17
 100
@@ -43243,37 +38023,7 @@ hangers:south:hanger:-1:64
   0
 LWPOLYLINE
   5
-507
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-881460.0
- 20
-84185.4
- 10
-881460.0
- 20
-84185.4
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:64
-  0
-LWPOLYLINE
-  5
-508
+459
 330
 17
 100
@@ -43303,37 +38053,7 @@ hangers:south:hanger:-1:65
   0
 LWPOLYLINE
   5
-509
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-894644.0
- 20
-84053.56
- 10
-894644.0
- 20
-84053.56
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:65
-  0
-LWPOLYLINE
-  5
-50A
+45A
 330
 17
 100
@@ -43363,37 +38083,7 @@ hangers:south:hanger:-1:66
   0
 LWPOLYLINE
   5
-50B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-907828.0
- 20
-83921.72
- 10
-907828.0
- 20
-83921.72
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:66
-  0
-LWPOLYLINE
-  5
-50C
+45B
 330
 17
 100
@@ -43423,37 +38113,7 @@ hangers:south:hanger:-1:67
   0
 LWPOLYLINE
   5
-50D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-921012.0
- 20
-83789.88
- 10
-921012.0
- 20
-83789.88
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:67
-  0
-LWPOLYLINE
-  5
-50E
+45C
 330
 17
 100
@@ -43483,37 +38143,7 @@ hangers:south:hanger:-1:68
   0
 LWPOLYLINE
   5
-50F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-934196.0
- 20
-83658.04
- 10
-934196.0
- 20
-83658.04
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:68
-  0
-LWPOLYLINE
-  5
-510
+45D
 330
 17
 100
@@ -43543,37 +38173,7 @@ hangers:south:hanger:-1:69
   0
 LWPOLYLINE
   5
-511
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-947380.0
- 20
-83526.2
- 10
-947380.0
- 20
-83526.2
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:69
-  0
-LWPOLYLINE
-  5
-512
+45E
 330
 17
 100
@@ -43603,37 +38203,7 @@ hangers:south:hanger:-1:70
   0
 LWPOLYLINE
   5
-513
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-960564.0
- 20
-83394.36
- 10
-960564.0
- 20
-83394.36
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:70
-  0
-LWPOLYLINE
-  5
-514
+45F
 330
 17
 100
@@ -43663,37 +38233,7 @@ hangers:south:hanger:-1:71
   0
 LWPOLYLINE
   5
-515
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-973748.0
- 20
-83262.52
- 10
-973748.0
- 20
-83262.52
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:71
-  0
-LWPOLYLINE
-  5
-516
+460
 330
 17
 100
@@ -43723,37 +38263,7 @@ hangers:south:hanger:-1:72
   0
 LWPOLYLINE
   5
-517
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-986932.0
- 20
-83130.68
- 10
-986932.0
- 20
-83130.68
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:72
-  0
-LWPOLYLINE
-  5
-518
+461
 330
 17
 100
@@ -43783,37 +38293,7 @@ hangers:south:hanger:-1:73
   0
 LWPOLYLINE
   5
-519
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1000116.0
- 20
-82998.84
- 10
-1000116.0
- 20
-82998.84
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:73
-  0
-LWPOLYLINE
-  5
-51A
+462
 330
 17
 100
@@ -43843,37 +38323,7 @@ hangers:south:hanger:-1:74
   0
 LWPOLYLINE
   5
-51B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1013300.0
- 20
-82867.0
- 10
-1013300.0
- 20
-82867.0
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:74
-  0
-LWPOLYLINE
-  5
-51C
+463
 330
 17
 100
@@ -43903,37 +38353,7 @@ hangers:south:hanger:-1:75
   0
 LWPOLYLINE
   5
-51D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1026484.0
- 20
-82735.16
- 10
-1026484.0
- 20
-82735.16
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:75
-  0
-LWPOLYLINE
-  5
-51E
+464
 330
 17
 100
@@ -43963,37 +38383,7 @@ hangers:south:hanger:-1:76
   0
 LWPOLYLINE
   5
-51F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1039668.0
- 20
-82603.32
- 10
-1039668.0
- 20
-82603.32
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:76
-  0
-LWPOLYLINE
-  5
-520
+465
 330
 17
 100
@@ -44023,37 +38413,7 @@ hangers:south:hanger:-1:77
   0
 LWPOLYLINE
   5
-521
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1052852.0
- 20
-82471.48
- 10
-1052852.0
- 20
-82471.48
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:77
-  0
-LWPOLYLINE
-  5
-522
+466
 330
 17
 100
@@ -44083,37 +38443,7 @@ hangers:south:hanger:-1:78
   0
 LWPOLYLINE
   5
-523
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1066036.0
- 20
-82339.64
- 10
-1066036.0
- 20
-82339.64
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:78
-  0
-LWPOLYLINE
-  5
-524
+467
 330
 17
 100
@@ -44143,37 +38473,7 @@ hangers:south:hanger:-1:79
   0
 LWPOLYLINE
   5
-525
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1079220.0
- 20
-82207.8
- 10
-1079220.0
- 20
-82207.8
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:79
-  0
-LWPOLYLINE
-  5
-526
+468
 330
 17
 100
@@ -44203,37 +38503,7 @@ hangers:south:hanger:-1:80
   0
 LWPOLYLINE
   5
-527
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1092404.0
- 20
-82075.95999999999
- 10
-1092404.0
- 20
-82075.95999999999
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:80
-  0
-LWPOLYLINE
-  5
-528
+469
 330
 17
 100
@@ -44263,37 +38533,7 @@ hangers:south:hanger:-1:81
   0
 LWPOLYLINE
   5
-529
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1105588.0
- 20
-81944.12
- 10
-1105588.0
- 20
-81944.12
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:81
-  0
-LWPOLYLINE
-  5
-52A
+46A
 330
 17
 100
@@ -44323,37 +38563,7 @@ hangers:south:hanger:-1:82
   0
 LWPOLYLINE
   5
-52B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1118772.0
- 20
-81812.28
- 10
-1118772.0
- 20
-81812.28
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:82
-  0
-LWPOLYLINE
-  5
-52C
+46B
 330
 17
 100
@@ -44383,37 +38593,7 @@ hangers:south:hanger:-1:83
   0
 LWPOLYLINE
   5
-52D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1131956.0
- 20
-81680.44
- 10
-1131956.0
- 20
-81680.44
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:83
-  0
-LWPOLYLINE
-  5
-52E
+46C
 330
 17
 100
@@ -44443,37 +38623,7 @@ hangers:south:hanger:-1:84
   0
 LWPOLYLINE
   5
-52F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1145140.0
- 20
-81548.6
- 10
-1145140.0
- 20
-81548.6
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:84
-  0
-LWPOLYLINE
-  5
-530
+46D
 330
 17
 100
@@ -44503,37 +38653,7 @@ hangers:south:hanger:-1:85
   0
 LWPOLYLINE
   5
-531
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1158324.0
- 20
-81416.76
- 10
-1158324.0
- 20
-81416.76
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:85
-  0
-LWPOLYLINE
-  5
-532
+46E
 330
 17
 100
@@ -44563,37 +38683,7 @@ hangers:south:hanger:-1:86
   0
 LWPOLYLINE
   5
-533
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1171508.0
- 20
-81284.92
- 10
-1171508.0
- 20
-81284.92
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:86
-  0
-LWPOLYLINE
-  5
-534
+46F
 330
 17
 100
@@ -44623,37 +38713,7 @@ hangers:south:hanger:-1:87
   0
 LWPOLYLINE
   5
-535
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1184692.0
- 20
-81153.08
- 10
-1184692.0
- 20
-81153.08
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:87
-  0
-LWPOLYLINE
-  5
-536
+470
 330
 17
 100
@@ -44683,37 +38743,7 @@ hangers:south:hanger:-1:88
   0
 LWPOLYLINE
   5
-537
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1197876.0
- 20
-81021.24
- 10
-1197876.0
- 20
-81021.24
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:88
-  0
-LWPOLYLINE
-  5
-538
+471
 330
 17
 100
@@ -44743,37 +38773,7 @@ hangers:south:hanger:-1:89
   0
 LWPOLYLINE
   5
-539
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1211060.0
- 20
-80889.4
- 10
-1211060.0
- 20
-80889.4
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:89
-  0
-LWPOLYLINE
-  5
-53A
+472
 330
 17
 100
@@ -44803,37 +38803,7 @@ hangers:south:hanger:-1:90
   0
 LWPOLYLINE
   5
-53B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1224244.0
- 20
-80757.56
- 10
-1224244.0
- 20
-80757.56
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:90
-  0
-LWPOLYLINE
-  5
-53C
+473
 330
 17
 100
@@ -44863,37 +38833,7 @@ hangers:south:hanger:-1:91
   0
 LWPOLYLINE
   5
-53D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1237428.0
- 20
-80625.72
- 10
-1237428.0
- 20
-80625.72
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:91
-  0
-LWPOLYLINE
-  5
-53E
+474
 330
 17
 100
@@ -44923,37 +38863,7 @@ hangers:south:hanger:-1:92
   0
 LWPOLYLINE
   5
-53F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1250612.0
- 20
-80493.88
- 10
-1250612.0
- 20
-80493.88
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:92
-  0
-LWPOLYLINE
-  5
-540
+475
 330
 17
 100
@@ -44983,37 +38893,7 @@ hangers:south:hanger:-1:93
   0
 LWPOLYLINE
   5
-541
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1263796.0
- 20
-80362.04
- 10
-1263796.0
- 20
-80362.04
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:93
-  0
-LWPOLYLINE
-  5
-542
+476
 330
 17
 100
@@ -45043,37 +38923,7 @@ hangers:south:hanger:-1:94
   0
 LWPOLYLINE
   5
-543
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1276980.0
- 20
-80230.2
- 10
-1276980.0
- 20
-80230.2
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:94
-  0
-LWPOLYLINE
-  5
-544
+477
 330
 17
 100
@@ -45103,37 +38953,7 @@ hangers:south:hanger:-1:95
   0
 LWPOLYLINE
   5
-545
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1290164.0
- 20
-80098.36
- 10
-1290164.0
- 20
-80098.36
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:95
-  0
-LWPOLYLINE
-  5
-546
+478
 330
 17
 100
@@ -45163,37 +38983,7 @@ hangers:south:hanger:-1:96
   0
 LWPOLYLINE
   5
-547
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1303348.0
- 20
-79966.52
- 10
-1303348.0
- 20
-79966.52
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:96
-  0
-LWPOLYLINE
-  5
-548
+479
 330
 17
 100
@@ -45223,37 +39013,7 @@ hangers:south:hanger:-1:97
   0
 LWPOLYLINE
   5
-549
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1316532.0
- 20
-79834.68
- 10
-1316532.0
- 20
-79834.68
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:97
-  0
-LWPOLYLINE
-  5
-54A
+47A
 330
 17
 100
@@ -45283,37 +39043,7 @@ hangers:south:hanger:-1:98
   0
 LWPOLYLINE
   5
-54B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1329716.0
- 20
-79702.84
- 10
-1329716.0
- 20
-79702.84
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:98
-  0
-LWPOLYLINE
-  5
-54C
+47B
 330
 17
 100
@@ -45343,37 +39073,7 @@ hangers:south:hanger:-1:99
   0
 LWPOLYLINE
   5
-54D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1342900.0
- 20
-79571.0
- 10
-1342900.0
- 20
-79571.0
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:99
-  0
-LWPOLYLINE
-  5
-54E
+47C
 330
 17
 100
@@ -45403,37 +39103,7 @@ hangers:south:hanger:-1:100
   0
 LWPOLYLINE
   5
-54F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1356084.0
- 20
-79439.16
- 10
-1356084.0
- 20
-79439.16
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:100
-  0
-LWPOLYLINE
-  5
-550
+47D
 330
 17
 100
@@ -45463,37 +39133,7 @@ hangers:south:hanger:-1:101
   0
 LWPOLYLINE
   5
-551
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1369268.0
- 20
-79307.32
- 10
-1369268.0
- 20
-79307.32
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:101
-  0
-LWPOLYLINE
-  5
-552
+47E
 330
 17
 100
@@ -45523,37 +39163,7 @@ hangers:south:hanger:-1:102
   0
 LWPOLYLINE
   5
-553
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1382452.0
- 20
-79175.48
- 10
-1382452.0
- 20
-79175.48
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:102
-  0
-LWPOLYLINE
-  5
-554
+47F
 330
 17
 100
@@ -45583,37 +39193,7 @@ hangers:south:hanger:-1:103
   0
 LWPOLYLINE
   5
-555
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1395636.0
- 20
-79043.64
- 10
-1395636.0
- 20
-79043.64
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:103
-  0
-LWPOLYLINE
-  5
-556
+480
 330
 17
 100
@@ -45643,37 +39223,7 @@ hangers:south:hanger:-1:104
   0
 LWPOLYLINE
   5
-557
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1408820.0
- 20
-78911.8
- 10
-1408820.0
- 20
-78911.8
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:104
-  0
-LWPOLYLINE
-  5
-558
+481
 330
 17
 100
@@ -45703,37 +39253,7 @@ hangers:south:hanger:-1:105
   0
 LWPOLYLINE
   5
-559
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1422004.0
- 20
-78779.95999999999
- 10
-1422004.0
- 20
-78779.95999999999
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:105
-  0
-LWPOLYLINE
-  5
-55A
+482
 330
 17
 100
@@ -45763,37 +39283,7 @@ hangers:south:hanger:-1:106
   0
 LWPOLYLINE
   5
-55B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1435188.0
- 20
-78648.12
- 10
-1435188.0
- 20
-78648.12
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:106
-  0
-LWPOLYLINE
-  5
-55C
+483
 330
 17
 100
@@ -45823,37 +39313,7 @@ hangers:south:hanger:-1:107
   0
 LWPOLYLINE
   5
-55D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1448372.0
- 20
-78516.28
- 10
-1448372.0
- 20
-78516.28
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:107
-  0
-LWPOLYLINE
-  5
-55E
+484
 330
 17
 100
@@ -45883,37 +39343,7 @@ hangers:south:hanger:-1:108
   0
 LWPOLYLINE
   5
-55F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1461556.0
- 20
-78384.44
- 10
-1461556.0
- 20
-78384.44
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:108
-  0
-LWPOLYLINE
-  5
-560
+485
 330
 17
 100
@@ -45943,37 +39373,7 @@ hangers:south:hanger:-1:109
   0
 LWPOLYLINE
   5
-561
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1474740.0
- 20
-78252.6
- 10
-1474740.0
- 20
-78252.6
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:109
-  0
-LWPOLYLINE
-  5
-562
+486
 330
 17
 100
@@ -46003,37 +39403,7 @@ hangers:south:hanger:-1:110
   0
 LWPOLYLINE
   5
-563
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1487924.0
- 20
-78120.76
- 10
-1487924.0
- 20
-78120.76
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:110
-  0
-LWPOLYLINE
-  5
-564
+487
 330
 17
 100
@@ -46063,37 +39433,7 @@ hangers:south:hanger:-1:111
   0
 LWPOLYLINE
   5
-565
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1501108.0
- 20
-77988.92
- 10
-1501108.0
- 20
-77988.92
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:111
-  0
-LWPOLYLINE
-  5
-566
+488
 330
 17
 100
@@ -46123,37 +39463,7 @@ hangers:south:hanger:-1:112
   0
 LWPOLYLINE
   5
-567
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1514292.0
- 20
-77857.08
- 10
-1514292.0
- 20
-77857.08
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:112
-  0
-LWPOLYLINE
-  5
-568
+489
 330
 17
 100
@@ -46183,37 +39493,7 @@ hangers:south:hanger:-1:113
   0
 LWPOLYLINE
   5
-569
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1527476.0
- 20
-77725.24
- 10
-1527476.0
- 20
-77725.24
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:113
-  0
-LWPOLYLINE
-  5
-56A
+48A
 330
 17
 100
@@ -46243,37 +39523,7 @@ hangers:south:hanger:-1:114
   0
 LWPOLYLINE
   5
-56B
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1540660.0
- 20
-77593.4
- 10
-1540660.0
- 20
-77593.4
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:114
-  0
-LWPOLYLINE
-  5
-56C
+48B
 330
 17
 100
@@ -46303,37 +39553,7 @@ hangers:south:hanger:-1:115
   0
 LWPOLYLINE
   5
-56D
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1553844.0
- 20
-77461.56
- 10
-1553844.0
- 20
-77461.56
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:115
-  0
-LWPOLYLINE
-  5
-56E
+48C
 330
 17
 100
@@ -46363,37 +39583,7 @@ hangers:south:hanger:-1:116
   0
 LWPOLYLINE
   5
-56F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1567028.0
- 20
-77329.72
- 10
-1567028.0
- 20
-77329.72
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:116
-  0
-LWPOLYLINE
-  5
-570
+48D
 330
 17
 100
@@ -46423,37 +39613,7 @@ hangers:south:hanger:-1:117
   0
 LWPOLYLINE
   5
-571
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1580212.0
- 20
-77197.88
- 10
-1580212.0
- 20
-77197.88
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:117
-  0
-LWPOLYLINE
-  5
-572
+48E
 330
 17
 100
@@ -46483,37 +39643,7 @@ hangers:south:hanger:-1:118
   0
 LWPOLYLINE
   5
-573
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1593396.0
- 20
-77066.04
- 10
-1593396.0
- 20
-77066.04
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:118
-  0
-LWPOLYLINE
-  5
-574
+48F
 330
 17
 100
@@ -46543,37 +39673,7 @@ hangers:south:hanger:-1:119
   0
 LWPOLYLINE
   5
-575
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1606580.0
- 20
-76934.2
- 10
-1606580.0
- 20
-76934.2
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:119
-  0
-LWPOLYLINE
-  5
-576
+490
 330
 17
 100
@@ -46603,37 +39703,7 @@ hangers:south:hanger:-1:120
   0
 LWPOLYLINE
   5
-577
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1619764.0
- 20
-76802.36
- 10
-1619764.0
- 20
-76802.36
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:120
-  0
-LWPOLYLINE
-  5
-578
+491
 330
 17
 100
@@ -46663,37 +39733,7 @@ hangers:south:hanger:-1:121
   0
 LWPOLYLINE
   5
-579
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TRUS
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1632948.0
- 20
-76670.52
- 10
-1632948.0
- 20
-76670.52
-1001
-SETO_PART
-1000
-truss:south:hanger_bracket:-1:121
-  0
-LWPOLYLINE
-  5
-57A
+492
 330
 17
 100
@@ -46723,7 +39763,7 @@ road:south:outer_barrier:-1
   0
 LWPOLYLINE
   5
-57B
+493
 330
 17
 100
@@ -46753,7 +39793,7 @@ road:south:median
   0
 LWPOLYLINE
   5
-57C
+494
 330
 17
 100
@@ -46791,7 +39831,7 @@ road:BB4A:road_continuation_assumed
   0
 LWPOLYLINE
   5
-57D
+495
 330
 17
 100
@@ -46829,7 +39869,7 @@ railway:BB4A:rail_continuation_assumed
   0
 LWPOLYLINE
   5
-57E
+496
 330
 17
 100
@@ -46867,7 +39907,7 @@ road:north_end:road_continuation_assumed
   0
 LWPOLYLINE
   5
-57F
+497
 330
 17
 100
@@ -46905,7 +39945,7 @@ railway:north_end:rail_continuation_assumed
   0
 LWPOLYLINE
   5
-580
+498
 330
 17
 100
@@ -46943,7 +39983,7 @@ road:south_end:road_continuation_assumed
   0
 LWPOLYLINE
   5
-581
+499
 330
 17
 100
@@ -46981,7 +40021,7 @@ railway:south_end:rail_continuation_assumed
   0
 LWPOLYLINE
   5
-582
+49A
 330
 17
 100
@@ -47011,7 +40051,7 @@ towers:detail:north:tower_1:inspection_0_-1:handrail_0
   0
 LWPOLYLINE
   5
-583
+49B
 330
 17
 100
@@ -47041,37 +40081,7 @@ towers:detail:north:tower_1:inspection_0_-1:handrail_1
   0
 LWPOLYLINE
   5
-584
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1292100.0
- 20
-85715.0
- 10
--1292100.0
- 20
-85715.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_1:inspection_0_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-585
+49C
 330
 17
 100
@@ -47101,7 +40111,7 @@ towers:detail:north:tower_1:inspection_0_-1:post_0_0
   0
 LWPOLYLINE
   5
-586
+49D
 330
 17
 100
@@ -47131,37 +40141,7 @@ towers:detail:north:tower_1:inspection_0_-1:post_0_1
   0
 LWPOLYLINE
   5
-587
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1284900.0
- 20
-85715.0
- 10
--1284900.0
- 20
-85715.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_1:inspection_0_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-588
+49E
 330
 17
 100
@@ -47191,7 +40171,7 @@ towers:detail:north:tower_1:inspection_0_-1:post_1_0
   0
 LWPOLYLINE
   5
-589
+49F
 330
 17
 100
@@ -47221,7 +40201,7 @@ towers:detail:north:tower_1:inspection_0_-1:post_1_1
   0
 LWPOLYLINE
   5
-58A
+4A0
 330
 17
 100
@@ -47251,7 +40231,7 @@ towers:detail:north:tower_1:inspection_1_-1:handrail_0
   0
 LWPOLYLINE
   5
-58B
+4A1
 330
 17
 100
@@ -47281,37 +40261,7 @@ towers:detail:north:tower_1:inspection_1_-1:handrail_1
   0
 LWPOLYLINE
   5
-58C
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1292100.0
- 20
-149100.0
- 10
--1292100.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_1:inspection_1_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-58D
+4A2
 330
 17
 100
@@ -47341,7 +40291,7 @@ towers:detail:north:tower_1:inspection_1_-1:post_0_0
   0
 LWPOLYLINE
   5
-58E
+4A3
 330
 17
 100
@@ -47371,37 +40321,7 @@ towers:detail:north:tower_1:inspection_1_-1:post_0_1
   0
 LWPOLYLINE
   5
-58F
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--1284900.0
- 20
-149100.0
- 10
--1284900.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_1:inspection_1_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-590
+4A4
 330
 17
 100
@@ -47431,7 +40351,7 @@ towers:detail:north:tower_1:inspection_1_-1:post_1_0
   0
 LWPOLYLINE
   5
-591
+4A5
 330
 17
 100
@@ -47461,7 +40381,7 @@ towers:detail:north:tower_1:inspection_1_-1:post_1_1
   0
 LWPOLYLINE
   5
-592
+4A6
 330
 17
 100
@@ -47499,7 +40419,7 @@ foundations:detail:north:tower_1:pier_joint_0
   0
 LWPOLYLINE
   5
-593
+4A7
 330
 17
 100
@@ -47537,7 +40457,7 @@ foundations:detail:north:tower_1:pier_joint_1
   0
 LWPOLYLINE
   5
-594
+4A8
 330
 17
 100
@@ -47567,7 +40487,7 @@ towers:detail:north:tower_2:inspection_0_-1:handrail_0
   0
 LWPOLYLINE
   5
-595
+4A9
 330
 17
 100
@@ -47597,37 +40517,7 @@ towers:detail:north:tower_2:inspection_0_-1:handrail_1
   0
 LWPOLYLINE
   5
-596
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--302100.0
- 20
-95615.0
- 10
--302100.0
- 20
-95615.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_2:inspection_0_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-597
+4AA
 330
 17
 100
@@ -47657,7 +40547,7 @@ towers:detail:north:tower_2:inspection_0_-1:post_0_0
   0
 LWPOLYLINE
   5
-598
+4AB
 330
 17
 100
@@ -47687,37 +40577,7 @@ towers:detail:north:tower_2:inspection_0_-1:post_0_1
   0
 LWPOLYLINE
   5
-599
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--294900.0
- 20
-95615.0
- 10
--294900.0
- 20
-95615.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_2:inspection_0_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-59A
+4AC
 330
 17
 100
@@ -47747,7 +40607,7 @@ towers:detail:north:tower_2:inspection_0_-1:post_1_0
   0
 LWPOLYLINE
   5
-59B
+4AD
 330
 17
 100
@@ -47777,7 +40637,7 @@ towers:detail:north:tower_2:inspection_0_-1:post_1_1
   0
 LWPOLYLINE
   5
-59C
+4AE
 330
 17
 100
@@ -47807,7 +40667,7 @@ towers:detail:north:tower_2:inspection_1_-1:handrail_0
   0
 LWPOLYLINE
   5
-59D
+4AF
 330
 17
 100
@@ -47837,37 +40697,7 @@ towers:detail:north:tower_2:inspection_1_-1:handrail_1
   0
 LWPOLYLINE
   5
-59E
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--302100.0
- 20
-149100.0
- 10
--302100.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_2:inspection_1_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-59F
+4B0
 330
 17
 100
@@ -47897,7 +40727,7 @@ towers:detail:north:tower_2:inspection_1_-1:post_0_0
   0
 LWPOLYLINE
   5
-5A0
+4B1
 330
 17
 100
@@ -47927,37 +40757,7 @@ towers:detail:north:tower_2:inspection_1_-1:post_0_1
   0
 LWPOLYLINE
   5
-5A1
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
--294900.0
- 20
-149100.0
- 10
--294900.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:north:tower_2:inspection_1_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-5A2
+4B2
 330
 17
 100
@@ -47987,7 +40787,7 @@ towers:detail:north:tower_2:inspection_1_-1:post_1_0
   0
 LWPOLYLINE
   5
-5A3
+4B3
 330
 17
 100
@@ -48017,7 +40817,7 @@ towers:detail:north:tower_2:inspection_1_-1:post_1_1
   0
 LWPOLYLINE
   5
-5A4
+4B4
 330
 17
 100
@@ -48055,7 +40855,7 @@ foundations:detail:north:tower_2:pier_joint_0
   0
 LWPOLYLINE
   5
-5A5
+4B5
 330
 17
 100
@@ -48093,7 +40893,7 @@ foundations:detail:north:tower_2:pier_joint_1
   0
 LWPOLYLINE
   5
-5A6
+4B6
 330
 17
 100
@@ -48123,7 +40923,7 @@ road:detail:north:road_lamp_0_-1:pole
   0
 LWPOLYLINE
   5
-5A7
+4B7
 330
 17
 100
@@ -48153,7 +40953,7 @@ road:detail:north:road_lamp_0_-1:arm
   0
 LWPOLYLINE
   5
-5A8
+4B8
 330
 17
 100
@@ -48191,7 +40991,7 @@ road:detail:north:road_lamp_0_-1:head
   0
 LWPOLYLINE
   5
-5A9
+4B9
 330
 17
 100
@@ -48229,7 +41029,7 @@ road:detail:north:road_lamp_0_1:head
   0
 LWPOLYLINE
   5
-5AA
+4BA
 330
 17
 100
@@ -48259,7 +41059,7 @@ road:detail:north:road_lamp_1_-1:pole
   0
 LWPOLYLINE
   5
-5AB
+4BB
 330
 17
 100
@@ -48289,7 +41089,7 @@ road:detail:north:road_lamp_1_-1:arm
   0
 LWPOLYLINE
   5
-5AC
+4BC
 330
 17
 100
@@ -48327,7 +41127,7 @@ road:detail:north:road_lamp_1_-1:head
   0
 LWPOLYLINE
   5
-5AD
+4BD
 330
 17
 100
@@ -48365,7 +41165,7 @@ road:detail:north:road_lamp_1_1:head
   0
 LWPOLYLINE
   5
-5AE
+4BE
 330
 17
 100
@@ -48395,7 +41195,7 @@ road:detail:north:road_lamp_2_-1:pole
   0
 LWPOLYLINE
   5
-5AF
+4BF
 330
 17
 100
@@ -48425,7 +41225,7 @@ road:detail:north:road_lamp_2_-1:arm
   0
 LWPOLYLINE
   5
-5B0
+4C0
 330
 17
 100
@@ -48463,7 +41263,7 @@ road:detail:north:road_lamp_2_-1:head
   0
 LWPOLYLINE
   5
-5B1
+4C1
 330
 17
 100
@@ -48501,7 +41301,7 @@ road:detail:north:road_lamp_2_1:head
   0
 LWPOLYLINE
   5
-5B2
+4C2
 330
 17
 100
@@ -48531,7 +41331,7 @@ road:detail:north:road_lamp_3_-1:pole
   0
 LWPOLYLINE
   5
-5B3
+4C3
 330
 17
 100
@@ -48561,7 +41361,7 @@ road:detail:north:road_lamp_3_-1:arm
   0
 LWPOLYLINE
   5
-5B4
+4C4
 330
 17
 100
@@ -48599,7 +41399,7 @@ road:detail:north:road_lamp_3_-1:head
   0
 LWPOLYLINE
   5
-5B5
+4C5
 330
 17
 100
@@ -48637,7 +41437,7 @@ road:detail:north:road_lamp_3_1:head
   0
 LWPOLYLINE
   5
-5B6
+4C6
 330
 17
 100
@@ -48667,7 +41467,7 @@ road:detail:north:road_lamp_4_-1:pole
   0
 LWPOLYLINE
   5
-5B7
+4C7
 330
 17
 100
@@ -48697,7 +41497,7 @@ road:detail:north:road_lamp_4_-1:arm
   0
 LWPOLYLINE
   5
-5B8
+4C8
 330
 17
 100
@@ -48735,7 +41535,7 @@ road:detail:north:road_lamp_4_-1:head
   0
 LWPOLYLINE
   5
-5B9
+4C9
 330
 17
 100
@@ -48773,7 +41573,7 @@ road:detail:north:road_lamp_4_1:head
   0
 LWPOLYLINE
   5
-5BA
+4CA
 330
 17
 100
@@ -48803,7 +41603,7 @@ road:detail:north:road_lamp_5_-1:pole
   0
 LWPOLYLINE
   5
-5BB
+4CB
 330
 17
 100
@@ -48833,7 +41633,7 @@ road:detail:north:road_lamp_5_-1:arm
   0
 LWPOLYLINE
   5
-5BC
+4CC
 330
 17
 100
@@ -48871,7 +41671,7 @@ road:detail:north:road_lamp_5_-1:head
   0
 LWPOLYLINE
   5
-5BD
+4CD
 330
 17
 100
@@ -48909,7 +41709,7 @@ road:detail:north:road_lamp_5_1:head
   0
 LWPOLYLINE
   5
-5BE
+4CE
 330
 17
 100
@@ -48939,7 +41739,7 @@ towers:detail:south:tower_1:inspection_0_-1:handrail_0
   0
 LWPOLYLINE
   5
-5BF
+4CF
 330
 17
 100
@@ -48969,37 +41769,7 @@ towers:detail:south:tower_1:inspection_0_-1:handrail_1
   0
 LWPOLYLINE
   5
-5C0
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-294900.0
- 20
-95615.0
- 10
-294900.0
- 20
-95615.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_1:inspection_0_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-5C1
+4D0
 330
 17
 100
@@ -49029,7 +41799,7 @@ towers:detail:south:tower_1:inspection_0_-1:post_0_0
   0
 LWPOLYLINE
   5
-5C2
+4D1
 330
 17
 100
@@ -49059,37 +41829,7 @@ towers:detail:south:tower_1:inspection_0_-1:post_0_1
   0
 LWPOLYLINE
   5
-5C3
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-302100.0
- 20
-95615.0
- 10
-302100.0
- 20
-95615.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_1:inspection_0_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-5C4
+4D2
 330
 17
 100
@@ -49119,7 +41859,7 @@ towers:detail:south:tower_1:inspection_0_-1:post_1_0
   0
 LWPOLYLINE
   5
-5C5
+4D3
 330
 17
 100
@@ -49149,7 +41889,7 @@ towers:detail:south:tower_1:inspection_0_-1:post_1_1
   0
 LWPOLYLINE
   5
-5C6
+4D4
 330
 17
 100
@@ -49179,7 +41919,7 @@ towers:detail:south:tower_1:inspection_1_-1:handrail_0
   0
 LWPOLYLINE
   5
-5C7
+4D5
 330
 17
 100
@@ -49209,37 +41949,7 @@ towers:detail:south:tower_1:inspection_1_-1:handrail_1
   0
 LWPOLYLINE
   5
-5C8
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-294900.0
- 20
-149100.0
- 10
-294900.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_1:inspection_1_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-5C9
+4D6
 330
 17
 100
@@ -49269,7 +41979,7 @@ towers:detail:south:tower_1:inspection_1_-1:post_0_0
   0
 LWPOLYLINE
   5
-5CA
+4D7
 330
 17
 100
@@ -49299,37 +42009,7 @@ towers:detail:south:tower_1:inspection_1_-1:post_0_1
   0
 LWPOLYLINE
   5
-5CB
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-302100.0
- 20
-149100.0
- 10
-302100.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_1:inspection_1_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-5CC
+4D8
 330
 17
 100
@@ -49359,7 +42039,7 @@ towers:detail:south:tower_1:inspection_1_-1:post_1_0
   0
 LWPOLYLINE
   5
-5CD
+4D9
 330
 17
 100
@@ -49389,7 +42069,7 @@ towers:detail:south:tower_1:inspection_1_-1:post_1_1
   0
 LWPOLYLINE
   5
-5CE
+4DA
 330
 17
 100
@@ -49427,7 +42107,7 @@ foundations:detail:south:tower_1:pier_joint_0
   0
 LWPOLYLINE
   5
-5CF
+4DB
 330
 17
 100
@@ -49465,7 +42145,7 @@ foundations:detail:south:tower_1:pier_joint_1
   0
 LWPOLYLINE
   5
-5D0
+4DC
 330
 17
 100
@@ -49495,7 +42175,7 @@ towers:detail:south:tower_2:inspection_0_-1:handrail_0
   0
 LWPOLYLINE
   5
-5D1
+4DD
 330
 17
 100
@@ -49525,37 +42205,7 @@ towers:detail:south:tower_2:inspection_0_-1:handrail_1
   0
 LWPOLYLINE
   5
-5D2
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1394900.0
- 20
-84615.0
- 10
-1394900.0
- 20
-84615.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_2:inspection_0_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-5D3
+4DE
 330
 17
 100
@@ -49585,7 +42235,7 @@ towers:detail:south:tower_2:inspection_0_-1:post_0_0
   0
 LWPOLYLINE
   5
-5D4
+4DF
 330
 17
 100
@@ -49615,37 +42265,7 @@ towers:detail:south:tower_2:inspection_0_-1:post_0_1
   0
 LWPOLYLINE
   5
-5D5
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1402100.0
- 20
-84615.0
- 10
-1402100.0
- 20
-84615.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_2:inspection_0_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-5D6
+4E0
 330
 17
 100
@@ -49675,7 +42295,7 @@ towers:detail:south:tower_2:inspection_0_-1:post_1_0
   0
 LWPOLYLINE
   5
-5D7
+4E1
 330
 17
 100
@@ -49705,7 +42325,7 @@ towers:detail:south:tower_2:inspection_0_-1:post_1_1
   0
 LWPOLYLINE
   5
-5D8
+4E2
 330
 17
 100
@@ -49735,7 +42355,7 @@ towers:detail:south:tower_2:inspection_1_-1:handrail_0
   0
 LWPOLYLINE
   5
-5D9
+4E3
 330
 17
 100
@@ -49765,37 +42385,7 @@ towers:detail:south:tower_2:inspection_1_-1:handrail_1
   0
 LWPOLYLINE
   5
-5DA
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1394900.0
- 20
-149100.0
- 10
-1394900.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_2:inspection_1_-1:end_rail_0
-  0
-LWPOLYLINE
-  5
-5DB
+4E4
 330
 17
 100
@@ -49825,7 +42415,7 @@ towers:detail:south:tower_2:inspection_1_-1:post_0_0
   0
 LWPOLYLINE
   5
-5DC
+4E5
 330
 17
 100
@@ -49855,37 +42445,7 @@ towers:detail:south:tower_2:inspection_1_-1:post_0_1
   0
 LWPOLYLINE
   5
-5DD
-330
-17
-100
-AcDbEntity
-  8
-D-STR-TOWR
- 62
-7
-100
-AcDbPolyline
- 90
-2
- 70
-0
- 10
-1402100.0
- 20
-149100.0
- 10
-1402100.0
- 20
-149100.0
-1001
-SETO_PART
-1000
-towers:detail:south:tower_2:inspection_1_-1:end_rail_1
-  0
-LWPOLYLINE
-  5
-5DE
+4E6
 330
 17
 100
@@ -49915,7 +42475,7 @@ towers:detail:south:tower_2:inspection_1_-1:post_1_0
   0
 LWPOLYLINE
   5
-5DF
+4E7
 330
 17
 100
@@ -49945,7 +42505,7 @@ towers:detail:south:tower_2:inspection_1_-1:post_1_1
   0
 LWPOLYLINE
   5
-5E0
+4E8
 330
 17
 100
@@ -49983,7 +42543,7 @@ foundations:detail:south:tower_2:pier_joint_0
   0
 LWPOLYLINE
   5
-5E1
+4E9
 330
 17
 100
@@ -50021,7 +42581,7 @@ foundations:detail:south:tower_2:pier_joint_1
   0
 LWPOLYLINE
   5
-5E2
+4EA
 330
 17
 100
@@ -50051,7 +42611,7 @@ road:detail:south:road_lamp_0_-1:pole
   0
 LWPOLYLINE
   5
-5E3
+4EB
 330
 17
 100
@@ -50081,7 +42641,7 @@ road:detail:south:road_lamp_0_-1:arm
   0
 LWPOLYLINE
   5
-5E4
+4EC
 330
 17
 100
@@ -50119,7 +42679,7 @@ road:detail:south:road_lamp_0_-1:head
   0
 LWPOLYLINE
   5
-5E5
+4ED
 330
 17
 100
@@ -50157,7 +42717,7 @@ road:detail:south:road_lamp_0_1:head
   0
 LWPOLYLINE
   5
-5E6
+4EE
 330
 17
 100
@@ -50187,7 +42747,7 @@ road:detail:south:road_lamp_1_-1:pole
   0
 LWPOLYLINE
   5
-5E7
+4EF
 330
 17
 100
@@ -50217,7 +42777,7 @@ road:detail:south:road_lamp_1_-1:arm
   0
 LWPOLYLINE
   5
-5E8
+4F0
 330
 17
 100
@@ -50255,7 +42815,7 @@ road:detail:south:road_lamp_1_-1:head
   0
 LWPOLYLINE
   5
-5E9
+4F1
 330
 17
 100
@@ -50293,7 +42853,7 @@ road:detail:south:road_lamp_1_1:head
   0
 LWPOLYLINE
   5
-5EA
+4F2
 330
 17
 100
@@ -50323,7 +42883,7 @@ road:detail:south:road_lamp_2_-1:pole
   0
 LWPOLYLINE
   5
-5EB
+4F3
 330
 17
 100
@@ -50353,7 +42913,7 @@ road:detail:south:road_lamp_2_-1:arm
   0
 LWPOLYLINE
   5
-5EC
+4F4
 330
 17
 100
@@ -50391,7 +42951,7 @@ road:detail:south:road_lamp_2_-1:head
   0
 LWPOLYLINE
   5
-5ED
+4F5
 330
 17
 100
@@ -50429,7 +42989,7 @@ road:detail:south:road_lamp_2_1:head
   0
 LWPOLYLINE
   5
-5EE
+4F6
 330
 17
 100
@@ -50459,7 +43019,7 @@ road:detail:south:road_lamp_3_-1:pole
   0
 LWPOLYLINE
   5
-5EF
+4F7
 330
 17
 100
@@ -50489,7 +43049,7 @@ road:detail:south:road_lamp_3_-1:arm
   0
 LWPOLYLINE
   5
-5F0
+4F8
 330
 17
 100
@@ -50527,7 +43087,7 @@ road:detail:south:road_lamp_3_-1:head
   0
 LWPOLYLINE
   5
-5F1
+4F9
 330
 17
 100
@@ -50565,7 +43125,7 @@ road:detail:south:road_lamp_3_1:head
   0
 LWPOLYLINE
   5
-5F2
+4FA
 330
 17
 100
@@ -50595,7 +43155,7 @@ road:detail:south:road_lamp_4_-1:pole
   0
 LWPOLYLINE
   5
-5F3
+4FB
 330
 17
 100
@@ -50625,7 +43185,7 @@ road:detail:south:road_lamp_4_-1:arm
   0
 LWPOLYLINE
   5
-5F4
+4FC
 330
 17
 100
@@ -50663,7 +43223,7 @@ road:detail:south:road_lamp_4_-1:head
   0
 LWPOLYLINE
   5
-5F5
+4FD
 330
 17
 100
@@ -50701,7 +43261,7 @@ road:detail:south:road_lamp_4_1:head
   0
 LWPOLYLINE
   5
-5F6
+4FE
 330
 17
 100
@@ -50731,7 +43291,7 @@ road:detail:south:road_lamp_5_-1:pole
   0
 LWPOLYLINE
   5
-5F7
+4FF
 330
 17
 100
@@ -50761,7 +43321,7 @@ road:detail:south:road_lamp_5_-1:arm
   0
 LWPOLYLINE
   5
-5F8
+500
 330
 17
 100
@@ -50799,7 +43359,7 @@ road:detail:south:road_lamp_5_-1:head
   0
 LWPOLYLINE
   5
-5F9
+501
 330
 17
 100
@@ -50837,7 +43397,7 @@ road:detail:south:road_lamp_5_1:head
   0
 LWPOLYLINE
   5
-5FA
+502
 330
 17
 100
@@ -50867,7 +43427,7 @@ road:detail:south:road_lamp_6_-1:pole
   0
 LWPOLYLINE
   5
-5FB
+503
 330
 17
 100
@@ -50897,7 +43457,7 @@ road:detail:south:road_lamp_6_-1:arm
   0
 LWPOLYLINE
   5
-5FC
+504
 330
 17
 100
@@ -50935,7 +43495,7 @@ road:detail:south:road_lamp_6_-1:head
   0
 LWPOLYLINE
   5
-5FD
+505
 330
 17
 100
@@ -50973,7 +43533,7 @@ road:detail:south:road_lamp_6_1:head
   0
 LWPOLYLINE
   5
-5FE
+506
 330
 17
 100
@@ -51003,7 +43563,7 @@ railway:detail:catenary:0:contact:0
   0
 LWPOLYLINE
   5
-5FF
+507
 330
 17
 100
@@ -51033,7 +43593,7 @@ railway:detail:catenary:0:messenger:0
   0
 LWPOLYLINE
   5
-600
+508
 330
 17
 100
@@ -51063,7 +43623,7 @@ railway:detail:catenary:0:contact:1
   0
 LWPOLYLINE
   5
-601
+509
 330
 17
 100
@@ -51093,7 +43653,7 @@ railway:detail:catenary:0:messenger:1
   0
 LWPOLYLINE
   5
-602
+50A
 330
 17
 100
@@ -51123,7 +43683,7 @@ railway:detail:catenary:0:contact:2
   0
 LWPOLYLINE
   5
-603
+50B
 330
 17
 100
@@ -51153,7 +43713,7 @@ railway:detail:catenary:0:messenger:2
   0
 LWPOLYLINE
   5
-604
+50C
 330
 17
 100
@@ -51183,7 +43743,7 @@ railway:detail:catenary:0:contact:3
   0
 LWPOLYLINE
   5
-605
+50D
 330
 17
 100
@@ -51213,7 +43773,7 @@ railway:detail:catenary:0:messenger:3
   0
 LWPOLYLINE
   5
-606
+50E
 330
 17
 100
@@ -51243,7 +43803,7 @@ railway:detail:catenary:0:contact:4
   0
 LWPOLYLINE
   5
-607
+50F
 330
 17
 100
@@ -51273,7 +43833,7 @@ railway:detail:catenary:0:messenger:4
   0
 LWPOLYLINE
   5
-608
+510
 330
 17
 100
@@ -51303,7 +43863,7 @@ railway:detail:catenary:0:dropper:0
   0
 LWPOLYLINE
   5
-609
+511
 330
 17
 100
@@ -51333,7 +43893,7 @@ railway:detail:catenary:0:dropper:1
   0
 LWPOLYLINE
   5
-60A
+512
 330
 17
 100
@@ -51363,7 +43923,7 @@ railway:detail:catenary:0:dropper:2
   0
 LWPOLYLINE
   5
-60B
+513
 330
 17
 100
@@ -51393,7 +43953,7 @@ railway:detail:catenary:0:dropper:3
   0
 LWPOLYLINE
   5
-60C
+514
 330
 17
 100
@@ -51423,7 +43983,7 @@ railway:detail:catenary:0:dropper:4
   0
 LWPOLYLINE
   5
-60D
+515
 330
 17
 100
@@ -51453,7 +44013,7 @@ railway:detail:catenary:0:dropper:5
   0
 LWPOLYLINE
   5
-60E
+516
 330
 17
 100
@@ -51483,7 +44043,7 @@ railway:detail:catenary:0:dropper:6
   0
 LWPOLYLINE
   5
-60F
+517
 330
 17
 100
@@ -51513,7 +44073,7 @@ railway:detail:catenary:0:dropper:7
   0
 LWPOLYLINE
   5
-610
+518
 330
 17
 100
@@ -51543,7 +44103,7 @@ railway:detail:catenary:0:dropper:8
   0
 LWPOLYLINE
   5
-611
+519
 330
 17
 100
@@ -51573,7 +44133,7 @@ railway:detail:catenary:0:dropper:9
   0
 LWPOLYLINE
   5
-612
+51A
 330
 17
 100
@@ -51603,7 +44163,7 @@ railway:detail:catenary:0:dropper:10
   0
 LWPOLYLINE
   5
-613
+51B
 330
 17
 100
@@ -51633,7 +44193,7 @@ railway:detail:catenary:0:dropper:11
   0
 LWPOLYLINE
   5
-614
+51C
 330
 17
 100
@@ -51663,7 +44223,7 @@ railway:detail:catenary:0:dropper:12
   0
 LWPOLYLINE
   5
-615
+51D
 330
 17
 100
@@ -51693,7 +44253,7 @@ railway:detail:catenary:0:dropper:13
   0
 LWPOLYLINE
   5
-616
+51E
 330
 17
 100
@@ -51723,7 +44283,7 @@ railway:detail:catenary:0:dropper:14
   0
 LWPOLYLINE
   5
-617
+51F
 330
 17
 100
@@ -51753,7 +44313,7 @@ railway:detail:catenary:0:dropper:15
   0
 LWPOLYLINE
   5
-618
+520
 330
 17
 100
@@ -51783,7 +44343,7 @@ railway:detail:catenary:0:dropper:16
   0
 LWPOLYLINE
   5
-619
+521
 330
 17
 100
@@ -51813,7 +44373,7 @@ railway:detail:catenary:0:dropper:17
   0
 LWPOLYLINE
   5
-61A
+522
 330
 17
 100
@@ -51843,7 +44403,7 @@ railway:detail:catenary:0:dropper:18
   0
 LWPOLYLINE
   5
-61B
+523
 330
 17
 100
@@ -51873,7 +44433,7 @@ railway:detail:catenary:0:dropper:19
   0
 LWPOLYLINE
   5
-61C
+524
 330
 17
 100
@@ -51903,7 +44463,7 @@ railway:detail:catenary:0:dropper:20
   0
 LWPOLYLINE
   5
-61D
+525
 330
 17
 100
@@ -51933,7 +44493,7 @@ railway:detail:catenary:0:dropper:21
   0
 LWPOLYLINE
   5
-61E
+526
 330
 17
 100
@@ -51963,7 +44523,7 @@ railway:detail:catenary:0:dropper:22
   0
 LWPOLYLINE
   5
-61F
+527
 330
 17
 100
@@ -51993,7 +44553,7 @@ railway:detail:catenary:0:dropper:23
   0
 LWPOLYLINE
   5
-620
+528
 330
 17
 100
@@ -52023,7 +44583,7 @@ railway:detail:catenary:0:dropper:24
   0
 LWPOLYLINE
   5
-621
+529
 330
 17
 100
@@ -52053,7 +44613,7 @@ railway:detail:catenary:0:dropper:25
   0
 LWPOLYLINE
   5
-622
+52A
 330
 17
 100
@@ -52083,7 +44643,7 @@ railway:detail:catenary:0:dropper:26
   0
 LWPOLYLINE
   5
-623
+52B
 330
 17
 100
@@ -52113,7 +44673,7 @@ railway:detail:catenary:0:dropper:27
   0
 LWPOLYLINE
   5
-624
+52C
 330
 17
 100
@@ -52143,7 +44703,7 @@ railway:detail:catenary:0:dropper:28
   0
 LWPOLYLINE
   5
-625
+52D
 330
 17
 100
@@ -52173,7 +44733,7 @@ railway:detail:catenary:1:contact:0
   0
 LWPOLYLINE
   5
-626
+52E
 330
 17
 100
@@ -52203,7 +44763,7 @@ railway:detail:catenary:1:messenger:0
   0
 LWPOLYLINE
   5
-627
+52F
 330
 17
 100
@@ -52233,7 +44793,7 @@ railway:detail:catenary:1:contact:1
   0
 LWPOLYLINE
   5
-628
+530
 330
 17
 100
@@ -52263,7 +44823,7 @@ railway:detail:catenary:1:messenger:1
   0
 LWPOLYLINE
   5
-629
+531
 330
 17
 100
@@ -52293,7 +44853,7 @@ railway:detail:catenary:1:contact:2
   0
 LWPOLYLINE
   5
-62A
+532
 330
 17
 100
@@ -52323,7 +44883,7 @@ railway:detail:catenary:1:messenger:2
   0
 LWPOLYLINE
   5
-62B
+533
 330
 17
 100
@@ -52353,7 +44913,7 @@ railway:detail:catenary:1:contact:3
   0
 LWPOLYLINE
   5
-62C
+534
 330
 17
 100
@@ -52383,7 +44943,7 @@ railway:detail:catenary:1:messenger:3
   0
 LWPOLYLINE
   5
-62D
+535
 330
 17
 100
@@ -52413,7 +44973,7 @@ railway:detail:catenary:1:contact:4
   0
 LWPOLYLINE
   5
-62E
+536
 330
 17
 100
@@ -52443,7 +45003,7 @@ railway:detail:catenary:1:messenger:4
   0
 LWPOLYLINE
   5
-62F
+537
 330
 17
 100
@@ -52473,7 +45033,7 @@ railway:detail:catenary:1:dropper:0
   0
 LWPOLYLINE
   5
-630
+538
 330
 17
 100
@@ -52503,7 +45063,7 @@ railway:detail:catenary:1:dropper:1
   0
 LWPOLYLINE
   5
-631
+539
 330
 17
 100
@@ -52533,7 +45093,7 @@ railway:detail:catenary:1:dropper:2
   0
 LWPOLYLINE
   5
-632
+53A
 330
 17
 100
@@ -52563,7 +45123,7 @@ railway:detail:catenary:1:dropper:3
   0
 LWPOLYLINE
   5
-633
+53B
 330
 17
 100
@@ -52593,7 +45153,7 @@ railway:detail:catenary:1:dropper:4
   0
 LWPOLYLINE
   5
-634
+53C
 330
 17
 100
@@ -52623,7 +45183,7 @@ railway:detail:catenary:1:dropper:5
   0
 LWPOLYLINE
   5
-635
+53D
 330
 17
 100
@@ -52653,7 +45213,7 @@ railway:detail:catenary:1:dropper:6
   0
 LWPOLYLINE
   5
-636
+53E
 330
 17
 100
@@ -52683,7 +45243,7 @@ railway:detail:catenary:1:dropper:7
   0
 LWPOLYLINE
   5
-637
+53F
 330
 17
 100
@@ -52713,7 +45273,7 @@ railway:detail:catenary:1:dropper:8
   0
 LWPOLYLINE
   5
-638
+540
 330
 17
 100
@@ -52743,7 +45303,7 @@ railway:detail:catenary:1:dropper:9
   0
 LWPOLYLINE
   5
-639
+541
 330
 17
 100
@@ -52773,7 +45333,7 @@ railway:detail:catenary:1:dropper:10
   0
 LWPOLYLINE
   5
-63A
+542
 330
 17
 100
@@ -52803,7 +45363,7 @@ railway:detail:catenary:1:dropper:11
   0
 LWPOLYLINE
   5
-63B
+543
 330
 17
 100
@@ -52833,7 +45393,7 @@ railway:detail:catenary:1:dropper:12
   0
 LWPOLYLINE
   5
-63C
+544
 330
 17
 100
@@ -52863,7 +45423,7 @@ railway:detail:catenary:1:dropper:13
   0
 LWPOLYLINE
   5
-63D
+545
 330
 17
 100
@@ -52893,7 +45453,7 @@ railway:detail:catenary:1:dropper:14
   0
 LWPOLYLINE
   5
-63E
+546
 330
 17
 100
@@ -52923,7 +45483,7 @@ railway:detail:catenary:1:dropper:15
   0
 LWPOLYLINE
   5
-63F
+547
 330
 17
 100
@@ -52953,7 +45513,7 @@ railway:detail:catenary:1:dropper:16
   0
 LWPOLYLINE
   5
-640
+548
 330
 17
 100
@@ -52983,7 +45543,7 @@ railway:detail:catenary:1:dropper:17
   0
 LWPOLYLINE
   5
-641
+549
 330
 17
 100
@@ -53013,7 +45573,7 @@ railway:detail:catenary:1:dropper:18
   0
 LWPOLYLINE
   5
-642
+54A
 330
 17
 100
@@ -53043,7 +45603,7 @@ railway:detail:catenary:1:dropper:19
   0
 LWPOLYLINE
   5
-643
+54B
 330
 17
 100
@@ -53073,7 +45633,7 @@ railway:detail:catenary:1:dropper:20
   0
 LWPOLYLINE
   5
-644
+54C
 330
 17
 100
@@ -53103,7 +45663,7 @@ railway:detail:catenary:1:dropper:21
   0
 LWPOLYLINE
   5
-645
+54D
 330
 17
 100
@@ -53133,7 +45693,7 @@ railway:detail:catenary:1:dropper:22
   0
 LWPOLYLINE
   5
-646
+54E
 330
 17
 100
@@ -53163,7 +45723,7 @@ railway:detail:catenary:1:dropper:23
   0
 LWPOLYLINE
   5
-647
+54F
 330
 17
 100
@@ -53193,7 +45753,7 @@ railway:detail:catenary:1:dropper:24
   0
 LWPOLYLINE
   5
-648
+550
 330
 17
 100
@@ -53223,7 +45783,7 @@ railway:detail:catenary:1:dropper:25
   0
 LWPOLYLINE
   5
-649
+551
 330
 17
 100
@@ -53253,7 +45813,7 @@ railway:detail:catenary:1:dropper:26
   0
 LWPOLYLINE
   5
-64A
+552
 330
 17
 100
@@ -53283,7 +45843,7 @@ railway:detail:catenary:1:dropper:27
   0
 LWPOLYLINE
   5
-64B
+553
 330
 17
 100
@@ -53313,7 +45873,7 @@ railway:detail:catenary:1:dropper:28
   0
 LWPOLYLINE
   5
-64C
+554
 330
 17
 100
@@ -53339,7 +45899,7 @@ AcDbPolyline
   0
 DIMENSION
   5
-64D
+555
 330
 17
 100
@@ -53455,7 +46015,7 @@ DSTYLE
   0
 DIMENSION
   5
-65C
+564
 330
 17
 100
@@ -53571,7 +46131,7 @@ DSTYLE
   0
 TEXT
   5
-66B
+573
 330
 17
 100
@@ -53593,7 +46153,7 @@ AcDbText
   1
 北橋
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -53609,7 +46169,7 @@ AcDbText
   0
 DIMENSION
   5
-66C
+574
 330
 17
 100
@@ -53725,7 +46285,7 @@ DSTYLE
   0
 DIMENSION
   5
-67B
+583
 330
 17
 100
@@ -53841,7 +46401,7 @@ DSTYLE
   0
 TEXT
   5
-68A
+592
 330
 17
 100
@@ -53863,7 +46423,7 @@ AcDbText
   1
 南橋
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -53879,7 +46439,7 @@ AcDbText
   0
 DIMENSION
   5
-68B
+593
 330
 17
 100
@@ -53995,7 +46555,7 @@ DSTYLE
   0
 LWPOLYLINE
   5
-6AB
+5B3
 330
 17
 100
@@ -54033,7 +46593,7 @@ foundations:north:tower_2:marine_caisson_assumed
   0
 LWPOLYLINE
   5
-6AC
+5B4
 330
 17
 100
@@ -54071,7 +46631,7 @@ foundations:north:tower_2:pier
   0
 LWPOLYLINE
   5
-6AD
+5B5
 330
 17
 100
@@ -54109,7 +46669,7 @@ towers:north:tower_2:leg_-1
   0
 LWPOLYLINE
   5
-6AE
+5B6
 330
 17
 100
@@ -54147,7 +46707,7 @@ towers:north:tower_2:base_plate_-1
   0
 LWPOLYLINE
   5
-6AF
+5B7
 330
 17
 100
@@ -54185,7 +46745,7 @@ towers:north:tower_2:leg_1
   0
 LWPOLYLINE
   5
-6B0
+5B8
 330
 17
 100
@@ -54223,7 +46783,7 @@ towers:north:tower_2:base_plate_1
   0
 LWPOLYLINE
   5
-6B1
+5B9
 330
 17
 100
@@ -54261,7 +46821,7 @@ towers:north:tower_2:crossbeam_1
   0
 LWPOLYLINE
   5
-6B2
+5BA
 330
 17
 100
@@ -54299,7 +46859,7 @@ towers:north:tower_2:crossbeam_5
   0
 LWPOLYLINE
   5
-6B3
+5BB
 330
 17
 100
@@ -54337,7 +46897,7 @@ towers:north:tower_2:X_3_L
   0
 LWPOLYLINE
   5
-6B4
+5BC
 330
 17
 100
@@ -54375,7 +46935,7 @@ towers:north:tower_2:X_3_R
   0
 LWPOLYLINE
   5
-6B5
+5BD
 330
 17
 100
@@ -54429,7 +46989,7 @@ towers:north:tower_2:joint:upper_3
   0
 LWPOLYLINE
   5
-6B6
+5BE
 330
 17
 100
@@ -54467,7 +47027,7 @@ towers:north:tower_2:X_4_L
   0
 LWPOLYLINE
   5
-6B7
+5BF
 330
 17
 100
@@ -54505,7 +47065,7 @@ towers:north:tower_2:X_4_R
   0
 LWPOLYLINE
   5
-6B8
+5C0
 330
 17
 100
@@ -54559,7 +47119,7 @@ towers:north:tower_2:joint:upper_4
   0
 LWPOLYLINE
   5
-6B9
+5C1
 330
 17
 100
@@ -54597,7 +47157,7 @@ towers:north:tower_2:X_0_L
   0
 LWPOLYLINE
   5
-6BA
+5C2
 330
 17
 100
@@ -54635,7 +47195,7 @@ towers:north:tower_2:X_0_R
   0
 LWPOLYLINE
   5
-6BB
+5C3
 330
 17
 100
@@ -54689,7 +47249,7 @@ towers:north:tower_2:joint:lower
   0
 LWPOLYLINE
   5
-6BC
+5C4
 330
 17
 100
@@ -54727,7 +47287,7 @@ towers:north:tower_2:lower_chevron_L
   0
 LWPOLYLINE
   5
-6BD
+5C5
 330
 17
 100
@@ -54765,7 +47325,7 @@ towers:north:tower_2:lower_chevron_R
   0
 LWPOLYLINE
   5
-6BE
+5C6
 330
 17
 100
@@ -54803,7 +47363,7 @@ towers:north:tower_2:saddle_-1
   0
 LWPOLYLINE
   5
-6BF
+5C7
 330
 17
 100
@@ -54841,7 +47401,7 @@ towers:north:tower_2:saddle_1
   0
 LWPOLYLINE
   5
-6C0
+5C8
 330
 17
 100
@@ -54875,7 +47435,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6C1
+5C9
 330
 17
 100
@@ -54909,7 +47469,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6C2
+5CA
 330
 17
 100
@@ -54935,7 +47495,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6C3
+5CB
 330
 17
 100
@@ -54961,7 +47521,7 @@ AcDbPolyline
   0
 TEXT
   5
-6C4
+5CC
 330
 17
 100
@@ -54983,7 +47543,7 @@ AcDbText
   1
 道路
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -54999,7 +47559,7 @@ AcDbText
   0
 TEXT
   5
-6C5
+5CD
 330
 17
 100
@@ -55021,7 +47581,7 @@ AcDbText
   1
 鉄道
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -55037,7 +47597,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-6C6
+5CE
 330
 17
 100
@@ -55063,7 +47623,7 @@ AcDbPolyline
   0
 DIMENSION
   5
-6C7
+5CF
 330
 17
 100
@@ -55179,7 +47739,7 @@ DSTYLE
   0
 DIMENSION
   5
-6D6
+5DE
 330
 17
 100
@@ -55295,7 +47855,7 @@ DSTYLE
   0
 LWPOLYLINE
   5
-6E7
+5EF
 330
 17
 100
@@ -55333,7 +47893,7 @@ foundations:south:tower_1:marine_caisson_assumed
   0
 LWPOLYLINE
   5
-6E8
+5F0
 330
 17
 100
@@ -55371,7 +47931,7 @@ foundations:south:tower_1:pier
   0
 LWPOLYLINE
   5
-6E9
+5F1
 330
 17
 100
@@ -55409,7 +47969,7 @@ towers:south:tower_1:leg_-1
   0
 LWPOLYLINE
   5
-6EA
+5F2
 330
 17
 100
@@ -55447,7 +48007,7 @@ towers:south:tower_1:base_plate_-1
   0
 LWPOLYLINE
   5
-6EB
+5F3
 330
 17
 100
@@ -55485,7 +48045,7 @@ towers:south:tower_1:leg_1
   0
 LWPOLYLINE
   5
-6EC
+5F4
 330
 17
 100
@@ -55523,7 +48083,7 @@ towers:south:tower_1:base_plate_1
   0
 LWPOLYLINE
   5
-6ED
+5F5
 330
 17
 100
@@ -55561,7 +48121,7 @@ towers:south:tower_1:crossbeam_1
   0
 LWPOLYLINE
   5
-6EE
+5F6
 330
 17
 100
@@ -55599,7 +48159,7 @@ towers:south:tower_1:crossbeam_5
   0
 LWPOLYLINE
   5
-6EF
+5F7
 330
 17
 100
@@ -55637,7 +48197,7 @@ towers:south:tower_1:X_3_L
   0
 LWPOLYLINE
   5
-6F0
+5F8
 330
 17
 100
@@ -55675,7 +48235,7 @@ towers:south:tower_1:X_3_R
   0
 LWPOLYLINE
   5
-6F1
+5F9
 330
 17
 100
@@ -55729,7 +48289,7 @@ towers:south:tower_1:joint:upper_3
   0
 LWPOLYLINE
   5
-6F2
+5FA
 330
 17
 100
@@ -55767,7 +48327,7 @@ towers:south:tower_1:X_4_L
   0
 LWPOLYLINE
   5
-6F3
+5FB
 330
 17
 100
@@ -55805,7 +48365,7 @@ towers:south:tower_1:X_4_R
   0
 LWPOLYLINE
   5
-6F4
+5FC
 330
 17
 100
@@ -55859,7 +48419,7 @@ towers:south:tower_1:joint:upper_4
   0
 LWPOLYLINE
   5
-6F5
+5FD
 330
 17
 100
@@ -55897,7 +48457,7 @@ towers:south:tower_1:X_0_L
   0
 LWPOLYLINE
   5
-6F6
+5FE
 330
 17
 100
@@ -55935,7 +48495,7 @@ towers:south:tower_1:X_0_R
   0
 LWPOLYLINE
   5
-6F7
+5FF
 330
 17
 100
@@ -55989,7 +48549,7 @@ towers:south:tower_1:joint:lower
   0
 LWPOLYLINE
   5
-6F8
+600
 330
 17
 100
@@ -56027,7 +48587,7 @@ towers:south:tower_1:lower_chevron_L
   0
 LWPOLYLINE
   5
-6F9
+601
 330
 17
 100
@@ -56065,7 +48625,7 @@ towers:south:tower_1:lower_chevron_R
   0
 LWPOLYLINE
   5
-6FA
+602
 330
 17
 100
@@ -56103,7 +48663,7 @@ towers:south:tower_1:saddle_-1
   0
 LWPOLYLINE
   5
-6FB
+603
 330
 17
 100
@@ -56141,7 +48701,7 @@ towers:south:tower_1:saddle_1
   0
 LWPOLYLINE
   5
-6FC
+604
 330
 17
 100
@@ -56175,7 +48735,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6FD
+605
 330
 17
 100
@@ -56209,7 +48769,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6FE
+606
 330
 17
 100
@@ -56235,7 +48795,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-6FF
+607
 330
 17
 100
@@ -56261,7 +48821,7 @@ AcDbPolyline
   0
 TEXT
   5
-700
+608
 330
 17
 100
@@ -56283,7 +48843,7 @@ AcDbText
   1
 道路
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -56299,7 +48859,7 @@ AcDbText
   0
 TEXT
   5
-701
+609
 330
 17
 100
@@ -56321,7 +48881,7 @@ AcDbText
   1
 鉄道
   7
-SETO_UNICODE
+kst32b
  72
 1
  11
@@ -56337,7 +48897,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-702
+60A
 330
 17
 100
@@ -56363,7 +48923,7 @@ AcDbPolyline
   0
 DIMENSION
   5
-703
+60B
 330
 17
 100
@@ -56479,7 +49039,7 @@ DSTYLE
   0
 DIMENSION
   5
-712
+61A
 330
 17
 100
@@ -57707,7 +50267,7 @@ A6
   3
 WRITTEN_BY_EZDXF
 350
-728
+630
   0
 DICTIONARYVAR
   5
@@ -57719,7 +50279,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.485549+00:00
+1.4.4 @ 2026-12-01T08:27:36.918372+00:00
   0
 VISUALSTYLE
   5
@@ -64461,7 +57021,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-728
+630
 330
 2D
 100
@@ -64469,7 +57029,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-06T18:06:24.688012+00:00
+1.4.4 @ 2026-12-01T08:27:37.113188+00:00
   0
 ENDSEC
   0

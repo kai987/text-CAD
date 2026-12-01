@@ -2,7 +2,7 @@
   "version": 1,
   "source": {
     "path": "output/pdf/house_floor_plans_R10_JP.pdf",
-    "sha256": "360ec9096488b4c8ccf5f9ba2e23c0f1f6fa35d92b6c29b2d9cb972b7b43bef4",
+    "sha256": "c7ae1471b88ef81e31e6b9278ca2726c2af972fae7795535e834af25e841731b",
     "pages": 2
   },
   "generator": {
@@ -22,8 +22,8 @@
       "floor": 1,
       "page": 1,
       "path": "output/vector/house_1f_plan.svg",
-      "bytes": 418332,
-      "sha256": "79679c37ad45d309de648c274b0ce91beb46530c80861ef8e54ca54fb4235d4a",
+      "bytes": 418326,
+      "sha256": "7ec7450182ce181ace2e9b24ec536c080b362e9767239b21281dfbe4d69c916f",
       "fullViewBox": [
         0,
         0,
@@ -248,9 +248,9 @@
           "text": "D04 / 750 引戸",
           "bounds": [
             404.028198,
-            298.373749,
+            309.145355,
             450.899109,
-            305.460358
+            316.231964
           ]
         },
         {
@@ -416,11 +416,11 @@
           ]
         },
         {
-          "text": "800 x 1760",
+          "text": "800 × 1760",
           "bounds": [
-            123.063599,
+            122.765999,
             350.531128,
-            158.128143,
+            158.425827,
             357.617737
           ]
         },

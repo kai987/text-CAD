@@ -465,7 +465,7 @@ CADGEN_DAEMON=0 .venv/bin/cadgen dxf snapshot DXF/house_2f_plan.dxf output/revie
 
 バックグラウンドのスナップショット処理で繰り返し文字が欠ける事象があったため、上記の一時ワーカープロセスを使用し、文字が揃った画像を生成しています。PDFとDXFの元のTEXTは別途確認しています。
 
-PDFにはmacOSの`Arial Unicode.ttf`を使用しています。ほかのOSへ移す場合は、生成ツールのフォントパスを更新してください。DXFの文字と寸法は編集できますが、CADソフト側にも日本語・中国語を表示できるフォントが必要です。
+作図時は `TEXT_CAD_CJK_FONT` に日本語を含むTTFの絶対パスを指定できます。住宅の現行1・2階、河川、塔、瀬戸大橋のDXFは、LibreCADでは同梱の日本語線文字 `kst32b`、TrueType対応CADでは文字スタイルに記録したTTFを使用します。後者には同じフォントをインストールしてください。住宅の図枠・面積表を含めて印刷するには、A3横の同梱PDF、または対応CADの `JP_A3_1_50` レイアウトを使用します。
 
 ## text-to-cadのワークフロー
 

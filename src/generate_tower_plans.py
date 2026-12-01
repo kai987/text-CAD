@@ -11,7 +11,6 @@ import html
 import json
 import argparse
 from math import ceil, cos, hypot, pi, sin, sqrt
-import os
 from pathlib import Path
 
 import ezdxf
@@ -22,6 +21,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from lib.drawing_font import DXF_CJK_STYLE, FONT
 from lib.tower_geometry import (TOWERS, REVISION, component_specs, ring_points,
                                 geometry_manifest, geometry_source_paths, revision_for)
 
@@ -29,8 +29,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER = (420, 297)
 PIPE_DRAWING_SEGMENTS = 24
 SKYTREE_EQUIPMENT_ROOF_MM = 375000
-FONT = Path(os.environ.get('TEXT_CAD_CJK_FONT',
-    '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'))
 LAYERS = {
     'base': 'D-STR-BASE', 'structure': 'D-STR-STRC', 'core': 'D-STR-CORE',
     'decks': 'D-STR-DECK', 'antenna': 'D-STR-ANTN', 'axis': 'D-BMK-AXIS',
@@ -55,7 +53,7 @@ class TowerDrawing:
         self.doc.header['$MEASUREMENT'] = 1
         self.doc.header['$LWDISPLAY'] = True
         self.doc.header['$DIMASSOC'] = 2
-        self.doc.styles.new('TOWER_UNICODE', dxfattribs={'font': 'Arial Unicode.ttf'})
+        self.doc.styles.new(DXF_CJK_STYLE, dxfattribs={'font': FONT.name})
         self.doc.appids.new('TOWER_PART')
         for key, name in LAYERS.items():
             self.doc.layers.new(name, dxfattribs={
@@ -66,6 +64,7 @@ class TowerDrawing:
         self.layout.page_setup(size=PAPER, margins=(0, 0, 0, 0), units='mm')
         metadata = self.doc.ezdxf_metadata()
         metadata['REVISION'] = self.revision
+        metadata['TEXT_FONT'] = FONT.name
         metadata['UNITS'] = 'mm'
         metadata['SCALE'] = f'1:{scale}; modelspace 1:1'
         metadata['SCOPE'] = '公表値を参考にした外観模式図。測量図・構造図・施工図ではない。'
@@ -92,7 +91,7 @@ class TowerDrawing:
         self.operation('text', point, text=value, height=height, align=align)
         text = self.layout.add_text(value, dxfattribs={
             'layer': LAYERS['sheet_text'], 'color': 256,
-            'style': 'TOWER_UNICODE', 'height': height})
+            'style': DXF_CJK_STYLE, 'height': height})
         text.set_placement(point, align={
             'left': TextEntityAlignment.MIDDLE_LEFT,
             'center': TextEntityAlignment.MIDDLE_CENTER,
@@ -126,7 +125,7 @@ class TowerDrawing:
     def text(self, value, at, height=2.8, align='left', dimension=None, rotation=0):
         entity = self.msp.add_text(value, dxfattribs={
             'layer': LAYERS['text'], 'height': height*self.scale,
-            'style': 'TOWER_UNICODE', 'color': 256, 'rotation': rotation})
+            'style': DXF_CJK_STYLE, 'color': 256, 'rotation': rotation})
         entity.set_placement(at, align=TextEntityAlignment.MIDDLE_CENTER
                              if align == 'center' else TextEntityAlignment.MIDDLE_LEFT)
         self.operation('text', self.paper_point(at), text=value, height=height,
@@ -143,7 +142,7 @@ class TowerDrawing:
                 'dimgap': .7*self.scale, 'dimexo': .6*self.scale,
                 'dimexe': .7*self.scale, 'dimclrd': 7, 'dimclre': 7,
                 'dimclrt': 7, 'dimdec': precision, 'dimlfac': 1,
-                'dimlunit': 2, 'dimtad': 1, 'dimtxsty': 'TOWER_UNICODE'},
+                'dimlunit': 2, 'dimtad': 1, 'dimtxsty': DXF_CJK_STYLE},
             dxfattribs={'layer': LAYERS['dimension'], 'color': 256})
         dim.render()
         for entity in self.doc.blocks.get(dim.dimension.dxf.geometry):
@@ -559,6 +558,45 @@ def draw_components(drawing, parts=None):
             raise ValueError(f'Unsupported landmark primitive: {part["kind"]}')
 
 
+def draw_overview(drawing):
+    """Keep one editable DXF outline at coincident Tokyo member projections.
+
+    This pass is confined to the principal model-space view, before local
+    node details are added. Print operations retain their original paint order.
+    """
+    draw_components(drawing)
+    if drawing.tower_id != 'tokyo-tower':
+        return
+    outlines = {}
+    for entity in list(drawing.msp):
+        if not entity.has_xdata('TOWER_PART'):
+            continue
+        kind = entity.dxftype()
+        if kind == 'LWPOLYLINE':
+            geometry = (entity.closed, tuple(map(tuple, entity.get_points('xyseb'))))
+        elif kind == 'CIRCLE':
+            geometry = (tuple(entity.dxf.center), entity.dxf.radius)
+        elif kind == 'LINE':
+            geometry = tuple(sorted((tuple(entity.dxf.start), tuple(entity.dxf.end))))
+        else:
+            continue
+        # All overview primitives are planar and use the same BYLAYER
+        # presentation on each layer. Compare exact native coordinates.
+        key = (entity.dxf.layer, kind, geometry)
+        name = entity.get_xdata('TOWER_PART')[0].value
+        if key not in outlines:
+            outlines[key] = (entity, [name])
+        else:
+            retained, names = outlines[key]
+            if name not in names:
+                names.append(name)
+            drawing.doc.entitydb.delete_entity(entity)
+    drawing.msp.purge()
+    for retained, names in outlines.values():
+        if len(names) > 1:
+            retained.set_xdata('TOWER_PART', [(1000, name) for name in names])
+
+
 class _DetailProjection:
     """Preview-only projection; DXF uses a locked viewport of the same msp."""
     def __init__(self,tower_id,scale,origin):
@@ -743,7 +781,7 @@ def add_skytree_details(drawing):
 def build_plan(tower_id):
     p=TOWERS[tower_id]
     d=TowerDrawing(tower_id,'plan',500,(130,157))
-    draw_components(d)
+    draw_overview(d)
     radius=52000
     # Leave a clear gap between the X axis and Tokyo's right-hand vertical
     # 80m dimension text instead of drawing the axis through its digits.
@@ -774,7 +812,7 @@ def build_elevation(tower_id):
     p=TOWERS[tower_id]
     scale=1500 if tower_id=='tokyo-tower' else 3000
     d=TowerDrawing(tower_id,'elevation',scale,(130,28))
-    draw_components(d)
+    draw_overview(d)
     width=p['base_width_mm']
     d.line((-width*.75,0),(width*.75,0))
     d.line((0,-3000),(0,p['height_mm']+5000),color='#82919b',width=.1)
@@ -995,7 +1033,7 @@ def build_steel_nodes():
     # Reuse the exact same native principal projection; its preview was
     # captured above so it cannot paint outside the index frame.
     operation_start=len(drawing.operations);drawing.view='elevation'
-    draw_components(drawing);drawing.view='steel-nodes'
+    draw_overview(drawing);drawing.view='steel-nodes'
     del drawing.operations[operation_start:]
     drawing.paper_poly([(17,45),(143,45),(143,239),(17,239)],True,width=.2)
     drawing.paper_text(f'節点位置 / 下部〜主展望台 / 1:{scale}',(17,247),2.8)

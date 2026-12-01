@@ -65,6 +65,7 @@ jobs:
     permissions:
       contents: read
       pages: read
+      actions: read
     defaults:
       run:
         working-directory: web
@@ -79,7 +80,31 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm test
+      - name: Get the size report from the previous successful main release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow pages.yml --branch main --event push --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$run_id" ]]; then
+            present=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=static-build-size" \
+              --jq '[.artifacts[] | select(.expired == false)] | length')
+            if [[ "$present" -gt 0 ]]; then
+              gh run download "$run_id" --name static-build-size --dir "$RUNNER_TEMP/previous-build-size"
+              cp "$RUNNER_TEMP/previous-build-size/build-size.json" .build-size.json
+            fi
+          fi
       - run: npm run build
+      - name: Save the measured sizes for future releases
+        if: github.event_name != 'pull_request'
+        run: cp .build-size.json "$RUNNER_TEMP/build-size.json"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: static-build-size
+          path: ${{ runner.temp }}/build-size.json
+          if-no-files-found: error
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4

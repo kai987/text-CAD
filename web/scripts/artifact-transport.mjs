@@ -1,6 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 export const STATIC_FILE_LIMIT = 25 * 1024 * 1024;
@@ -50,20 +50,30 @@ export function artifactTransport(source, bytes, limit = STATIC_FILE_LIMIT) {
 }
 
 /** Expanded file contents, rather than archive compression, consume hosting quota. */
-export async function verifyStaticBuildBudget(directory, limit = STATIC_BUILD_LIMIT) {
-  if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid static build byte limit.');
-  let bytes = 0, files = 0;
+export async function measureStaticFiles(directory) {
+  const entries = [];
   async function visit(folder) {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const path = resolve(folder, entry.name);
       if (entry.isDirectory()) await visit(path);
-      else if (entry.isFile()) { bytes += (await stat(path)).size; files++; }
+      else if (entry.isFile()) entries.push([relative(directory, path).split(sep).join('/'), (await stat(path)).size]);
       else throw new Error(`Unsupported static build entry: ${path}`);
     }
   }
   await visit(directory);
+  return Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
+}
+
+export function checkStaticBuildBudget(sizes, limit = STATIC_BUILD_LIMIT) {
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Invalid static build byte limit.');
+  const values = Object.values(sizes);
+  const bytes = values.reduce((total, size) => total + size, 0);
   if (bytes > limit) throw new Error(`Expanded static build exceeds hosting byte limit: ${bytes} > ${limit}.`);
-  return { bytes, files, limitBytes: limit };
+  return { bytes, files: values.length, limitBytes: limit };
+}
+
+export async function verifyStaticBuildBudget(directory, limit = STATIC_BUILD_LIMIT) {
+  return checkStaticBuildBudget(await measureStaticFiles(directory), limit);
 }
 
 /** Verify every physical payload and each logical original-to-gzip binding. */

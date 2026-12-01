@@ -45,13 +45,18 @@ export function validatePlanMetadata(metadata, pdfBytes, svgByFloor,
   return metadata;
 }
 
+export function housePlanRequirements(parameters) {
+  return { floors: [1, 2], dimensions: [parameters.width, parameters.depth].map(String) };
+}
+
 export async function validatePlanPreviews(root) {
   const metadata = JSON.parse(await readFile(resolve(root, 'web/src/plan-preview-metadata.json'), 'utf8'));
   const pdf = await readFile(resolve(root, metadata.source.path));
   const svgByFloor = new Map(await Promise.all(metadata.floors.map(async floor => [
     floor.floor, await readFile(resolve(root, floor.path)),
   ])));
-  return validatePlanMetadata(metadata, pdf, svgByFloor);
+  const design = JSON.parse(await readFile(resolve(root, 'output/review/design_manifest.json'), 'utf8'));
+  return validatePlanMetadata(metadata, pdf, svgByFloor, housePlanRequirements(design.parameters));
 }
 
 export const apartmentPlanRequirements = { floors: [1], dimensions: ['7800', '8400'] };

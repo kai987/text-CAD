@@ -15,6 +15,9 @@
 # 南・北備讃瀬戸大橋の2橋モデルと3種類の図面だけを生成。
 .venv/bin/python src/cad_pipeline.py --regenerate --model seto-ohashi
 
+# 住宅・河川・瀬戸大橋の図面のみを、検証済みの3Dモデルを使って再生成。
+.venv/bin/python src/cad_pipeline.py --regenerate --drawings-only --model house --model river --model seto-ohashi
+
 # 共通の形状処理・入力スキーマやエクスポーターを変更した場合は両方を指定します。
 .venv/bin/python src/cad_pipeline.py --regenerate --model tokyo-tower --model tokyo-skytree
 
@@ -24,6 +27,8 @@
 # 通常の読み取り専用リリース検証。
 .venv/bin/python src/cad_pipeline.py --validate
 ```
+
+`--drawings-only` は住宅、河川、瀬戸大橋、東京の2塔に対応します。図面の文字や投影を変更する際に使い、形状・寸法やネイティブ生成入力の変更には通常の再生成を使用します。
 
 生成はソース・既存成果物をコピーした一時作業ツリーで実行します。コピー先には
 `.git`、`.venv`、`node_modules`、Rustの `target` を含めません。Python環境は呼び出し元と同じものを使用します。
@@ -42,6 +47,8 @@ Pythonのローカルimportを保守的に追跡し、未知の生成依存や�
 
 ## 中文
 
+仅调整图纸时，可加 `--drawings-only`，支持住宅、河流、濑户大桥和东京两座塔。程序会核对上一版的三维生成输入、STEP、GLB 和配套数据，再生成所选图纸并运行全套验证。建筑实际尺寸或三维形状改变时，使用常规再生成。
+
 使用上面的命令可按 `house`、`apartment`、`river`、`tokyo-tower`、`tokyo-skytree`、`seto-ohashi` 选择模型；重复 `--model` 可选择多个模型。
 不指定时仍生成全部模型。先在独立临时目录生成，再运行所有CAD检查、共享Python测试和哈希核验，成功后才更新当前文件，最后写入发布凭据。
 失败或检测到并行编辑时保留现有模型与本地预览；替换文件时发生可捕获错误则回滚。
@@ -51,6 +58,8 @@ Pythonのローカルimportを保守的に追跡し、未知の生成依存や�
 本流程不改变演示尺寸、几何模型或工程／法规未核定的状态。
 
 ## English
+
+Use `--drawings-only` for drawing edits to the house, river, Seto bridge or either Tokyo tower. The pipeline verifies the native generation inputs, STEP, GLB and accompanying records against the previous release before redrawing and running the full validation suite. Use normal regeneration for changes to physical dimensions or 3D geometry.
 
 Use the commands above to select `house`, `apartment`, `river`, `tokyo-tower`, `tokyo-skytree`, or `seto-ohashi`; repeat `--model` for shared dependencies. Omitting the selector retains full generation.
 Generators run in an isolated copied tree. All CAD validators, shared Python tests and source/artifact hashes must pass before changed outputs are promoted, with the publication gate written last.

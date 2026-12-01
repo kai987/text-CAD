@@ -46,6 +46,8 @@ npm run build
 npm run preview
 ```
 
+Run `npm run preview` from `web` to serve the saved `web/dist` on its own. Builds show the 256 MiB deployment budget, remaining space and largest file-size changes. Local comparisons use the last verified local build. CI compares against the report from the previous successful main push when available. The first measurement establishes a baseline.
+
 ## Model-specific development checks and bridge display
 
 `.venv/bin/python src/cad_pipeline.py --validate-model --model seto-ohashi` checks selected saved models and shared pipeline and file-format tests in a temporary copy; use `--dry-run` to inspect the selection. It never updates the production release gate, and full validation remains required before publication. [Trilingual workflow](docs/cad_development_validation.md)

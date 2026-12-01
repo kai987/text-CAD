@@ -4,6 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export function releaseBase(root = fileURLToPath(new URL('../../', import.meta.url))) {
+  return existsSync(resolve(root, 'docs/sites-release.json')) ? '/' : '/text-CAD/';
+}
+
 export function releaseBuildDefinitions(root = fileURLToPath(new URL('../../', import.meta.url)), commit) {
   const bytes = readFileSync(resolve(root, 'web/public/artifacts/manifest.json'));
   const manifest = JSON.parse(bytes.toString());

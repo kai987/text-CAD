@@ -42,3 +42,7 @@ web/src/river-data.json
 /src/lib/_spatial_native*.dylib
 /src/lib/_spatial_native.manifest.json
 /src/lib/_spatial_native*.tmp
+
+# Local baseline for expanded deployment size comparisons.
+/web/.build-size.json
+/web/.build-size.json.*.tmp

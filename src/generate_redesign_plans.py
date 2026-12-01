@@ -18,13 +18,13 @@ from lib.house_redesign_plan import P, REVISION, dimensions, floor_plan, manifes
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def stairs(g,n):
-    d=dimensions(P);x,y=d['sx'],d['sy'];sw=P.stair_width;t=P.internal_wall
-    run=(P.risers//2-1)*P.tread
+def stairs(g,n,p=P):
+    d=dimensions(p);x,y=d['sx'],d['sy'];sw=p.stair_width;t=p.internal_wall
+    run=(p.risers//2-1)*p.tread
     for side in (0,sw+t):
         if n==1 and side==sw+t:continue  # Upper flight is overhead above storage.
-        for i in range(P.risers//2):
-            yy=y+i*P.tread;g.line((x+side,yy),(x+side+sw,yy),'STAIR')
+        for i in range(p.risers//2):
+            yy=y+i*p.tread;g.line((x+side,yy),(x+side+sw,yy),'STAIR')
     g.rect((x+sw,y,x+sw+t,y+run),'STAIR')
     g.line((x,y+run),(d['xm'],y+run),'STAIR')
     path=[(x+sw/2,y+150),(x+sw/2,y+run+100),
@@ -35,11 +35,11 @@ def stairs(g,n):
     end=path[-1]
     for offset in (-80,80):g.line(end,(end[0]+offset,end[1]+160),'STAIR')
     g.text('階段 UP' if n==1 else '階段 DOWN',(x+950,y+run+730),175)
-    g.text(f'{P.risers}R x {P.storey_height/P.risers:g} / T{P.tread:g}',(x+950,y+run+430),125)
-    g.text(f'W{sw:g} / 踊場{P.stair_landing:g}',(x+950,y+run+190),125)
+    g.text(f'{p.risers}R x {p.storey_height/p.risers:g} / T{p.tread:g}',(x+950,y+run+430),125)
+    g.text(f'W{sw:g} / 踊場{p.stair_landing:g}',(x+950,y+run+190),125)
 
 
-def draw(g,f):
+def draw(g,f,p=P):
     for wall in (list(f.walls.geoms) if hasattr(f.walls,'geoms') else [f.walls]):
         g.poly(wall.exterior.coords,'WALL','#222222')
         for hole in wall.interiors:g.poly(hole.coords,'WALL','#ffffff')
@@ -49,15 +49,15 @@ def draw(g,f):
             g.line(a,b,'WINDOW')
     from lib.house_redesign_plan import south_floor_window
     for window in f.windows:
-        if south_floor_window(window):
+        if south_floor_window(window,p):
             _,at,start,width=window
-            g.text(f'掃出し窓 W{width:g} / H{P.south_window_height:g} / FL+{P.south_window_sill:g}',(start+width/2,330),90)
+            g.text(f'掃出し窓 W{width:g} / H{p.south_window_height:g} / FL+{p.south_window_sill:g}',(start+width/2,330),90)
     for name,b in f.fixtures:
         if name in ('ソファ','ダイニング','TV') or name.startswith('ベッド'):continue
         g.rect(b,'FURNITURE');g.text(name,((b[0]+b[2])/2,(b[1]+b[3])/2),90)
     if f.number in (1,2):
         from lib.furniture_geometry import furniture_placements
-        for item in furniture_placements(f,'house',canonical(P)):
+        for item in furniture_placements(f,'house',canonical(p)):
             geom=item.footprint();g.poly(geom.exterior.coords,'FURNITURE')
             c=geom.representative_point()
             name={'bed':'ベッド','corner_sofa':'4人 Lソファ','table':'4人ダイニング' if item.id=='dining_table' else 'ローテーブル',
@@ -84,12 +84,12 @@ def draw(g,f):
             face_offset=71 if f.number==2 and door.id in ('D21','D23') else 30
             if door.axis=='h':
                 g.line((s,a+10),(s+w,a+10),'DOOR')
-                shown=s if f.number==2 and door.id in ('D21','D23') and not P.bedroom_sliders_open else parked
+                shown=s if f.number==2 and door.id in ('D21','D23') and not p.bedroom_sliders_open else parked
                 g.line((shown,a+face_offset),(shown+w,a+face_offset),'DOOR')
                 label=(s+w/2,a-175)
             else:
                 g.line((a-10,s),(a-10,s+w),'DOOR')
-                shown=s if f.number==2 and door.id in ('D21','D23') and not P.bedroom_sliders_open else parked
+                shown=s if f.number==2 and door.id in ('D21','D23') and not p.bedroom_sliders_open else parked
                 g.line((a-face_offset,shown),(a-face_offset,shown+w),'DOOR')
                 label=(a-450,s+w/2)
                 if door.id=='D04':label=(a+450,s+110)
@@ -111,46 +111,52 @@ def draw(g,f):
         g.text(f'{r.area:.2f} m2',(x,y-25),125)
         if r.id not in ('ldk','hall'):
             g.text(r.size_note,(x,y-220),125,dxf_width=width)
-    stairs(g,f.number)
-    d=dimensions(P)
+    stairs(g,f.number,p)
+    d=dimensions(p)
     if f.number==1:
-        g.dim((0,0),(P.width,0),(0,-650))
-        g.dim((d['bathr']+100,d['ym']),(d['wcl']-100,d['ym']),(0,P.depth+350))
-        g.dim((d['wcl'],d['ym']),(d['wcr'],d['ym']),(0,P.depth+350))
+        g.dim((0,0),(p.width,0),(0,-650))
+        g.dim((d['bathr']+100,d['ym']),(d['wcl']-100,d['ym']),(0,p.depth+350))
+        g.dim((d['wcl'],d['ym']),(d['wcr'],d['ym']),(0,p.depth+350))
     else:
-        bx=d['bx'];g.dim((bx,-P.balcony_depth),(bx+P.balcony_width,-P.balcony_depth),(0,-2200))
-        g.dim((bx+P.balcony_width,-P.balcony_depth),(bx+P.balcony_width,0),(bx+P.balcony_width+650,0),90)
-        split=P.access_left+P.hall_width/2
+        bx=d['bx'];g.dim((bx,-p.balcony_depth),(bx+p.balcony_width,-p.balcony_depth),(0,-2200))
+        g.dim((bx+p.balcony_width,-p.balcony_depth),(bx+p.balcony_width,0),(bx+p.balcony_width+650,0),90)
+        split=p.access_left+p.hall_width/2
         g.dim((180,180),(split-50,180),(0,-1750))
         g.dim((split+50,180),(d['xm'],180),(0,-1750))
-    g.dim((0,P.depth),(P.width,P.depth),(0,P.depth+1000))
-    g.dim((0,0),(0,P.depth),(-650,0),90)
-    g.text('北 N (仮定)',(P.width+750,P.depth-500),125)
-    g.line((P.width+750,P.depth-1400),(P.width+750,P.depth-700),'NORTH')
-    g.line((P.width+750,P.depth-700),(P.width+650,P.depth-900),'NORTH')
-    g.line((P.width+750,P.depth-700),(P.width+850,P.depth-900),'NORTH')
+    g.dim((0,p.depth),(p.width,p.depth),(0,p.depth+1000))
+    g.dim((0,0),(0,p.depth),(-650,0),90)
+    g.text('北 N (仮定)',(p.width+750,p.depth-500),125)
+    g.line((p.width+750,p.depth-1400),(p.width+750,p.depth-700),'NORTH')
+    g.line((p.width+750,p.depth-700),(p.width+650,p.depth-900),'NORTH')
+    g.line((p.width+750,p.depth-700),(p.width+850,p.depth-900),'NORTH')
     # Explicit entry and balcony usable door widths stay editable native TEXT.
-    g.text('南 / 入口方向は仮定',(P.width/2,-2550 if f.number==2 else -1250),125)
+    g.text('南 / 入口方向は仮定',(p.width/2,-2550 if f.number==2 else -1250),125)
 
 
-def main():
+def write_floor_drawings(root, p=P):
+    (root/'DXF').mkdir(parents=True, exist_ok=True)
     pdfmetrics.registerFont(TTFont('HouseUnicode',str(FONT)))
-    dest=ROOT/'output/pdf/house_floor_plans_R10_JP.pdf';dest.parent.mkdir(parents=True,exist_ok=True)
+    dest=root/'output/pdf/house_floor_plans_R10_Jp.pdf';dest.parent.mkdir(parents=True,exist_ok=True)
     c=canvas.Canvas(str(dest),pagesize=(420*mm,297*mm))
     c.setTitle('R22 under-stair storage and four-person furnishings - engineering pending');c.setAuthor('text-to-CAD')
     for n in (1,2):
-        f=floor_plan(n,canonical(P));draw_pdf_sheet(c,f)
-        g=Drawing(c, font_style=DXF_CJK_STYLE);g.mirror_width=P.width if P.mirror_layout else None;g.ox=37*mm;g.oy=76*mm
+        f=floor_plan(n,canonical(p));draw_pdf_sheet(c,f,p=p)
+        g=Drawing(c, font_style=DXF_CJK_STYLE);g.mirror_width=p.width if p.mirror_layout else None;g.ox=37*mm;g.oy=76*mm
         g.doc.ezdxf_metadata()['REVISION']=REVISION
         g.doc.ezdxf_metadata()['SCOPE']='住宅参考計画に東京都共通製図規定を準用。R22階段下収納・4人家具・構造計算と法規適合は未検証。'
-        draw(g,f)
-        add_paper_layout(g.doc,f,font_style=g.font_style)
-        source=ROOT/f'DXF/house_redesign_R10_{n}f.dxf'
+        draw(g,f,p)
+        add_paper_layout(g.doc,f,font_style=g.font_style,p=p)
+        source=root/f'DXF/house_redesign_R10_{n}f.dxf'
         g.doc.saveas(source)
-        copyfile(source,ROOT/f'DXF/house_{n}f_plan.dxf')
-        copyfile(source,ROOT/f'DXF/{n:03d}D0PL2-{n}FPLAN.DXF')
+        copyfile(source,root/f'DXF/house_{n}f_plan.dxf')
+        copyfile(source,root/f'DXF/{n:03d}D0PL2-{n}FPLAN.DXF')
         c.showPage()
     c.save()
+    return dest
+
+
+def main():
+    dest=write_floor_drawings(ROOT)
     data=manifest()
     data['drawing_revision']=REVISION
     old=[original_plan(n) for n in (1,2)]

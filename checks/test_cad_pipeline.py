@@ -311,7 +311,7 @@ class ScopedCadPipelineTests(unittest.TestCase):
         generate.assert_not_called()
         self.assert_unchanged()
 
-    def test_drawings_only_selects_only_landmark_drawing_generators(self):
+    def test_drawings_only_selects_drawing_generators(self):
         self.assertEqual(pipeline.generation_commands(('tokyo-tower',), drawings_only=True),
                          ['src/generate_tower_plans.py --model tokyo-tower'])
         self.assertEqual(pipeline.generation_commands(('tokyo-skytree',), drawings_only=True),
@@ -319,9 +319,54 @@ class ScopedCadPipelineTests(unittest.TestCase):
         self.assertEqual(pipeline.generation_commands(('tokyo-tower', 'tokyo-skytree'), drawings_only=True),
                          ['src/generate_tower_plans.py'])
         self.assertEqual(pipeline.generation_commands(tuple(pipeline.MODELS), drawings_only=False), pipeline.GENERATORS)
-        for models in ((), ('river',), tuple(pipeline.MODELS), ('tokyo-tower', 'house')):
+        commands = pipeline.generation_commands(('house','river','seto-ohashi'), drawings_only=True)
+        self.assertEqual(commands, [*pipeline.GENERATORS[:4], 'src/generate_river_plans.py',
+                                    'src/generate_seto_bridge_plans.py', 'web/scripts/generate-plan-svg.py'])
+        for models in ((), ('apartment',), tuple(pipeline.MODELS)):
             with self.subTest(models=models), self.assertRaisesRegex(ValueError, 'nonempty selection'):
                 pipeline.generation_commands(models, drawings_only=True)
+
+    def test_shared_drawing_api_does_not_select_the_legacy_house_cli(self):
+        self.write('src/apartment_2ldk.py', 'from generate_plans import Drawing, FONT')
+        self.write('src/generate_plans.py', 'from lib.sheet import paper\nfrom lib.font import FONT\n'
+                   'class Drawing:\n    font = FONT\ndef generate():\n    paper()')
+        self.write('src/lib/sheet.py', 'def paper(): pass')
+        self.write('src/lib/font.py', 'FONT = "font"')
+        deps = pipeline.dependency_sources(self.root, 'apartment')
+        self.assertIn('src/lib/font.py', deps)
+        self.assertNotIn('src/lib/sheet.py', deps)
+        self.write('src/apartment_2ldk.py', 'from generate_plans import generate')
+        self.assertIn('src/lib/sheet.py', pipeline.dependency_sources(self.root, 'apartment'))
+
+    def test_river_drawings_require_unchanged_exporter_geometry_and_native_files(self):
+        self.write('src/river_3d.py', 'from lib.river_geometry import build')
+        self.write('src/lib/river_geometry.py', 'build = 1')
+        self.write('src/generate_river_plans.py', '# drawings')
+        for path in ('STEP/river_demo.step', 'STEP/river_demo.step.json', 'GLB/river_demo.glb',
+                     'output/review/river_demo_manifest.json'):
+            self.write(path, 'saved')
+        self.baseline['sources'] = pipeline._hashes(self.root, release.source_paths(self.root))
+        self.prepare_native_baseline()
+        self.write('src/generate_river_plans.py', '# new drawing notes')
+        snapshot = pipeline.verify_reusable_native_inputs(self.root, self.baseline, ('river',))
+        self.assertIn('src/lib/river_geometry.py', snapshot['sources'])
+        for path in [*snapshot['sources'], *snapshot['artifacts']]:
+            original = (self.root/path).read_bytes()
+            self.write(path, 'changed')
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                pipeline.verify_reusable_native_inputs(self.root, self.baseline, ('river',))
+            (self.root/path).write_bytes(original)
+
+    def test_drawings_only_promotes_the_validated_report_with_the_new_drawing(self):
+        self.prepare_native_baseline()
+        report = 'output/review/validation_towers.json'
+        self.write(report, '{"old":true}')
+        def validate(commands, root):
+            if commands == pipeline.VALIDATORS:
+                (root/report).write_text(json.dumps({'drawing': release.digest(root/'DXF/tokyo_tower_plan.dxf')}))
+        self.exercise(action=validate, drawings_only=True)
+        self.assertEqual(json.loads((self.root/report).read_text())['drawing'],
+                         release.digest(self.root/'DXF/tokyo_tower_plan.dxf'))
 
     def test_drawings_only_preserves_native_bytes_and_runs_all_candidate_checks(self):
         self.prepare_native_baseline()
@@ -471,7 +516,7 @@ class ScopedCadPipelineTests(unittest.TestCase):
     def test_drawings_only_cli_rejects_other_operations_and_nonlandmark_selections(self):
         for args in (['--validate', '--drawings-only'], ['--refresh-validation', '--drawings-only'],
                      ['--regenerate', '--drawings-only'], ['--regenerate', '--drawings-only', '--model', 'all'],
-                     ['--regenerate', '--drawings-only', '--model', 'river']):
+                     ['--regenerate', '--drawings-only', '--model', 'apartment']):
             with self.subTest(args=args), patch.object(sys, 'argv', ['cad_pipeline.py', *args]), \
                  patch('sys.stderr', new=io.StringIO()), self.assertRaises(SystemExit) as raised:
                 pipeline.main()

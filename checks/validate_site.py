@@ -117,7 +117,7 @@ new_supports = {label: shape for label, shape in site.items() if label.startswit
 check("site:R11_site_leaf_contract", len(site)-len(new_supports) == 100, len(site)-len(new_supports), 100)
 check("foundation:internal_supports_added", bool(new_supports))
 for group in ("foundation:raft", "foundation:stem_walls", "foundation:existing_plinth", "foundation:entrance_supports", "foundation:internal_supports",
-              "yard:soil", "yard:ground_surfaces", "yard:entrance_path", "yard:parking", "yard:planting",
+              "yard:soil", "yard:ground_surfaces", "yard:entrance_path", "yard:parking", "yard:vehicles", "yard:planting",
               "fence:posts", "fence:panels", "fence:footings"):
     occurrence = scene.resolve(f"#{group}")
     check(f"{group}:saved_selectable_group_is_nonempty", bool(occurrence.children))
@@ -221,10 +221,10 @@ for label, limits in (("car", record["fence"]["car_clear_opening_mm"]),
                       ("pedestrian", record["fence"]["pedestrian_clear_opening_mm"])):
     # Stay 1 mm inside the actual declared clear faces and test the full above-
     # grade opening across the front fence line, including the post height.
-    probe = cuboid((limits[0] + 1, -5400, -499, limits[1] - 1, -5200, 701))
+    probe = cuboid((limits[0] + 1, S.fence_south-100, -499, limits[1] - 1, S.fence_south+100, 701))
     close(f"fence:{label}:actual_clear_opening_unobstructed_mm3", sum(overlap(s, probe) for s in fence_shapes), 0, .1)
 walk_probe = cuboid((pb[0] + 1, pb[1] + 1, -499, pb[3] - 1, pb[4] - 1, 1900))
-walk_obstacles = [s for label, s in native.items() if label.startswith(("fence:", "yard:planting:"))]
+walk_obstacles = [s for label, s in native.items() if label.startswith(("fence:", "yard:planting:", "vehicles:"))]
 close("entrance:entire_1500mm_path_above_grade_clear_of_fence_and_planting_mm3",
       sum(overlap(s, walk_probe) for s in walk_obstacles), 0, .1)
 for panel in record["fence"]["panels"]:
@@ -238,14 +238,25 @@ for panel in record["fence"]["panels"]:
 
 # Independent R11 parking/lot checks against the actual saved solids.
 check("R11:no_saved_shrub_bodies", not any("yard:planting:shrub_" in label for label in native))
-check("R11:lot_dimensions_and_area", record["lot_dimensions_mm"]==[10190,13780]
-      and abs(record["lot_area_mm2"]-140418200)<.01)
-check("R11:two_parallel_bays_2800_5000", record["parking"]["count"]==2
-      and record["parking"]["bay_dimensions_mm"]==[2800,5000])
+check("site:lot_dimensions_and_area", record["lot_dimensions_mm"]==[10190,14780]
+      and abs(record["lot_area_mm2"]-150608200)<.01)
+check("site:two_parallel_bays_3000_6000", record["parking"]["count"]==2
+      and record["parking"]["bay_dimensions_mm"]==[3000,6000])
 check("R11:four_named_wheel_stops", len([label for label in site if "wheel_stop" in label])==4)
 check("R11:shared_marking_is_editable_and_clear_of_footing", "yard:parking:line_divider_1" in native
       and not any(name.startswith("balcony:footing_") for name in native))
 for i,b in enumerate(record["parking"]["vehicle_envelopes_mm"],1):
+    model,w,l,h,wb=[('century',1990,5205,1805,2950),('gtr',1895,4710,1370,2780)][i-1]
+    actual=bounds(scene.resolve('#vehicles:'+model).shape())
+    check(f'{model}:saved_body_envelope',all(abs(a-e)<.01 for a,e in
+          zip(actual,(b[0],b[1],S.ground_z,b[2],b[3],S.ground_z+h))),actual)
+    close(f'{model}:width',actual[3]-actual[0],w)
+    close(f'{model}:length',actual[4]-actual[1],l)
+    for side in (-1,1):
+        tyres=[bounds(native[f'vehicles:{model}:wheel_{side}_{j}_tyre']) for j in (0,1)]
+        close(f'{model}:{side}:wheelbase',tyres[1][1]-tyres[0][1],wb)
+        for j,t in enumerate(tyres):
+            close(f'{model}:{side}:{j}:tyre_contact',t[2],S.ground_z)
     probe=cuboid((b[0],b[1],-499,b[2],b[3],1400))
     obstacles=[shape for label,shape in native.items()
                if label.startswith(("fence:","balcony:support_post_","balcony:footing_","lighting:"))]
@@ -260,7 +271,7 @@ check("site_DXF:clean_audit", not doc.audit().has_errors)
 dimensions = list(doc.modelspace().query("DIMENSION"))
 check("site_DXF:editable_dimensions", len(dimensions) >= 5, len(dimensions))
 measurements = sorted(round(dimension.get_measurement(), 6) for dimension in dimensions)
-check("site_DXF:actual_lot_house_and_opening_measurements", measurements == sorted([1800.,5675.,float(P.width),S.lot_east-S.lot_west,S.lot_north-S.lot_south]), measurements)
+check("site_DXF:actual_lot_house_and_opening_measurements", measurements == sorted([1800.,6075.,3000.,3000.,6000.,float(P.width),S.lot_east-S.lot_west,S.lot_north-S.lot_south]), measurements)
 check("site_DXF:adaptive_black_white_annotation", all(entity.dxf.color in (7, 256)
       for entity in doc.modelspace().query("TEXT MTEXT DIMENSION")))
 layout = doc.layouts.get("SITE_A3_1_100")

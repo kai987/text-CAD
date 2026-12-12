@@ -3,13 +3,13 @@
   "standard": "東京都建設局 CAD製図基準 令和6年4月 土木202404-01",
   "standard_url": "https://www.kensetsu.metro.tokyo.lg.jp/documents/d/kensetsu/000067788",
   "scope": "住宅に準用した共通製図項目の保存物チェック。土木電子納品又は建築法令の全項目適合ではない。",
-  "checked_at": "2026-12-12T15:33:23.672496+09:00",
+  "checked_at": "2026-12-13T04:50:16.509811+09:00",
   "artifact_sha256": {
-    "DXF/house_1f_plan.dxf": "5b56cdb7510533ba48611bfc7ef16dee52de95cfcfa4ac7013c41044ca93d030",
-    "DXF/house_2f_plan.dxf": "7b998116716bbed123c32628ba248b0269256363ec9bbdc059ee940ae1a31307",
-    "DXF/001D0PL2-1FPLAN.DXF": "5b56cdb7510533ba48611bfc7ef16dee52de95cfcfa4ac7013c41044ca93d030",
-    "DXF/002D0PL2-2FPLAN.DXF": "7b998116716bbed123c32628ba248b0269256363ec9bbdc059ee940ae1a31307",
-    "output/pdf/house_floor_plans_R10_JP.pdf": "fa8a27fb049a09a63d81b5557880c37c4a9c557332a09bca5daa3a30278b1e94",
+    "DXF/house_1f_plan.dxf": "eeb6bda6826e40179f409ff1d4c18ccd06c05ae75664d1968e76a37304181af7",
+    "DXF/house_2f_plan.dxf": "7603a927c2de771d67e6e8d476840f3c7bbcd95c006f7b1bec666a07f06f7811",
+    "DXF/001D0PL2-1FPLAN.DXF": "eeb6bda6826e40179f409ff1d4c18ccd06c05ae75664d1968e76a37304181af7",
+    "DXF/002D0PL2-2FPLAN.DXF": "7603a927c2de771d67e6e8d476840f3c7bbcd95c006f7b1bec666a07f06f7811",
+    "output/pdf/house_floor_plans_R10_JP.pdf": "54b100da26482c0d756dbc6aa224cf33298ce8aaecdda1adae17d79acf38c028",
     "checks/validate_jp_drafting.py": "721d37816f2da85e6135dd96ddbf2df9d3306e2e00edf4f9357a4130912959be",
     "docs/tokyo_cad_standard_mapping_R02.md": "15c11990f9cac58d9cbb37a68da396fdedb33d0584d6a856c8146602cba832f9",
     "src/generate_plans.py": "6ad2bee833a445f52e52d27dc82122ab745db31faa4863a006ee696262900a7a",
@@ -35,8 +35,8 @@
       "status": "pass",
       "evidence": {
         "canonical": "001D0PL2-1FPLAN.DXF",
-        "alias_sha256": "5b56cdb7510533ba48611bfc7ef16dee52de95cfcfa4ac7013c41044ca93d030",
-        "canonical_sha256": "5b56cdb7510533ba48611bfc7ef16dee52de95cfcfa4ac7013c41044ca93d030"
+        "alias_sha256": "eeb6bda6826e40179f409ff1d4c18ccd06c05ae75664d1968e76a37304181af7",
+        "canonical_sha256": "eeb6bda6826e40179f409ff1d4c18ccd06c05ae75664d1968e76a37304181af7"
       },
       "floor": 1
     },
@@ -1159,8 +1159,8 @@
       "status": "pass",
       "evidence": {
         "canonical": "002D0PL2-2FPLAN.DXF",
-        "alias_sha256": "7b998116716bbed123c32628ba248b0269256363ec9bbdc059ee940ae1a31307",
-        "canonical_sha256": "7b998116716bbed123c32628ba248b0269256363ec9bbdc059ee940ae1a31307"
+        "alias_sha256": "7603a927c2de771d67e6e8d476840f3c7bbcd95c006f7b1bec666a07f06f7811",
+        "canonical_sha256": "7603a927c2de771d67e6e8d476840f3c7bbcd95c006f7b1bec666a07f06f7811"
       },
       "floor": 2
     },

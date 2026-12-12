@@ -19,6 +19,7 @@ from lib.house_plan import P, floor_plan
 from lib.house_geometry import G
 from lib.exterior_geometry import E
 from lib.site_geometry import S, site_dimensions, fence_layout
+from lib.house_vehicles import parked_cars
 
 from lib.orientation import canonical
 P=canonical(P)
@@ -32,7 +33,7 @@ class SiteDrawing(Drawing):
         self.scale = mm / 100
         self.ox, self.oy = 70 * mm, 105 * mm
         metadata = self.doc.ezdxf_metadata()
-        metadata['REVISION'] = 'R22-SITE'
+        metadata['REVISION'] = 'R22-SITE-P02'
         metadata['SCALE'] = '1:100; labelled conceptual foundation section 1:25'
         metadata['SCOPE'] = '外構・基礎のデモ補足計画。敷地測量・構造設計・施工図ではない。'
         self.doc.header['$PSLTSCALE'] = 0
@@ -89,8 +90,8 @@ def generate():
     d = site_dimensions(P, G)
     fence = fence_layout(p=P)
     drawing = SiteDrawing(pdf)
-    drawing.text('外構・基礎 補足計画図 / R22', (-4500, 15500), 500, align='left')
-    drawing.text('単位 mm / 配置 1:100 / A3 / 全寸法・方位・敷地はデモ仮定 / 2026-10-07',
+    drawing.text('外構・基礎 補足計画図 / R22-SITE-P02', (-4500, 15500), 500, align='left')
+    drawing.text('単位 mm / 配置 1:100 / A3 / 全寸法・方位・敷地はデモ仮定 / 2026-12-13',
                  (-4500, 14600), 250, align='left')
     drawing.text('01 配置図', (-2000, 11500), 350, align='left')
     drawing.mirror_width=P.width
@@ -124,13 +125,20 @@ def generate():
     drawing.rect(d['parking_bay'], 'FURNITURE')
     for e in list(drawing.msp)[before:]: e.dxf.linetype = 'SITE_DASH'
     pdf.restoreState()
+    cars=parked_cars(d['parking_bays'])
     for i,(left,bottom,right,top) in enumerate(d['parking_bays'],1):
         middle=(left+right)/2
         drawing.line((left,bottom),(left,top),'FURNITURE')
-        drawing.text(f'駐車 {i}',(middle,-2850),250)
-        drawing.text('2800 × 5000',(middle,-3300),250)
-        # Vehicle boxes are optional-use demonstrations, not swept-path results.
-        drawing.rect((middle-900,bottom+100,middle+900,bottom+4600),'FURNITURE')
+        car=cars[i-1]
+        l,front,r,rear=car['bounds_mm']
+        drawing.rect((l,front,r,rear),'FURNITURE')
+        for axle in (front+car['front_axle'],front+car['front_axle']+car['wheelbase']):
+            for a in (l+20,r-220):
+                drawing.rect((a,axle-310,a+200,axle+310),'FURNITURE')
+        drawing.text('Century SUV' if i==1 else 'GT-R R35',(middle,-2630),240)
+        drawing.text(f"{car['length']} × {car['width']}",(middle,-3070),210)
+        drawing.text(f'区画 {right-left:g} × {top-bottom:g}',(middle,-3570),210)
+        drawing.dim((left,bottom),(right,bottom),(0,S.lot_south-565))
         for x in (left+300,right-300-S.wheel_stop_width):
             drawing.rect((x,top-350,x+S.wheel_stop_width,top-350+S.wheel_stop_depth))
     from lib.balcony_geometry import support_positions,B
@@ -149,15 +157,16 @@ def generate():
     for post in fence['posts']:
         half = S.fence_post_width / 2
         drawing.rect((post['x']-half, post['y']-half, post['x']+half, post['y']+half), 'WALL')
-    drawing.text(f'敷地外形 {(S.lot_east-S.lot_west)*(S.lot_north-S.lot_south)/1e6:.4f} m²（幾何面積）', (P.width/2, -6900), 250)
-    drawing.text('南側アクセスを仮定 / 道路・境界条件は未確定', (P.width/2, -7400), 250)
+    drawing.dim((S.parking_west,S.parking_mark_south),(S.parking_west,S.parking_north),(S.lot_west-1850,0),90)
+    drawing.text(f'敷地外形 {(S.lot_east-S.lot_west)*(S.lot_north-S.lot_south)/1e6:.4f} m²（幾何面積）', (P.width/2, -8510), 250)
+    drawing.text('南側アクセスを仮定 / 道路・境界条件は未確定', (P.width/2, -8990), 250)
     drawing.dim((S.lot_west, S.lot_north), (S.lot_east, S.lot_north), (0, 10180))
     drawing.dim((S.lot_west,S.lot_south),(S.lot_west,S.lot_north),(S.lot_west-1000,0),90)
     drawing.dim((0, P.depth), (P.width, P.depth), (0, 7540))
-    drawing.dim((S.car_opening_west,S.fence_south),(S.car_opening_east,S.fence_south),(0,-6100))
-    drawing.dim((S.pedestrian_opening_west, -5300), (S.pedestrian_opening_east, -5300), (0, -6100))
-    drawing.text('車両開口', ((S.car_opening_west+S.car_opening_east)/2,-6500),250)
-    drawing.text('歩行開口', (entry_x, -6500), 250)
+    drawing.dim((S.car_opening_west,S.fence_south),(S.car_opening_east,S.fence_south),(0,-7660))
+    drawing.dim((S.pedestrian_opening_west,S.fence_south),(S.pedestrian_opening_east,S.fence_south),(0,-7660))
+    drawing.text('車両開口', ((S.car_opening_west+S.car_opening_east)/2,-8010),250)
+    drawing.text('歩行開口', (entry_x, -7940), 250)
     nx=S.lot_east+500; ny=S.lot_north+900
     drawing.text('N*',(nx,ny),300)
     drawing.line((nx,ny-1400),(nx,ny-550),'NORTH')
@@ -197,15 +206,16 @@ def generate():
     drawing.text('04 計画の前提', (12600, -500), 350, align='left')
     for i, text in enumerate([
         '敷地・駐車場・地盤は仮定。無舗装部は砂利。',
-        f'並列2台：各2800×5000。車両開口{S.car_opening_east-S.car_opening_west:g}。',
+        f'並列2台 各3000×6000。車両開口{S.car_opening_east-S.car_opening_west:g}。',
         f'フェンス{len(fence["panels"])}面・柱{len(fence["posts"])}本。横桟間の隙間40。',
-        '東・西・北の余白1000、南5500（仮定）。',
+        '東・西・北の余白1000、南6500（仮定）。',
+        'ミラー格納時の静的配置。ドア開閉・旋回は未検証。',
         '室内・小屋裏は保持。陽台奥行1000、柱なし。',
         '地盤調査・配筋・耐力・排水・車両軌跡は未設計。',
         '玄関ポーチ先端300は陽台の外（仮定）。',
         '本図は施工図・構造計算・測量図ではない。',
     ]): drawing.text(text, (12600, -1200-i*550), 250, align='left')
-    drawing.text('text-CAD / R22-SITE / 参考デモ', (12600, -6900), 250, align='left')
+    drawing.text('text-CAD / R22-SITE-P02 / 参考デモ', (12600, -6900), 250, align='left')
 
     pdf.setLineWidth(.7 * mm); pdf.rect(7.5*mm, 7.5*mm, 405*mm, 282*mm)
     drawing.doc.layers.new('D-TTL-FRAM', dxfattribs={'color':7, 'lineweight':70})

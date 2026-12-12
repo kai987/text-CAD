@@ -447,6 +447,44 @@ function fixtureDetail(locale: Locale, kind: FixtureKind, suffix: string): strin
  * allowing the caller to use its localized category title or component fallback.
  */
 export function cadComponentLabel(locale: Locale, name: string, modelId: ModelId = 'house'): string | null {
+  const vehicle=/^vehicles:(gtr|century):(.+)$/.exec(name);
+  if (vehicle) {
+    const car=vehicle[1]==='gtr' ? 'Nissan GT-R' : 'Toyota Century SUV';
+    const part=vehicle[2];
+    const detail=/tyre/.test(part) ? label('轮胎','タイヤ','Tyre')
+      : /wheel|spoke/.test(part) ? label('轮毂','ホイール','Wheel')
+      : /light|tail|led/.test(part) ? label('车灯','ランプ','Lamp')
+      : /glass/.test(part) ? label('车窗','ウィンドウ','Glazing')
+      : /grille/.test(part) ? label('格栅','グリル','Grille')
+      : /mirror/.test(part) ? label('后视镜','ドアミラー','Mirror')
+      : /wing|spoiler/.test(part) ? label('尾翼','リヤスポイラー','Rear wing')
+      : label('车身','車体','Body');
+    return car+' · '+detail[locale];
+  }
+  const finish=/^F[12]:(?:finishes|furniture:decor):(.+)$/.exec(name);
+  if (finish) {
+    const item=finish[1];
+    const detail=/skirting/.test(item) ? label('踢脚线','巾木','Skirting')
+      : /:tile/.test(item) ? label('防滑地砖','床タイル','Floor tile')
+      : /fern|foliage/.test(item) ? label('盆栽','鉢植え','Potted plant')
+      : /:art:/.test(item) ? label('装饰画','額装アート','Framed print')
+      : /pleat|curtain|linen:rail/.test(item) ? label('窗帘','カーテン','Curtains')
+      : /lamp/.test(item) ? label('床头灯','ベッドサイドライト','Bedside lamp')
+      : /grip|pull/.test(item) ? label('拉手','取手','Cabinet pull')
+      : /mirror/.test(item) ? label('壁镜','壁掛け鏡','Mirror')
+      : /rug|runner|mat|weave/.test(item) ? label('织物铺饰','敷物','Textile')
+      : /dining/.test(item) ? label('餐具','食器','Tableware')
+      : /monitor|display|keyboard/.test(item) ? label('电脑设备','パソコン','Workstation')
+      : /pillow/.test(item) ? label('靠垫','クッション','Throw pillow')
+      : /book|album/.test(item) ? label('书籍','書籍','Books')
+      : /climate|air_conditioner|vent/.test(item) ? label('空调','エアコン','Air conditioner')
+      : /towel|linen/.test(item) ? label('毛巾','タオル','Towel')
+      : /paper/.test(item) ? label('卷纸架','ペーパーホルダー','Paper holder')
+      : /drain|tray|soap/.test(item) ? label('浴室用品','浴室用品','Bath accessory')
+      : /cutting_board|jar|duct_trim/.test(item) ? label('厨房用品','キッチン用品','Kitchen accessory')
+      : label('木作饰面','造作仕上げ','Interior joinery');
+    return detail[locale];
+  }
   const bedroomSlider=/^F2:(D21|D23)_slide_(track|pull)$/.exec(name);
   if(bedroomSlider) return `${label('卧室推拉门','寝室の引き戸','Bedroom sliding door')[locale]} ${bedroomSlider[1]} · ${bedroomSlider[2]==='track' ? label('轨道','レール','Track')[locale] : label('拉手','引き手','Pull')[locale]}`;
   const lamp=/^(F[12]|attic):indoor_light:([^:]+):(mount|stem|shade|diffuser)$/.exec(name);
@@ -458,6 +496,11 @@ export function cadComponentLabel(locale: Locale, name: string, modelId: ModelId
   const slider=/^F2:(D2[67])_slider_(frame|glass)_([12])$/.exec(name);
   if(slider) return `${label('阳台双扇推拉门','バルコニー引違い戸','Balcony sliding door')[locale]} ${slider[1]} · ${slider[2]==='frame' ? label('框','枠','Frame')[locale] : label('玻璃','ガラス','Glass')[locale]} ${slider[3]}`;
   const stringer=/^stairs:(lower|upper)_stringer_([12])$/.exec(name);
+  const guard=/^stairs:(lower|upper)_(handrail|baluster_([1-7]))$/.exec(name);
+  if (guard) return (guard[1]==='lower' ? label('下跑','下側','Lower flight') : label('上跑','上側','Upper flight'))[locale]
+    +' · '+(guard[3] ? label('栏杆立柱','手すり子','Baluster')[locale]+' '+guard[3] : label('扶手','手すり','Handrail')[locale]);
+  const handle=/^F[12]:(D0[23457]|D2[25]):handle$/.exec(name);
+  if(handle) return label('室内门拉手','室内ドアの取手','Interior door handle')[locale]+' '+handle[1];
   if(stringer) return `${stringer[1]==='lower' ? label('下跑','下側','Lower flight')[locale] : label('上跑','上側','Upper flight')[locale]} · ${label('侧梁','ささら桁','Stringer')[locale]} ${stringer[2]}`;
   const balcony = /^balcony:(south|west|east)_(rail_lower|rail_top|bar_\d+)$/.exec(name);
   if (balcony) {

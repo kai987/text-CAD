@@ -4,6 +4,9 @@ import {
   NoToneMapping, PCFShadowMap,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createWalkController, walkResolution } from './walk-controller';
+import type { WalkFrame } from './walk-controller';
+import type { WalkStop } from './walk-layout';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { startModelLoad } from './model-resource';
 import type { ModelProgress } from './model-resource';
@@ -32,6 +35,8 @@ import type { CachedOutlineKind, StaticOutlineEntry } from './static-outline-cac
 export interface ViewerCameraState { mode: 'iso' | 'top'; position: number[]; target: number[]; up: number[]; zoom: number }
 
 export interface HouseViewer {
+  walk: (stop:WalkStop|null, report:(frame:WalkFrame)=>void) => void;
+  steer: (code:string,pressed:boolean) => void;
   captureCamera: () => ViewerCameraState | null;
   restoreCamera: (state: ViewerCameraState) => void;
   apply: (settings: ModelSettings, selectionName?: string | null) => void;
@@ -76,7 +81,8 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     return material;
   }
   const renderer = new WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const fullResolution=Math.min(window.devicePixelRatio,2);
+  renderer.setPixelRatio(fullResolution);
   renderer.setClearColor(themePalette[theme].canvasBackground);
   renderer.domElement.tabIndex = 0;
   renderer.domElement.setAttribute('aria-label', '可旋转和缩放的房屋三维模型');
@@ -104,6 +110,11 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   renderer.shadowMap.autoUpdate = false;
   const camera = new OrthographicCamera(-8, 8, 8, -8, 0.1, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
+  let walking: ReturnType<typeof createWalkController> | undefined;
+  sun.shadow.mapSize.set(1536,1536);
+  Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:40});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias=-.00012; sun.shadow.normalBias=.012;
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
   controls.minZoom = 0.15; controls.maxZoom = 12;
@@ -154,11 +165,20 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   let mode: 'iso' | 'top' = 'iso';
   let cameraInitialized = false;
   let cameraPoseDirty = true;
+  let motionResolution = walkResolution(fullResolution);
   function draw() {
     if (disposed) return;
     updateRenderAvailability();
     if (renderer.domElement.dataset.renderVisibility !== 'visible') return;
-    controls.update(); renderer.render(scene, camera);
+    if (walking) {
+      const frameTime=walking.step(performance.now());
+      indoorLighting.focusOnWalk(walking.camera.position,settings.environment==='night');
+      // Reduce fill cost only during motion on slower renderers. Each stop
+      // gets a full-resolution final frame before the renderer goes idle.
+      const ratio=motionResolution(frameTime);
+      if (renderer.getPixelRatio()!==ratio) renderer.setPixelRatio(ratio);
+    } else controls.update();
+    renderer.render(scene, walking?.camera ?? camera);
     renderer.domElement.dataset.renderedFrames = String(++renderedFrames);
     if (cameraPoseDirty) {
       renderer.domElement.dataset.cameraPose = JSON.stringify({ position: camera.position.toArray(), target: controls.target.toArray(), zoom: camera.zoom });
@@ -179,6 +199,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     const visibility = document.hidden ? 'document-hidden' : contextUnavailable ? 'context-lost'
       : !width || !height ? 'layout-hidden' : !inViewport ? 'offscreen' : 'visible';
     if (renderer.domElement.dataset.renderVisibility !== visibility) renderer.domElement.dataset.renderVisibility = visibility;
+    if (visibility !== 'visible') walking?.suspend();
     renderScheduler.setActive(visibility === 'visible');
   }
   function documentVisibilityChanged() { updateRenderAvailability(); }
@@ -197,7 +218,8 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   }
   function updateEnvironment() {
     const night = settings.environment === 'night';
-    renderer.setClearColor(night ? nightScenePalette.background : themePalette[theme].canvasBackground);
+    renderer.setClearColor(night ? nightScenePalette.background : walking ? '#c8dfed' : themePalette[theme].canvasBackground);
+    walking?.environment(night,settings.indoorLights);
     outlineMaterials.forEach(material => {
       material.color.set(night ? nightScenePalette.outline : themePalette[theme].outline);
       material.opacity = Number(material.userData.dayOpacity ?? 0.55) * (night ? 0.48 : 1);
@@ -207,16 +229,18 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     sky.intensity = night ? 0.48 : 1.8;
     sun.color.set(night ? nightScenePalette.moon : 0xffffff);
     sun.intensity = night ? 0.32 : 2;
-    scene.environmentIntensity = night ? 0.035 : 0.12;
+    scene.environmentIntensity = night ? .055 : walking ? .35 : .19;
     renderer.toneMapping = night ? ACESFilmicToneMapping : NoToneMapping;
     renderer.toneMappingExposure = night ? 1.1 : 1;
     const lighting = outdoorLighting.update(settings);
+    outdoorLighting.focusOnWalk(walking?.camera.position??null,night);
     const indoor = indoorLighting.update(settings);
     renderer.domElement.dataset.indoorLights = String(settings.indoorLights);
     renderer.domElement.dataset.indoorLightFixtures = String(indoor.total);
     renderer.domElement.dataset.activeIndoorLights = String(indoor.active);
     renderer.domElement.dataset.activeIndoorLightIds = JSON.stringify(indoor.activeIds);
-    renderer.shadowMap.enabled = night && lighting.shadowLights > 0;
+    sun.castShadow = !!walking && !night;
+    renderer.shadowMap.enabled = sun.castShadow || (night && lighting.shadowLights > 0);
     renderer.shadowMap.needsUpdate = true;
     renderer.domElement.dataset.sceneEnvironment = settings.environment;
     renderer.domElement.dataset.outdoorLights = String(settings.outdoorLights);
@@ -232,6 +256,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     updateRenderAvailability(width, height);
     if (!width || !height || disposed) return;
     renderer.setSize(width, height, false);
+    walking?.resize();
     camera.left = -halfHeight * width / height; camera.right = -camera.left;
     camera.top = halfHeight; camera.bottom = -halfHeight;
     camera.updateProjectionMatrix(); requestRender();
@@ -563,6 +588,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   const activePointers = new Set<number>();
   let clickStart: { x: number; y: number; pointerId: number } | undefined;
   function pointerDown(event: PointerEvent) {
+    if (walking) return;
     activePointers.add(event.pointerId);
     clickStart = activePointers.size === 1 && event.button === 0
       ? { x: event.clientX, y: event.clientY, pointerId: event.pointerId } : undefined;
@@ -572,6 +598,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
       Math.hypot(event.clientX - clickStart.x, event.clientY - clickStart.y) > 5) clickStart = undefined;
   }
   function pointerUp(event: PointerEvent) {
+    if (walking) return;
     activePointers.delete(event.pointerId);
     const start = clickStart; clickStart = undefined;
     if (!root || !start || start.pointerId !== event.pointerId ||
@@ -643,6 +670,27 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   });
   resize();
   return {
+    walk(stop,report) {
+      if (!root || layout.id!=='house') return;
+      if (stop) {
+        if (!walking) {
+          controls.enabled=false; activePointers.clear(); clickStart=undefined;
+          walking=createWalkController(renderer.domElement,scene,root,baselineCadObjects,requestRender,report);
+          outlineBatches.root.visible=false;
+        }
+        walking.jump(stop);
+      } else if (walking) {
+        walking.dispose(); walking=undefined;
+        indoorLighting.focusOnWalk(null,false);
+        if (renderer.getPixelRatio()!==fullResolution) renderer.setPixelRatio(fullResolution);
+        motionResolution=walkResolution(fullResolution);
+        outlineBatches.root.visible=true; controls.enabled=true;
+        updateFrustum();cameraPoseDirty=true;
+      }
+      renderer.domElement.dataset.projection=walking?'first-person':'orthographic';
+      updateEnvironment();requestRender();
+    },
+    steer(code,pressed) { walking?.key(code,pressed); },
     captureCamera: () => root ? ({ mode, position: camera.position.toArray(), target: controls.target.toArray(), up: camera.up.toArray(), zoom: camera.zoom }) : null,
     restoreCamera(state) {
       mode = state.mode;
@@ -655,7 +703,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     setStructure,
     camera(next) { mode = next; fit(); },
     dispose() {
-      disposed = true; modelLoad.cancel(); outlineRequest.cancel();
+      disposed = true; walking?.dispose(); sun.shadow.dispose(); modelLoad.cancel(); outlineRequest.cancel();
       overlayRequests.forEach(request => request.cancel()); overlayRequests.clear();
       overlayOutlineRequests.forEach(request => request.cancel()); overlayOutlineRequests.clear();
       renderer.domElement.removeEventListener('webglcontextlost', contextLost);

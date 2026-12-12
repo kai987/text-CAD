@@ -178,12 +178,12 @@ def main():
     x1, y1, x2, y2 = d["path"]
     probes = {
         "entrance_path_1500mm": cuboid((x1, y1, S.ground_z+.1, x2, y2, 2200)),
-        "parking_bay_2800x5000": cuboid((*d["parking_bay"][:2], S.ground_z+.1,
+        "parking_bay_3000x6000": cuboid((*d["parking_bay"][:2], S.ground_z+.1,
                                         *d["parking_bay"][2:], 2200)),
     }
     for name, west, east in (("pedestrian_fence_opening_1800mm", S.pedestrian_opening_west, S.pedestrian_opening_east),
-                             ("car_fence_opening_5675mm", S.car_opening_west, S.car_opening_east)):
-        canonical_probe = (west, -5400, -499, east, -5200, 2200)
+                             ("car_fence_opening_6075mm", S.car_opening_west, S.car_opening_east)):
+        canonical_probe = (west, S.fence_south-100, -499, east, S.fence_south+100, 2200)
         probes[name] = cuboid(mirror_bounds(canonical_probe, P.width) if P.mirror_layout else canonical_probe)
     door = next(q for q in floor_plan(1).doors if q.a == "outside")
     probes["actual_entrance_door_900mm"] = cuboid((door.start, -1400, -.1, door.start+door.width, 120, G.door_height))

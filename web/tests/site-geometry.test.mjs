@@ -146,9 +146,12 @@ test('soil and separate finishes preserve real foundation and post exclusions in
     height, -y / 1000 + gltf.scene.position.z);
   const firstFooting = new Box3().setFromObject(meshesIn(nodes.get('fence:footings'))[0]);
   const footingCenter = firstFooting.getCenter(new Vector3());
+  // R22-SITE-P02 extended the southern approach by 1 m. Subtract the
+  // unchanged house and porch, then the 26 footings or their narrower posts.
+  const openArea = 10.19 * 14.78 - 8.19 * 7.28 - 1.5 * 1.9;
   for (const [backend, create] of backends) {
     const soil = groupCaps(nodes.get('yard:soil'), create, -.6);
-    near(soil.area, 75.605, 2e-4);
+    near(soil.area, openArea - 26 * .3 ** 2, 2e-4);
     for (const [x, y, name] of [[3640, 3640, 'house raft'], [6760, -950, 'entrance footing']]) {
       assert.equal(covers(soil.triangles, point(x, y, -.6)), false,
         `${backend}: soil must not fill the ${name} exclusion`);
@@ -170,7 +173,11 @@ test('soil and separate finishes preserve real foundation and post exclusions in
         finishTriangles.push(...inspected.triangles);
       } finally { cap.dispose(); }
     }
-    near(finishArea, 77.88, 2e-4);
+    near(finishArea, openArea - 26 * .05 ** 2, 2e-4);
+    for (const x of [750, 3750]) {
+      assert.ok(covers(soil.triangles, point(x, -5900, -.6)), backend + ': extended parking soil');
+      assert.ok(covers(finishTriangles, point(x, -5900, -.525)), backend + ': extended parking paving');
+    }
     for (const x of [2060,8140,5100]) {
       assert.equal(covers(soil.triangles, point(x,-1450,-.6)),true,
         `${backend}: removed balcony footing leaves no soil hole`);

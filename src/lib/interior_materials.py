@@ -7,9 +7,18 @@ def apply_interior_materials(document):
     variants = {}
     for node in document['nodes']:
         name = node.get('name', '').lower()
-        if 'mesh' not in node or not (':furniture:' in name or ':fixture_' in name):
+        if 'mesh' not in node or not (':furniture:' in name or ':fixture_' in name or ':finishes:' in name or name.startswith('vehicles:')):
             continue
-        if any(word in name for word in ('chrome', 'metal', 'steel', 'drain', 'tap', 'faucet')):
+        if name.startswith('vehicles:'):
+            if 'tyre' in name:
+                finish, roughness, metalness = 'rubber', .85, 0
+            elif 'glass' in name:
+                finish, roughness, metalness = 'smoked glass', .13, .28
+            elif any(k in name for k in ('rim','spoke','grille_bar','surround','hub','pull')):
+                finish, roughness, metalness = 'satin alloy', .23, .65
+            else:
+                finish, roughness, metalness = 'automotive paint', .24, .26
+        elif any(word in name for word in ('chrome', 'metal', 'steel', 'drain', 'tap', 'faucet')):
             finish, roughness, metalness = 'brushed metal', .23, .78
         elif 'mirror' in name:
             finish, roughness, metalness = 'mirror finish', .08, .85

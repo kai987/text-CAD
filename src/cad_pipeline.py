@@ -51,7 +51,10 @@ NATIVE_UNIT_GROUPS = {
     'tokyo-r09': ['checks/test_tokyo_tower_r09.py'],
     'tokyo-r10': ['checks/test_tokyo_tower_r10.py'],
 }
-VALIDATION_GROUPS = (*NATIVE_UNIT_GROUPS, 'artifacts', 'core', 'analysis')
+# Reading the two tower STEP files takes roughly as long as all other
+# validators together. Start the long groups first on limited runner pools.
+TOWER_VALIDATOR = 'checks/validate_towers.py'
+VALIDATION_GROUPS = ('artifacts', 'tower-artifacts', 'core', *NATIVE_UNIT_GROUPS, 'analysis')
 
 
 def validation_group(name: str) -> tuple[list[str], list[str]]:
@@ -59,8 +62,9 @@ def validation_group(name: str) -> tuple[list[str], list[str]]:
     if name not in VALIDATION_GROUPS:
         raise ValueError(f'Unknown CAD validation group: {name}')
     native = {path for paths in NATIVE_UNIT_GROUPS.values() for path in paths}
-    if name == 'artifacts':
-        return list(VALIDATORS), []
+    if name in ('artifacts', 'tower-artifacts'):
+        towers = name == 'tower-artifacts'
+        return [path for path in VALIDATORS if (path == TOWER_VALIDATOR) == towers], []
     if name == 'analysis':
         return [], [path for path in UNIT_TESTS if path.startswith('analysis/')]
     if name == 'core':

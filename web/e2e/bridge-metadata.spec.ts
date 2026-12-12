@@ -90,7 +90,7 @@ test('a well-formed summary from a different source is rejected against the exis
 
 for (const failure of ['stale source binding', 'unavailable catalog'] as const) {
   test(`a correct summary waits for its catalog, rejects ${failure}, and retries without a full-manifest fallback`, async ({ page }) => {
-    const correctCatalog = JSON.parse(await readFile('public/artifacts/manifest.json', 'utf8'));
+    const correctCatalog = JSON.parse(await readFile('dist/artifacts/manifest.json', 'utf8'));
     const fullKey = sourcePath.slice('/artifacts/'.length);
     const staleCatalog = { ...correctCatalog,
       [fullKey]: { ...correctCatalog[fullKey], sha256: '0'.repeat(64) } };

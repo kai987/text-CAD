@@ -43,9 +43,13 @@ npm run test:e2e
 npm run test:e2e:update
 ```
 
-CIはPRでもCAD・Web・ブラウザー検証を行い、PRからは公開しません。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report`から確認できます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
+CIはPRでもCAD・Web・ブラウザー検証を行い、PRからは公開しません。同じPRに新しいコミットを追加すると、古い検証は停止します。公開処理はPRと別のキューで順番に実行します。
 
-CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の6グループを最大4ジョブで並列実行し、各グループの前後で同じリリースのソース・成果物ハッシュを照合します。Web検証は独立して進め、すべてのCADグループとWeb検証が成功してからPagesを公開します。ローカルの`--validate`と再生成時の検証は全カタログを実行します。
+デスクトップとモバイルは別々のジョブで同じ`github-pages`アーカイブを展開し、公開対象のビルドを検証します。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-desktop`と`browser-regression-report-mobile`から確認できます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
+
+CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。Git LFSオブジェクトは対象のSHA-256一覧をキーにキャッシュします。各グループの前後で同じリリースのソース・成果物ハッシュを照合し、ローカルの`--validate`と再生成時の検証は全カタログを実行します。
+
+Webの断面比較テスト（`section-caps-wasm.test.mjs`）は独立して実行し、ほかの単体テストはビルド時に準備した成果物を使います。すべてのCADグループ、Webビルド、単体テスト、両ブラウザー検証の成功後にPagesを公開します。
 
 ```bash
 # CIと同じグループを読み取り専用で検証する例

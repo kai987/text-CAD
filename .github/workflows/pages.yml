@@ -10,36 +10,52 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  # Supersede only earlier checks for this PR. Releases stay serialized.
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'github-pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SECTION_PARITY_TEST: tests/section-caps-wasm.test.mjs
 
 jobs:
   cad-plan:
     runs-on: ubuntu-latest
     outputs:
       groups: ${{ steps.catalog.outputs.groups }}
+      lfs-key: ${{ steps.catalog.outputs.lfs-key }}
     steps:
+      # LFS scans the complete Git tree, including small non-pointer blobs.
       - uses: actions/checkout@v7
-        with:
-          lfs: false
       - name: Read the authoritative validation catalog
         id: catalog
-        run: >-
-          PYTHONPATH=src python -S -c
-          'import json; from cad_pipeline import VALIDATION_GROUPS; print("groups=" + json.dumps(VALIDATION_GROUPS))'
-          >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          PYTHONPATH=src python -S -c 'import json; from cad_pipeline import VALIDATION_GROUPS; print("groups=" + json.dumps(VALIDATION_GROUPS))' >> "$GITHUB_OUTPUT"
+          git lfs ls-files --long HEAD | cut -d' ' -f1 | sort | sha256sum | awk '{print "lfs-key=cad-lfs-v1-" $1}' >> "$GITHUB_OUTPUT"
+      # Warm one exact object set before the matrix fans out. Cache only
+      # Git LFS objects. Every consumer still validates the checked-out files.
+      - uses: actions/cache@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.catalog.outputs.lfs-key }}
+      - run: git lfs fetch origin HEAD && git lfs fsck --objects HEAD
+
   cad:
     needs: cad-plan
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 7
       matrix:
         group: ${{ fromJSON(needs.cad-plan.outputs.groups) }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          lfs: true
+      - uses: actions/cache/restore@v6
+        with: &lfs-cache
+          path: .git/lfs/objects
+          key: ${{ needs.cad-plan.outputs.lfs-key }}
+      # Pull also materializes cached objects and handles eviction/misses.
+      - run: git lfs install --local && git lfs pull
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -57,10 +73,38 @@ jobs:
           checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_tolerates_machine_tails_and_signed_zero
           checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_rejects_coordinate_and_metadata_changes
           -v
-      - run: python -m pip install -r requirements.txt
+      - if: matrix.group == 'analysis'
+        run: python -m pip install "$(grep '^shapely==' requirements.txt)"
+      - if: matrix.group != 'analysis'
+        run: python -m pip install -r requirements.txt
       # These groups exactly partition the shared full local validation catalog.
       - run: python src/cad_pipeline.py --validate --validation-group ${{ matrix.group }}
+
+  # The exhaustive section comparisons use just two native GLBs and the
+  # committed WASM. Run them while the viewer is built and browser-tested.
+  section-parity:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /web/
+            /GLB/house_3d.glb
+            /GLB/apartment_2ldk.glb
+      - uses: actions/setup-node@v7
+        with: &node
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: node --test "$SECTION_PARITY_TEST"
+
   build:
+    needs: cad-plan
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -71,15 +115,13 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
-        with:
-          lfs: true
+      - uses: actions/cache/restore@v6
+        with: *lfs-cache
+      - run: git lfs install --local && git lfs pull
+        working-directory: .
       - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: *node
       - run: npm ci
-      - run: npm test
       - name: Get the size report from the previous successful main release
         continue-on-error: true
         env:
@@ -96,33 +138,84 @@ jobs:
             fi
           fi
       - run: npm run build
+      # Build already ran prepare:artifacts. Use the same test glob as
+      # npm test, with the one independent suite assigned to section-parity.
+      - name: Run remaining web unit tests
+        shell: bash
+        run: |
+          suites=()
+          for suite in tests/*.test.mjs; do
+            if [[ "$suite" != "$SECTION_PARITY_TEST" ]]; then suites+=("$suite"); fi
+          done
+          node --test "${suites[@]}"
       - name: Save the measured sizes for future releases
         if: github.event_name != 'pull_request'
         run: cp .build-size.json "$RUNNER_TEMP/build-size.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: static-build-size
           path: ${{ runner.temp }}/build-size.json
           if-no-files-found: error
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  browser:
+    needs: [cad-plan, build]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /web/
+            /output/review/seto_ohashi_manifest.json
+            /GLB/seto_ohashi.glb
+            /DXF/seto_ohashi_section.dxf
+            /STEP/seto_ohashi.step
+      - uses: actions/cache/restore@v6
+        if: matrix.project == 'desktop'
+        with: *lfs-cache
+      - name: Fetch native reference for the desktop download test
+        if: matrix.project == 'desktop'
+        working-directory: .
+        shell: bash
+        # Expand just this pointer without scanning the sparse Git tree.
+        run: git show HEAD:STEP/seto_ohashi.step | git lfs smudge STEP/seto_ohashi.step > STEP/seto_ohashi.step
+      - uses: actions/setup-node@v7
+        with: *node
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Download the exact Pages build
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: browser-regression-report
+          name: browser-regression-report-${{ matrix.project }}
           path: |
             web/playwright-report
             web/test-results
           retention-days: 14
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: web/dist
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [cad, build]
+    needs: [cad, section-parity, build, browser]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -133,4 +226,4 @@ jobs:
     steps:
       - name: Deploy GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

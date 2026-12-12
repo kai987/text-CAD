@@ -200,6 +200,12 @@ class CadPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unknown CAD validation group'):
             pipeline.validation_group('unknown')
 
+    def test_tower_validation_runs_separately_from_other_saved_artifacts(self):
+        self.assertEqual(pipeline.validation_group('tower-artifacts'),
+                         (['checks/validate_towers.py'], []))
+        self.assertEqual(pipeline.validation_group('artifacts'),
+                         ([p for p in pipeline.VALIDATORS if p != 'checks/validate_towers.py'], []))
+
     def test_grouped_cli_is_read_only_and_dispatches_only_with_validate(self):
         with patch.object(pipeline, 'run_validation_group') as grouped, \
              patch.object(sys, 'argv', ['cad_pipeline.py', '--validate', '--validation-group', 'tokyo-r11']):

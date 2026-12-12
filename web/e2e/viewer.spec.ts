@@ -224,7 +224,7 @@ test('gzip-only model retries a temporary failure without requesting an absent r
 test('gzip-only model explains unsupported decompression without a raw request', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(globalThis, 'DecompressionStream', { value: undefined }); });
   // Serve encoded bytes directly to exercise hosts without HTTP gzip decoding.
-  const compressed = await readFile(new URL('../public/artifacts/GLB/tokyo_tower.glb.gz', import.meta.url));
+  const compressed = await readFile(new URL('../dist/artifacts/GLB/tokyo_tower.glb.gz', import.meta.url));
   await page.route('**/GLB/tokyo_tower.glb.gz*', route => route.fulfill({
     status: 200, contentType: 'application/gzip', body: compressed,
   }));

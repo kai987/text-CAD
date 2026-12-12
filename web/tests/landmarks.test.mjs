@@ -55,13 +55,13 @@ test('landmark controls and downloads have complete Chinese, Japanese and Englis
   assert.equal(landmarkGroupForName('decks:main_deck_glass'), 'decks');
   assert.equal(landmarkGroupForName('TokyoTower'), null);
   assert.equal(landmarkGroupForName('substructure'), null);
-  assert.deepEqual(landmarkCameraOptions('tokyo-skytree'), [...landmarkCameras, 'base', 'tembo-deck', 'tembo-galleria', 'spire']);
+  assert.deepEqual(landmarkCameraOptions('tokyo-skytree'), [...landmarkCameras, 'base', 'tembo-deck', 'upper-shaft', 'tembo-galleria', 'spire']);
   assert.deepEqual(landmarkCameraOptions('tokyo-tower'), [...landmarkCameras, 'base', 'foot-town', 'grid-transition', 'main-deck', 'top-deck', 'spire']);
   assert.equal(landmarkDownloadFiles('tokyo-tower').length, 7);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').length, 7);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').some(file => file.id === 'steelNodes'), false);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').find(file => file.id === 'structureZones').path,'DXF/tokyo_skytree_structure_zones.dxf');
-  assert.equal(landmarkModels['tokyo-skytree'].revision, 'LANDMARK-R05');
+  assert.equal(landmarkModels['tokyo-skytree'].revision, 'LANDMARK-R06');
   assert.equal(landmarkModels['tokyo-tower'].revision, 'LANDMARK-R12');
   assert.match(landmarkModels['tokyo-tower'].assumptionNotes.en, /JAEE 1962.*H11.*27 m square.*H12.*28 m square.*H23.*13 m diameter circle/);
   assert.match(landmarkModels['tokyo-tower'].assumptionNotes.en, /historical 29 × 24 m H13 plan.*separately.*use and mapping.*current envelope.*unverified/);
@@ -264,6 +264,14 @@ for (const id of landmarkIds) {
       } finally { lights.dispose(); stairs.dispose(); }
     } else {
       const regions = landmarkCloseupBounds(id, nodes, bounds);
+      const upper = regions.get('upper-shaft');
+      assert.ok(upper && upper.min.y > 390 && upper.max.y < 435);
+      for (const [role, count] of [['relay_platform', 36], ['relay_radome', 36], ['soffit_strut', 48],
+        ['machine_screen', 36], ['galleria_fascia', 44], ['interface_post', 24]]) {
+        const parts = [...nodes.values()].filter(node => node.isMesh && node.userData.landmarkRole === role);
+        assert.equal(parts.length, count, role);
+        if (role.startsWith('relay_')) assert.ok(parts.every(part => upper.containsBox(new Box3().setFromObject(part))));
+      }
       const deck = regions.get('tembo-deck'), gallery = regions.get('tembo-galleria'), spire = regions.get('spire');
       assert.equal(regions.get('base').max.y, 100);
       const namedBounds = prefix => {
@@ -271,7 +279,7 @@ for (const id of landmarkIds) {
         for (const [name, node] of nodes) if (node.isMesh && name.startsWith(prefix)) region.expandByObject(node);
         return region.expandByScalar(2);
       };
-      for (const [region, prefix] of [[deck, 'decks:tembo_deck_'], [gallery, 'decks:tembo_galleria_'], [spire, 'antenna:']]) {
+      for (const [region, prefix] of [[deck, 'decks:tembo_deck_'], [upper, 'structure:relay_'], [gallery, 'decks:tembo_galleria_'], [spire, 'antenna:']]) {
         const actual = namedBounds(prefix);
         assert.ok(region && region.min.distanceTo(actual.min) < 1e-6 && region.max.distanceTo(actual.max) < 1e-6,
           `${prefix}: close-up must retain every actual CAD part, including equipment outside the main facade`);

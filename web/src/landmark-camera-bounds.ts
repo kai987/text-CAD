@@ -48,7 +48,8 @@ export function landmarkCloseupBounds(id: LandmarkId, nodes: ReadonlyMap<string,
   }
   const regions: readonly [LandmarkCamera, string][] = id === 'tokyo-tower'
     ? [['foot-town', 'base:entry_'], ['main-deck', 'decks:main_'], ['top-deck', 'decks:top_'], ['spire', 'antenna:']]
-    : [['tembo-deck', 'decks:tembo_deck_'], ['tembo-galleria', 'decks:tembo_galleria_'], ['spire', 'antenna:']];
+    : [['tembo-deck', 'decks:tembo_deck_'], ['upper-shaft', 'structure:relay_'],
+       ['tembo-galleria', 'decks:tembo_galleria_'], ['spire', 'antenna:']];
   for (const [camera, prefix] of regions) {
     const region = namedMeshBounds(nodes, prefix);
     if (region) result.set(camera, region);

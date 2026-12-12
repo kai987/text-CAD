@@ -130,7 +130,7 @@ test('all three independently referenced elevation levels are required', async t
 // The two towers have independent release revisions and height conventions.
 test('R12 Tokyo models and drawings reject old R11 through R02 independently', async t => {
   const { root, records, saveMetadata } = await fixture(t);
-  assert.equal(records[1].manifest.revision,'LANDMARK-R05');
+  assert.equal(records[1].manifest.revision,'LANDMARK-R06');
   for (const metadata of [records[0].manifest, records[0].drawings]) {
     for (const stale of ['LANDMARK-R11','LANDMARK-R10','LANDMARK-R09','LANDMARK-R08','LANDMARK-R07','LANDMARK-R06','LANDMARK-R05','LANDMARK-R04','LANDMARK-R03','LANDMARK-R02']) {
       metadata.revision=stale; await saveMetadata();
@@ -254,15 +254,15 @@ test('changed or missing Tokyo grid source invalidates R12 publication provenanc
 });
 
 
-test('R05 Skytree models and drawings reject old R04, R03, R02 and R01 independently of Tokyo', async t => {
+test('R06 Skytree models and drawings reject R01 through R05 independently of Tokyo', async t => {
   const {root,records,saveMetadata}=await fixture(t);
   assert.equal(records[0].manifest.revision,'LANDMARK-R12');
   for (const metadata of [records[1].manifest, records[1].drawings]) {
-    for (const stale of ['LANDMARK-R04','LANDMARK-R03','LANDMARK-R02','LANDMARK-R01']) {
+    for (const stale of ['LANDMARK-R05','LANDMARK-R04','LANDMARK-R03','LANDMARK-R02','LANDMARK-R01']) {
       metadata.revision=stale; await saveMetadata();
       await assert.rejects(validateTowerArtifacts(root), /Invalid landmark reference scope/);
     }
-    metadata.revision='LANDMARK-R05'; await saveMetadata();
+    metadata.revision='LANDMARK-R06'; await saveMetadata();
   }
   await validateTowerArtifacts(root);
 });
@@ -271,7 +271,7 @@ test('changing the Skytree detail module invalidates its own generation binding'
   await save('src/lib/skytree_detail.py','# changed galleria ramp or tower frame');
   await assert.rejects(validateTowerArtifacts(root), /Stale tower source/);
 });
-test('changing or omitting the Skytree outline source invalidates R05 provenance', async t => {
+test('changing or omitting the Skytree outline source invalidates R06 provenance', async t => {
   const {root,save,records,saveMetadata}=await fixture(t);
   assert.deepEqual(towerCatalog.find(tower=>tower.id==='tokyo-skytree').sources,
     ['src/lib/skytree_parameters.py','src/lib/skytree_detail.py','src/lib/skytree_outline.py']);
@@ -301,7 +301,7 @@ test('R06 requires the editable steel detail drawing in addition to the original
   await assert.rejects(validateTowerArtifacts(root),/drawing catalog/);
 });
 
-test('R05 Skytree requires its source-bound structure zones page while keeping earlier sheet paths',async t=>{
+test('R06 Skytree requires its source-bound structure zones page while keeping earlier sheet paths',async t=>{
   const {root,records,saveMetadata}=await fixture(t);
   const {drawings,paths}=records[1];
   assert.deepEqual(paths.drawings.slice(0,5),[
@@ -341,7 +341,7 @@ test('publication uses construction GL levels rather than the official deck-name
   assert.deepEqual(towerCatalog.find(tower => tower.id === 'tokyo-skytree').roofLevels, [375000]);
 });
 
-test('Skytree R05 requires the equipment roof dimension and separate metadata without changing observation floors',async t=>{
+test('Skytree R06 requires the equipment roof dimension and separate metadata without changing observation floors',async t=>{
   const {root,records,save,bind,saveMetadata}=await fixture(t);
   const {drawings,paths}=records[1],row=drawings.drawings[1];
   assert.deepEqual(row.roof_levels_mm,[375000]);

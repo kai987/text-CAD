@@ -12,6 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+from checks.skytree_r05_baseline import replay_skytree_r05
 from checks.tokyo_tower_r07_baseline import R07_BASELINE, TOKYO_R07_PARAMETERS
 from checks.tokyo_tower_r08_baseline import R08_BASELINE, TOKYO_R08_PARAMETERS
 from lib.tower_geometry import TOWERS, _tower_paint, component_specs
@@ -191,10 +192,10 @@ class TokyoTowerR08Tests(unittest.TestCase):
                          (40000., 1800., 650., 16))
 
     def test_skytree_parameters_and_every_named_spec_remain_exact(self):
-        parts = component_specs('tokyo-skytree')
+        controls, parts = replay_skytree_r05()
         self.assertEqual(len(parts), R07_BASELINE['skytree_part_count'])
         self.assertEqual(geometry_fingerprint(parts), R07_BASELINE['skytree_specs_sha256'])
-        self.assertEqual(geometry_fingerprint(TOWERS['tokyo-skytree']), R07_BASELINE['skytree_parameters_sha256'])
+        self.assertEqual(geometry_fingerprint(controls), R07_BASELINE['skytree_parameters_sha256'])
 
     def test_new_fittings_have_a_bounded_inventory_and_photo_fit_scope(self):
         new = [part for part in self.current_parts if r08_new_equipment(part)]

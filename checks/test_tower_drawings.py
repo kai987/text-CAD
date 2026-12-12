@@ -21,7 +21,7 @@ EXPECTED = {
     'tokyo_skytree': {'height':634000, 'decks':[350000,450000],
                       'roof_levels':[375000],
                       'base_dimension':68000, 'name':'東京スカイツリー', 'elevation_scale':3000,
-                      'revision':'LANDMARK-R05'},
+                      'revision':'LANDMARK-R06'},
 }
 
 

@@ -1,4 +1,4 @@
-"""Source-guided R05 Skytree appearance detail in millimetres.
+"""Source-guided Skytree appearance detail in millimetres.
 
 Published heights and the referenced triangular/circular controls guide this
 concept. The interpolation, member layout, deck radii, gallery turn count,
@@ -518,8 +518,126 @@ def _deck_radius(c,z):
     return c['radius_at350_mm']+(z-350000.)/tan(c['facade_angle_deg']*pi/180)
 
 
+def _deck_cladding(c, trim, opaque):
+    """Folded aluminium skirt, recessed service slot and a separate top lip."""
+    n = c['panels']
+    skin = c['skin_mm']
+    parts = []
+    for suffix, profile, finish in (
+        ('equipment_skin', opaque[:4], WHITE),
+        ('shadow_gap', opaque[3:7], '#354752'),
+        ('equipment_apron', opaque[6:], WHITE),
+    ):
+        parts.extend(_shell('decks', 'tembo_deck_'+suffix, profile, skin, finish,
+                            'deck_equipment_enclosure', n=n, scope=c['appearance_scope']))
+
+    # Place each narrow rib on the actual flat bay, including those between
+    # mullions. Using the circumscribed radius there would leave visible gaps.
+    count = n * trim['fins_per_bay']
+    stations = [(c['facade_bottom_mm'], _deck_radius(c, c['facade_bottom_mm'])), *opaque[:2]]
+    for i in range(count):
+        angle = 2*pi*i/count
+        delta = (i % trim['fins_per_bay']) * 2*pi/count - pi/n
+        factor = cos(pi/n) / cos(delta)
+        sections = []
+        for z, radius in stations:
+            r = radius * factor
+            half = trim['fin_width_mm']/(2*r)
+            sections.append(_section(z, _sector(r-55,r+trim['fin_depth_mm'],angle-half,angle+half)))
+        parts.append(_loft('decks', f'tembo_deck_mullion_{i:03d}', sections,
+                           STEEL if i%trim['fins_per_bay'] else SHADOW, 'window_frame'))
+    for i,z in enumerate(trim['cladding_joints_mm']):
+        radius = _antenna_radius(opaque,z)
+        parts.extend(_annulus('decks', f'tembo_deck_shadow_joint_{i}', radius-65, radius+65,
+                              z-40,z+40,STEEL,'cladding_joint',n=n))
+    return parts
+
+
+def _shaft_equipment(p, ring):
+    """Screened service zones behind the steelwork and projecting relay shelves."""
+    trim = p['detail']['exterior']
+    parts = []
+    # Annular enclosures leave the axis open around the concrete column.
+    for level,z in enumerate(trim['machine_levels_mm']):
+        radius = min(hypot(*pt) for pt in ring(z)) - 3100
+        parts.extend(_shell('structure', f'service_storey_{level}',
+                            [(z-trim['machine_height_mm'],radius),(z,radius)],240,
+                            STEEL,'machine_screen',n=12,level_mm=z))
+    # A polygonal lift/service casing reads through the lattice above the deck.
+    # The upper skin tapers clear of the gain tower transition.
+    for i in range(24):
+        a,b = 2*pi*i/24,2*pi*(i+1)/24
+        sections = [_section(z,_sector(r-190,r,a,b))
+                    for z,r in ((375000,8080),(440000,6950),(490000,5250))]
+        parts.append(_loft('core',f'upper_service_screen_{i:02d}',sections,
+                           STEEL if i%6==2 else SHADOW,'lift_screen'))
+
+    for node in trim['relay_axes']:
+        theta = pi/2+2*pi*node/24
+        x,y = cos(theta),sin(theta)
+        def local(r,side,z):
+            return (x*r-y*side, y*r+x*side, z)
+        for level,z in enumerate(trim['relay_levels_mm']):
+            axis = _frame_point(p,ring,node,z)
+            r = hypot(*axis[:2])
+            tip, half = r+trim['tray_projection_mm'], trim['tray_width_mm']/2
+            label = f'relay_{node:02d}_{level}'
+            tray = [local(d,w,0)[:2] for d,w in
+                    ((r-220,-half),(tip,-half),(tip,half),(r-220,half))]
+            parts.append(_loft('structure',label+'_tray',[_section(z-180,tray),_section(z,tray)],
+                               STEEL,'relay_platform',frame_node=node,level_mm=z))
+            parts.append(_beam('structure',label+'_stay',_frame_point(p,ring,node,z-1600),
+                               local(tip-200,0,z-90),90,SHADOW,'relay_stay'))
+            # Rounded covers on shallow horizontal axes. Flat radial end
+            # planes keep their polygonal sections valid for the STEP loft.
+            radius = trim['radome_radius_mm']
+            cover = [[local(d,k*radius*cos(2*pi*j/16),z+radius-25+k*radius*sin(2*pi*j/16))
+                      for j in range(16)] for d,k in ((r+620,.86),(r+920,1.),(tip-100,1.),(tip,.93))]
+            parts.append(_loft3d('structure',label+'_cover',cover,WHITE,'relay_radome',
+                                 frame_node=node,level_mm=z))
+    return parts
+
+
+def _exterior_details(p,ring):
+    """Inclined soffit supports, crown louvres and mast inspection galleries."""
+    parts = _shaft_equipment(p,ring)
+    deck, hall = _deck_config(p), _galleria_config(p)
+    for name,z,r,crown_lo,crown_hi,crown_r in (
+        ('deck',deck['bottom_mm'],deck['bottom_radius_mm'],deck['crown_bottom_mm'],
+         deck['crown_top_mm'],deck['crown_radius_mm']),
+        ('galleria',*hall['body_radius_controls_mm'][0],hall['facade_top_mm'],
+         hall['crown_top_mm'],hall['crown_radius_mm']),
+    ):
+        for i in range(24):
+            a = pi/2+2*pi*i/24
+            # The skirt is mounted outboard of each existing chord.
+            anchor = _frame_point(p,ring,i,z-5500)
+            end = ((r-60)*cos(a),(r-60)*sin(a),z+180)
+            parts.append(_tube('structure',f'{name}_soffit_strut_{i:02d}',anchor,end,
+                               680,28,WHITE,'soffit_strut',frame_node=i))
+            parts.append(_loft('decks',f'tembo_{name}_crown_louvre_{i:02d}',
+                [_section(h,_sector(crown_r-60,crown_r+175,a-.011,a+.011)) for h in (crown_lo,crown_hi)],
+                STEEL,'crown_louvre'))
+    for h in (hall['start_mm'],hall['facade_top_mm']-200):
+        r = _gallery_body_radius(hall,h)
+        parts.extend(_annulus('decks',f'tembo_galleria_fascia_h{h}',r-200,r+160,h-225,h+90,
+                              WHITE,'gallery_trim',n=48))
+    # A projecting access rim terminates the wider body below the slender mast.
+    for z,rin,rout,color in ((497000,3000,10500,STEEL),(497900,10200,10500,SHADOW)):
+        parts.extend(_annulus('antenna',f'gain_interface_{z}',rin,rout,z-180,z,
+                              color,'interface_rim',n=24))
+    for i in range(24):
+        angle = 2*pi*i/24
+        x,y = 10350*cos(angle),10350*sin(angle)
+        parts.append(_beam('antenna',f'gain_interface_post_{i:02d}',(x,y,496900),(x,y,497850),
+                           65,WHITE,'interface_post'))
+    return parts
+
+
 def _tembo_deck(p,ring):
     c=_deck_config(p);parts=[];n=int(c['panels']);bottom=c['bottom_mm'];skin=c['skin_mm']
+    trim=p['detail'].get('exterior')
+    glass_color=p['detail']['deck_appearance'].get('glass_color',GLASS)
     floors=p.get('detail',{}).get('tembo_floors_mm',[340000,345000,350000])
     parts.extend(_shell('decks','tembo_deck_apron',[(bottom,c['bottom_radius_mm']),
                          (c['facade_bottom_mm'],_deck_radius(c,c['facade_bottom_mm']))],skin,WHITE,'deck_apron',n=n))
@@ -538,19 +656,22 @@ def _tembo_deck(p,ring):
             a,b=2*pi*(i+.018)/n,2*pi*(i+.982)/n
             parts.append(_loft('decks',f'tembo_deck_glazing_{zone}_{i:02d}',
                                [_section(z,_sector(_deck_radius(c,z)-c['glass_mm'],_deck_radius(c,z),a,b)) for z in (za,zb)],
-                               GLASS,'glazing',finish='glass',thickness_mm=c['glass_mm'],facade_angle_deg=c['facade_angle_deg'],
-                               facade_band='lower_service' if zone==0 else 'public_floor_glazing'))
+                               glass_color,'glazing',finish='glass',thickness_mm=c['glass_mm'],facade_angle_deg=c['facade_angle_deg'],
+                               facade_band='lower_service' if za<floors[0] else 'public_floor_glazing'))
         cursor=zb
-    for i in range(n):
-        a=2*pi*i/n
-        parts.append(_beam('decks',f'tembo_deck_mullion_{i:02d}',
-                           (_deck_radius(c,c['facade_bottom_mm'])*cos(a),_deck_radius(c,c['facade_bottom_mm'])*sin(a),c['facade_bottom_mm']),
-                           (_deck_radius(c,c['facade_top_mm'])*cos(a),_deck_radius(c,c['facade_top_mm'])*sin(a),c['facade_top_mm']),
-                           75,WHITE,'window_frame'))
     opaque=[list(v) for v in c['opaque_stations_mm']]
     opaque[0]=[c['facade_top_mm'],_deck_radius(c,c['facade_top_mm'])]
-    parts.extend(_shell('decks','tembo_deck_equipment_apron',opaque,skin,WHITE,'deck_equipment_enclosure',n=n,
-                         scope=c['appearance_scope']))
+    if trim:
+        parts.extend(_deck_cladding(c,trim,opaque))
+    else:
+        for i in range(n):
+            a=2*pi*i/n
+            parts.append(_beam('decks',f'tembo_deck_mullion_{i:02d}',
+                               (_deck_radius(c,c['facade_bottom_mm'])*cos(a),_deck_radius(c,c['facade_bottom_mm'])*sin(a),c['facade_bottom_mm']),
+                               (_deck_radius(c,c['facade_top_mm'])*cos(a),_deck_radius(c,c['facade_top_mm'])*sin(a),c['facade_top_mm']),
+                               75,WHITE,'window_frame'))
+        parts.extend(_shell('decks','tembo_deck_equipment_apron',opaque,skin,WHITE,'deck_equipment_enclosure',n=n,
+                             scope=c['appearance_scope']))
     roof=c['roof_level_mm']
     parts.extend(_annulus('decks','tembo_deck_roof',c['floor_inner_radius_mm'],c['roof_radius_mm'],
                           roof-c['roof_thickness_mm'],roof,WHITE,'deck_roof',n=n,roof_level_mm=roof))
@@ -592,6 +713,8 @@ def _gallery_route(c):
 
 def _tembo_galleria(p,ring):
     c=_galleria_config(p);parts=[];start,end=c['start_mm'],c['end_mm'];segments=int(c['segments'])
+    trim=p['detail'].get('exterior')
+    glass_color=p['detail']['deck_appearance'].get('glass_color',GLASS)
     thick=c['floor_thickness_mm'];width=c['clear_width_mm'];height=c['tube_height_mm']
     skin=c['skin_mm'];glass=c['glass_mm'];first,last,span=_gallery_route(c);facade_top=c['facade_top_mm']
     body=c['body_radius_controls_mm'];facade_n=48
@@ -610,8 +733,12 @@ def _tembo_galleria(p,ring):
             if za<start or zb>facade_top or any(lo<=za and zb<=hi for lo,hi in openings):continue
             parts.append(_loft('decks',f'tembo_galleria_inner_hall_glazing_{i:02d}_{zone}',
                                [_section(z,_sector(_gallery_body_radius(c,z)-glass,_gallery_body_radius(c,z),a,b)) for z in (za,zb)],
-                               GLASS,'glazing',finish='glass',thickness_mm=glass,
+                               glass_color,'glazing',finish='glass',thickness_mm=glass,
                                gallery_surface='inverted_cone_hall',entrance_bay=bool(openings)))
+        if trim and not openings:
+            parts.append(_beam('decks',f'tembo_galleria_mullion_{i:02d}',
+                *[(_gallery_body_radius(c,z)*cos(a),_gallery_body_radius(c,z)*sin(a),z)
+                  for z in (start,facade_top)],72,STEEL,'window_frame'))
     for floor,z in enumerate((start,end)):
         parts.extend(_annulus('decks',f'tembo_galleria_landing_floor_{floor}',c['floor_inner_radius_mm'],
                               _gallery_body_radius(c,z),z-thick,z,'#D6DBD8','deck_floor',n=facade_n,floor_level_mm=z))
@@ -643,7 +770,11 @@ def _tembo_galleria(p,ring):
             parts.append(_loft3d('decks',f'tembo_galleria_arch_glazing_{i:02d}_{panel}',sections,
                                  GLASS,'glazing',finish='glass',thickness_mm=glass,
                                  gallery_surface='arched_roof',segment=i,arch_panel=panel))
-        if i%2==0 or i==segments-1:
+        if trim:
+            parts.append(_loft3d('decks',f'tembo_galleria_fascia_{i:02d}',
+                [_gallery_section(angle,z,r-80,r+110,-thick-240,30)
+                 for angle,z,r in ((a,za,oa),(b,zb,ob))],SHADOW,'galleria_fascia',segment=i))
+        if trim or i%2==0 or i==segments-1:
             for panel,(aa,bb) in enumerate(zip(pa,pa[1:])):
                 parts.append(_beam('decks',f'tembo_galleria_rib_{i:02d}_arch_{panel}',
                                    ((ia+aa[0])*cos(a),(ia+aa[0])*sin(a),za+aa[1]),
@@ -656,6 +787,18 @@ def _tembo_galleria(p,ring):
                                WHITE,'galleria_support',attachment_points=[anchor,target],target_segment=i,frame_node=node))
     for floor,(t,z) in enumerate(((0.,start),(1.,end))):
         theta,_,inner,outer=at(t)
+        if trim:
+            # Close the cut ends of the glazed tube. The side portals to
+            # the hall stay clear, as does the full sloping walkway.
+            profile=tube_profile(z,inner)
+            for j,((r,h),(r2,h2)) in enumerate(zip(profile,profile[1:])):
+                if h2<=h:continue
+                parts.append(_loft3d('decks',f'tembo_galleria_end_glazing_{floor}_{j}',
+                    [[(rad*cos(theta)-off*sin(theta),rad*sin(theta)+off*cos(theta),z+dz)
+                      for rad,dz in ((_gallery_body_radius(c,z+h),h),(inner+r,h),
+                                     (inner+r2,h2),(_gallery_body_radius(c,z+h2),h2))]
+                     for off in (-glass/2,glass/2)],glass_color,'glazing',finish='glass',
+                    gallery_surface='tube_end',thickness_mm=glass))
         parts.append(_loft('decks',f'tembo_galleria_access_pad_{floor}',
                            [_section(h,_sector(_gallery_body_radius(c,z)-500,outer,theta-.08,theta+.08)) for h in (z-thick,z)],
                            '#D6DBD8','galleria_access',floor_level_mm=z))
@@ -820,4 +963,5 @@ def component_specs(p,ring):
         return rings[z]
     body=_body(p,cached_ring)
     return (_base(p,cached_ring)+body+_base_wing_frame(p,cached_ring,body)+_core(p)+_tembo_deck(p,cached_ring)
-            +_tembo_galleria(p,cached_ring)+_antenna(p,cached_ring)+_obstruction_lights(p,cached_ring))
+            +_tembo_galleria(p,cached_ring)+_antenna(p,cached_ring)+_obstruction_lights(p,cached_ring)
+            +(_exterior_details(p,cached_ring) if 'exterior' in p['detail'] else []))

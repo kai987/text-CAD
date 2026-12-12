@@ -117,7 +117,7 @@ test('transparent, emissive, shader, hidden, lens, glazing, array and morph sour
   pair('glazing', structure, node => { node.userData.landmarkRole = 'glazing'; });
   pair('array', core, node => { node.material = [node.material]; });
   pair('morph', core, node => { node.geometry.morphAttributes.position = [node.geometry.getAttribute('position').clone()]; });
-  pair('excluded_group', decks);
+  pair('small_unbatched_pair', decks);
   const hiddenParent = f.group('structure:hidden_parent', structure); hiddenParent.visible = false;
   pair('ancestor_hidden', hiddenParent);
   pair('self_hidden', structure, node => { node.visible = false; });
@@ -130,7 +130,7 @@ test('transparent, emissive, shader, hidden, lens, glazing, array and morph sour
   }
 });
 
-test('metadata lighting, group picking and all eight camera bounds remain native after batching', t => {
+test('metadata lighting, group picking and all camera bounds remain native after batching', t => {
   const f = fixture(t), groups = Object.fromEntries(['base', 'structure', 'core', 'decks', 'antenna'].map(name => [name, f.group(name)]));
   f.box(groups.base, 'base:floor', [0, -1, 0]);
   for (let index = 0; index < 4; index++) f.box(groups.structure, `structure:brace_${index}`, [index * 3, 20, 0]);

@@ -43,8 +43,10 @@ export function landmarkLocalLightLayout(id: LandmarkId): readonly LandmarkLocal
   });
   return [...lights,
     { kind: 'point', channel: 'entry', color: '#d5f2ff', intensity: 1000, distance: 40, position: [0, 4.5, 20.5] },
-    { kind: 'point', channel: 'decks', color: '#b4e8ff', intensity: 2500, distance: 60, position: [0, 341, 21] },
-    { kind: 'point', channel: 'decks', color: '#c7edff', intensity: 1800, distance: 45, position: [0, 447, 13] },
+    // Model diffuse interior light at each axis. Near-glass point sources
+    // create implausibly bright patches on the sloping window bands.
+    { kind: 'point', channel: 'decks', color: '#b4e8ff', intensity: 480, distance: 38, position: [0, 347, 0] },
+    { kind: 'point', channel: 'decks', color: '#c7edff', intensity: 260, distance: 29, position: [0, 449, 0] },
   ];
 }
 
@@ -62,6 +64,8 @@ export function landmarkLightRole(name: string, metadataRole?: unknown): LightRo
   if (explicit === 'obstruction_light_lens' || lower.includes('obstruction_light_lens')) return 'obstruction-lens';
   if (explicit === 'light_lens' || lower.includes('light_lens')) return 'warm-lens';
   if (explicit === 'glazing' || lower.includes('glazing')) {
+    // Four adjacent facets form one curved window along the continuous ramp.
+    if (lower.includes('tembo_galleria_arch_glazing_')) return 'lit-window';
     let hash = 0;
     for (const letter of lower) hash = (Math.imul(hash, 31) + letter.charCodeAt(0)) | 0;
     return (hash >>> 0) % 3 === 0 ? 'lit-window' : 'unlit';
@@ -107,7 +111,9 @@ export function bindLandmarkMaterialLighting(root: Object3D, id: LandmarkId): La
           material.emissive.set(id === 'tokyo-tower' ? '#ffb064' : '#b4e8ff'); material.emissiveIntensity = 1.7;
           if (id === 'tokyo-tower') stats.warmFixtures++; else stats.coolFixtures++;
         } else {
-          material.emissive.set(id === 'tokyo-tower' ? '#ffd6a0' : '#c7edff'); material.emissiveIntensity = .22; stats.litWindows++;
+          material.emissive.set(id === 'tokyo-tower' ? '#ffd6a0' : '#c7edff');
+          material.emissiveIntensity = id === 'tokyo-tower' ? .22 : .15;
+          stats.litWindows++;
         }
       }
       return stats;

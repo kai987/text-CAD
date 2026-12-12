@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "tokyo-skytree",
-  "revision": "LANDMARK-R05",
+  "revision": "LANDMARK-R06",
   "units": "mm",
   "names": {
     "zh": "东京晴空塔",
@@ -12,7 +12,7 @@
   "height_mm": 634000,
   "parameters": {
     "file_stem": "tokyo_skytree",
-    "revision": "LANDMARK-R05",
+    "revision": "LANDMARK-R06",
     "names": {
       "zh": "东京晴空塔",
       "ja": "東京スカイツリー",
@@ -225,16 +225,12 @@
         "facade_top_mm": 355000.0,
         "facade_glass_zones_mm": [
           [
-            335000.0,
-            337200.0
-          ],
-          [
             340000.0,
-            342400.0
+            342600.0
           ],
           [
             345000.0,
-            347400.0
+            347600.0
           ],
           [
             350000.0,
@@ -247,8 +243,28 @@
             25222.0
           ],
           [
-            369000.0,
-            29000.0
+            365500.0,
+            28800.0
+          ],
+          [
+            366200.0,
+            28400.0
+          ],
+          [
+            368000.0,
+            28400.0
+          ],
+          [
+            368200.0,
+            27700.0
+          ],
+          [
+            369200.0,
+            27700.0
+          ],
+          [
+            369400.0,
+            28900.0
           ],
           [
             371000.0,
@@ -262,12 +278,12 @@
         "crown_top_mm": 375000.0,
         "crown_radius_mm": 16000.0,
         "bottom_mm": 333000.0,
-        "bottom_radius_mm": 16500.0,
+        "bottom_radius_mm": 17800.0,
         "skin_mm": 180.0,
         "glass_mm": 80.0,
         "panels": 48,
         "floor_inner_radius_mm": 6000.0,
-        "appearance_scope": "71 degree outward glazing and approximate 47 m diameter at H350 follow designer controls; the designer describes the upper mouth as approximately 60 m. Opaque-band/crown sections remain image-based estimates, with published rooftop H375. The low service glazing strip is not a fourth public floor."
+        "appearance_scope": "Three public window courses at 71 degrees. The service skirt, folded eaves, reveal and panel divisions are fitted from photos."
       },
       "galleria": {
         "start_mm": 445000.0,
@@ -330,7 +346,43 @@
         "scope": "Eleven controller lenses retained at illustrative exposed supports; not an obstruction-lighting compliance layout."
       },
       "deck_appearance": {
-        "glass_alpha": 0.58
+        "glass_alpha": 0.82,
+        "glass_color": "#254356"
+      },
+      "exterior": {
+        "fins_per_bay": 3,
+        "fin_width_mm": 105.0,
+        "fin_depth_mm": 175.0,
+        "cladding_joints_mm": [
+          358500.0,
+          362000.0
+        ],
+        "machine_levels_mm": [
+          150000.0,
+          250000.0,
+          315000.0
+        ],
+        "machine_height_mm": 6200.0,
+        "relay_axes": [
+          2,
+          6,
+          10,
+          14,
+          18,
+          22
+        ],
+        "relay_levels_mm": [
+          400000.0,
+          405000.0,
+          410000.0,
+          415000.0,
+          420000.0,
+          425000.0
+        ],
+        "tray_projection_mm": 2300.0,
+        "tray_width_mm": 3500.0,
+        "radome_radius_mm": 1340.0,
+        "scope": "Machine-room datum references from Kikukawa. Equipment banks, platforms, radomes, riser casing, ribs and supports are illustrative."
       }
     },
     "profile": [
@@ -357,7 +409,7 @@
         "id": "tembo_deck",
         "level_mm": 350000,
         "bottom_mm": 333000.0,
-        "glass_bottom_mm": 335000.0,
+        "glass_bottom_mm": 340000.0,
         "top_mm": 375000,
         "radius_mm": 23500,
         "radius_scope": "Approximate H350 reference, not maximum equipment-envelope radius."
@@ -394,7 +446,7 @@
         "ja": "塔体・トラス",
         "en": "Tower frame"
       },
-      "component_count": 5153
+      "component_count": 5345
     },
     {
       "id": "core",
@@ -404,7 +456,7 @@
         "ja": "中央コア・シャフト",
         "en": "Central core and shafts"
       },
-      "component_count": 68
+      "component_count": 92
     },
     {
       "id": "decks",
@@ -414,7 +466,7 @@
         "ja": "展望施設",
         "en": "Observation decks"
       },
-      "component_count": 1510
+      "component_count": 2073
     },
     {
       "id": "antenna",
@@ -424,10 +476,10 @@
         "ja": "アンテナ・塔頂",
         "en": "Antenna and spire"
       },
-      "component_count": 882
+      "component_count": 954
     }
   ],
-  "component_count": 7649,
+  "component_count": 8500,
   "assumptions": [
     {
       "zh": "R05沿用R04公开控制值：634m总高、约68m地面正三角形、315m处约32m直径和495m处约18m直径。上段为直锥，下段分别拟合与其相切的角部反り及面中むくり圆弧；为满足这些圆整控制值，拟合半径并不等于发表的4520m/最大5950m。24点截面之间的引导线、局部截面及连接为外观近似，不是原设计坐标、测绘CAD或施工图。",
@@ -670,6 +722,25 @@
       },
       "reference_notes": "Published concrete cylinder dimensions inform the visible core. Model joints, guide frames and spatial representation are schematic; no damping behaviour or structural capacity is simulated.",
       "checked_on": "2026-10-30"
+    },
+    {
+      "title": "Kikukawa Kogyo | Tokyo Skytree, aluminium soffits and Galleria panels",
+      "url": "https://www.kikukawa.com/en/product/tokyo-skytree/",
+      "confirmed_values_mm": {
+        "machine_room_levels": [
+          150000,
+          250000,
+          315000
+        ]
+      },
+      "reference_notes": "Installed soffit panels and radial frames. The number of bays is a visual fit.",
+      "checked_on": "2026-10-30"
+    },
+    {
+      "title": "Tembo Deck exterior photograph | Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_(1).JPG",
+      "reference_notes": "Three window courses, narrow ribs, recessed roof belt and splayed supports.",
+      "checked_on": "2026-10-30"
     }
   ],
   "coordinates": {
@@ -708,12 +779,12 @@
   },
   "saved_step": {
     "valid": true,
-    "solids": 7649,
+    "solids": 8500,
     "ground_datum_mm": 0
   },
   "glb_export": {
-    "named_mesh_nodes": 7649,
-    "all_nodes": 7655,
+    "named_mesh_nodes": 8500,
+    "all_nodes": 8506,
     "groups": [
       "base",
       "structure",
@@ -727,19 +798,19 @@
   "source_sha256": {
     "src/lib/tower_geometry.py": "89c1840b33e814703e5bf54c51a1cf0025e1062e88e8367ccead7ede67b24a5e",
     "src/lib/tower_parameters.py": "92b813a50eaca7a0bf73998c40e6673159eb4486432af7de200f196f50d1d5fe",
-    "src/lib/skytree_parameters.py": "999e7837f61fa9c93f42910cb0253b32c5d7c14ce73af53d3d20b3efe58ec990",
-    "src/lib/skytree_detail.py": "03181ffd2216fd3f41a3154de7d0a44d570fb26d79d3430b80f614a4b279bbdd",
+    "src/lib/skytree_parameters.py": "206d3c25a0d4b4899866d3fea1778fe492c7213956fe8f686b68983fa2c43b64",
+    "src/lib/skytree_detail.py": "4e9599c34c2859f77076ca1fdbe98b9e2c89d34116203c5adc3a974cce813136",
     "src/lib/skytree_outline.py": "b1ea8dc15ad51db400a3d6897517e128ea9013fddf9ce4e618e8be4e8972cf46",
     "src/towers_3d.py": "ab87174444cc55c2a146600a7cdb43fc7167da7e83b4b393bdfe5e90e9d16c56"
   },
   "artifacts": {
     "STEP/tokyo_skytree.step": {
-      "bytes": 172528537,
-      "sha256": "8352335a32f5e71146f7f3d7126d858bed8fb5fd0197dc7cb97528864111e923"
+      "bytes": 202426993,
+      "sha256": "f77cf4849931b91061fdac8b6018f1f3da57ad7425fdec742d56e3da37000b64"
     },
     "GLB/tokyo_skytree.glb": {
-      "bytes": 68335172,
-      "sha256": "9c112c4c171bf77b4cdd819b9478346da0ba222a0d0056a4b85dafe4d098b6c4"
+      "bytes": 71171080,
+      "sha256": "0a2496d0de80c24752412f443a930e9d481af551ad0d14eac4060b5898415ab7"
     }
   }
 }

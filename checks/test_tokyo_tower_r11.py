@@ -11,6 +11,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from checks.skytree_r05_baseline import replay_skytree_r05
 from checks.tokyo_tower_r10_baseline import R10_BASELINE, TOKYO_R10_PARAMETERS, TOKYO_R10_SPEC_SHA256_BY_NAME
 from checks.test_tokyo_tower_r10 import r10_reference_specs,r10_reference_parameters,r10_reference_node_catalog
 from checks.test_tokyo_tower_r09 import piece_vertices,polygon_area_3d,dot,sub
@@ -201,10 +202,10 @@ class TokyoTowerR11Tests(unittest.TestCase):
         equipment=[p for p in self.parts if p['name'].startswith('structure:upper_equipment_')]
         self.assertEqual((len(nodes),len(equipment)),(296,111))
         for part in nodes+equipment:self.assertEqual(part,self.old_by[part['name']])
-        sky=component_specs('tokyo-skytree')
+        controls, sky = replay_skytree_r05()
         self.assertEqual(len(sky),7649)
         self.assertEqual(geometry_fingerprint(sky),R10_BASELINE['skytree_specs_sha256'])
-        self.assertEqual(geometry_fingerprint(TOWERS['tokyo-skytree']),R10_BASELINE['skytree_parameters_sha256'])
+        self.assertEqual(geometry_fingerprint(controls),R10_BASELINE['skytree_parameters_sha256'])
 
     def test_the_20_node_catalogs_keep_dimensions_and_resolve_114m_references_to_the_correct_corner(self):
         old=r10_reference_node_catalog();current=geometry_manifest('tokyo-tower')['steel_nodes']

@@ -45,7 +45,7 @@ test('Tokyo R12 catalog follows the integrated lower-frame manifest independentl
   assert.equal(model.revision, tokyo.revision);
   assert.equal(model.loadingPreview.revision, tokyo.revision);
   assert.ok(model.loadingPreview.svg.includes('data-revision="LANDMARK-R12"'));
-  assert.equal(skytree.revision, 'LANDMARK-R05');
+  assert.equal(skytree.revision, 'LANDMARK-R06');
 });
 
 test('model GL controls and official visitor levels remain separate when manifests change', () => {

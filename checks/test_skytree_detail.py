@@ -1,4 +1,4 @@
-"""Geometry regressions for source-guided R05 Skytree appearance primitives."""
+"""Geometry regressions for source-guided R06 Skytree appearance primitives."""
 from __future__ import annotations
 from collections import Counter
 from math import atan2, cos, dist, hypot, isfinite, pi, sin, sqrt
@@ -247,8 +247,35 @@ class SkytreeDetailTests(unittest.TestCase):
         self.assertEqual({p['floor_level_mm'] for p in floors},{340000,345000,350000})
         floor350=[p for p in floors if p['floor_level_mm']==350000]
         self.assertAlmostEqual(max(hypot(*v) for p in floor350 for s in p['sections'] for v in s['points'])*2,47000)
-        self.assertTrue(any(p.get('facade_band')=='lower_service' for p in glass))
+        self.assertEqual(Counter(part['sections'][0]['z'] for part in glass),
+                         {z: self.deck['panels'] for z in (340000,345000,350000)})
+        self.assertTrue(all(p['facade_band']=='public_floor_glazing' for p in glass))
         self.assertNotIn(335000,{p['floor_level_mm'] for p in floors})
+
+    def test_r06_preserves_the_original_frame_spire_base_and_concrete_column(self):
+        from checks.skytree_r05_baseline import replay_skytree_r05
+        controls, old = replay_skytree_r05()
+        self.assertEqual(self.p['revision'], 'LANDMARK-R06')
+        self.assertEqual(self.p['profile'], controls['profile'])
+        for part in old:
+            if part['group'] != 'decks':
+                self.assertEqual(self.by[part['name']], part, part['name'])
+
+    def test_cladding_gallery_and_relay_repetitions_follow_their_controls(self):
+        trim = self.p['detail']['exterior']
+        ribs = [p for p in self.parts if p['name'].startswith('decks:tembo_deck_mullion_')]
+        self.assertEqual(len(ribs), self.deck['panels'] * trim['fins_per_bay'])
+        self.assertTrue(all(p['sections'][-1]['z'] > self.deck['facade_top_mm'] for p in ribs))
+        self.assertEqual({p['level_mm'] for p in self.parts if p['role']=='machine_screen'},
+                         {150000,250000,315000})
+        for role in ('relay_radome', 'relay_platform'):
+            self.assertEqual(Counter((p['frame_node'], p['level_mm']) for p in self.parts if p['role']==role),
+                             Counter((n,z) for n in trim['relay_axes'] for z in trim['relay_levels_mm']))
+        fascia = [p for p in self.parts if p['role']=='galleria_fascia']
+        self.assertEqual(len(fascia), self.hall['segments'])
+        for a,b in zip(fascia,fascia[1:]):
+            self.assertEqual(a['sections'][-1],b['sections'][0])
+        self.assertEqual(len([p for p in self.parts if p.get('gallery_surface')=='tube_end']),6)
 
     def test_main_deck_opaque_roof_and_crown_have_separate_375m_mass(self):
         enclosures=[p for p in self.parts if p.get('role')=='deck_equipment_enclosure']
@@ -426,6 +453,14 @@ class SkytreeNativeContactTests(unittest.TestCase):
         body=next(p['name'] for p in self.parts if p.get('body_node')==0 and p.get('role')=='kanae_chord'
                   and p['sections'][0]['z']<=333100<=p['sections'][-1]['z'])
         self.contact('decks:tembo_deck_apron_connector_00',body)
+
+    def test_fittings_meet_their_actual_cad_hosts(self):
+        self.contact('structure:relay_02_0_cover', 'structure:relay_02_0_tray')
+        self.contact('structure:relay_02_0_stay', 'structure:relay_02_0_tray')
+        self.contact('decks:tembo_deck_mullion_001','decks:tembo_deck_equipment_skin_00')
+        self.contact('decks:tembo_galleria_fascia_00','decks:tembo_galleria_ramp_00')
+        self.contact('structure:deck_soffit_strut_00','decks:tembo_deck_apron_12')
+        self.contact('antenna:gain_interface_post_00','antenna:gain_interface_497900_00')
 
     def test_every_roof_lamp_has_positive_overlap_with_its_actual_mount_and_lens(self):
         for lens in self.parts:

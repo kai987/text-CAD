@@ -49,6 +49,8 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.gitignore
+            /.gitattributes
             /requirements.txt
             /rust/spatial-core/
             /src/

@@ -24,14 +24,8 @@ jobs:
       groups: ${{ steps.catalog.outputs.groups }}
       lfs-key: ${{ steps.catalog.outputs.lfs-key }}
     steps:
+      # LFS scans the complete Git tree, including small non-pointer blobs.
       - uses: actions/checkout@v7
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.gitattributes
-            /STEP/*.step
-            /src/cad_pipeline.py
-            /src/cad_release.py
       - name: Read the authoritative validation catalog
         id: catalog
         shell: bash
@@ -196,7 +190,9 @@ jobs:
       - name: Fetch native reference for the desktop download test
         if: matrix.project == 'desktop'
         working-directory: .
-        run: git lfs install --local && git lfs pull --include=STEP/seto_ohashi.step
+        shell: bash
+        # Expand just this pointer without scanning the sparse Git tree.
+        run: git show HEAD:STEP/seto_ohashi.step | git lfs smudge STEP/seto_ohashi.step > STEP/seto_ohashi.step
       - uses: actions/setup-node@v7
         with: *node
       - run: npm ci

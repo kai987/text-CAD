@@ -51,7 +51,7 @@ def geometry_source_paths(tower_id):
             'src/lib/tokyo_tower_parameters.py', 'src/lib/tokyo_tower_detail.py',
             'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_equipment.py',
             'src/lib/tokyo_tower_builtup.py', 'src/lib/tokyo_tower_integrated.py',
-            'src/lib/tokyo_tower_grid.py',
+            'src/lib/tokyo_tower_grid.py', 'src/lib/tokyo_tower_envelope.py',
         ],
         'tokyo-skytree': [
             'src/lib/skytree_parameters.py', 'src/lib/skytree_detail.py',
@@ -144,7 +144,9 @@ def _tokyo_specs():
     from .tokyo_tower_integrated import refine_integrated
     from .tokyo_tower_grid import refine_grid
     p=TOWERS['tokyo-tower']
-    return refine_grid(p,refine_integrated(p,refine_built_up(p,refine_steel(p,_tokyo_base_specs()))))
+    from .tokyo_tower_envelope import refine_envelope
+    parts = refine_grid(p,refine_integrated(p,refine_built_up(p,refine_steel(p,_tokyo_base_specs()))))
+    return refine_envelope(p, parts, _tower_paint)
 
 
 def _skytree_specs():
@@ -194,6 +196,11 @@ def geometry_manifest(tower_id):
              'checked_on':'2026-11-04',
              'reference_notes':'Engineer-authored first-hand observations and photographs show angle/channel/plate assemblies with rectangular and triangular open webs. Observations are not original fabrication drawings; hidden sections and dimensions are unverified.'},
         ])
+        assumptions.append({
+            'zh':'R12参考照片细化入口、升降机围护、楼梯支撑、主展望台下部设备层和屋顶机柜、特别展望台深色檐口与上部白色支架。尺寸、颜色及设备位置为外观近似，未实测。以下为历次修改记录。',
+            'ja':'R12では写真を参考に入口、昇降路の外装、階段支持材、メインデッキ下の設備層と屋上機器、トップデッキの濃色の縁と上部の白い架構を追加。寸法、色、設備配置は未実測の外観近似です。以下は改訂履歴です。',
+            'en':'R12 adds the entrance screen, lift enclosure, stair supports, red service storey and rooftop cabinets at the Main Deck, and a dark rim and white framing above the Top Deck. Sizes, finishes and equipment layout are visual estimates from photographs. Earlier entries describe historical revisions.',
+        })
         assumptions.append({
             'zh':'R11将模型GL80–120m主展望台下方的旧整面大X和密集横圈，改为与GL40–80m下段一致的四列交叉格网、横带及竖材。新分带80/93/106/120m、杆件和短接件为照片引导的演示假设，不是原设计的逐杆复原。保留R10整体主脚、拱架与真实开孔，保留上方轮廓、展望台、核心、楼梯和天线。既有节点局部形状不变，其相关构件引用映射到实际存在的连接件。以下R10及更早记录作为历史。',
             'ja':'R11はモデルGL80–120mの主展望施設下にある旧一面大形X・細かい水平環を、GL40–80m下段と同じ四列の交差格子・横帯・縦材へ置換します。80/93/106/120mの分帯、部材と短い接合材は写真に基づくモデル仮定で、原設計の全材配置の復元ではありません。R10の一体主脚・アーチと実開口、上部輪郭・展望施設・コア・階段・アンテナを保持します。既存接合部の局部形状は保ち、関連材の参照を実在する新接合材へ対応させます。以下のR10以前は履歴です。',

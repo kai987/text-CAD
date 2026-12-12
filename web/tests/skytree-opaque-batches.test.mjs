@@ -225,3 +225,26 @@ test('Tokyo batches ordinary frame members while connection picking and micro vi
   assert.deepEqual(accepted.map(node => node.visible), [true, true]);
   assert.equal(excluded[1].visible, false, 'disposing the batching must not undo micro-detail state');
 });
+
+test('Tokyo entrance, decks and antenna keep separate pick targets when trim is batched', t => {
+  const f = fixture(t);
+  const parents = ['base', 'decks', 'antenna'].map(name => f.group(name));
+  for (const parent of parents) {
+    for (let i = 0; i < 6; i++) f.box(parent, `${parent.name}:trim_${i}`, [i * 3, 2, 0]);
+  }
+  const pane = f.box(parents[1], 'decks:main_glazing_0', [0, 5, 0], { role: 'glazing' });
+  const beacon = f.box(parents[2], 'antenna:obstruction_light_lens_0', [0, 6, 0], { role: 'obstruction_light_lens' });
+  const controller = batchSkytreeOpaque(f.root, 'tokyo-tower');
+  t.after(() => controller.dispose());
+  assert.equal(controller.sourceMeshes, 18);
+  assert.equal(controller.drawBatches, 3);
+  assert.ok(pane.visible && beacon.visible);
+  for (const batch of proxies(f.root)) {
+    const parent = batch.parent;
+    assert.equal(landmarkGroupForName(batch.name), parent.name);
+    parent.visible = false;
+    assert.ok(!isObjectVisible(batch));
+    assert.equal(proxies(f.root).filter(isObjectVisible).length, 2);
+    parent.visible = true;
+  }
+});

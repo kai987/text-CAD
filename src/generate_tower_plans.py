@@ -187,20 +187,17 @@ class TowerDrawing:
         self.paper_text('公表値を参照 / 未測量・未計算 / NOT FOR CONSTRUCTION', (16,16), 2.6)
         self.paper_poly([(250,38),(401,38),(401,253),(250,253)], True, width=.2)
         self.paper_poly([(250,16),(401,16),(401,33),(250,33)], True, width=.2)
-        drawing_date='2026-11-04' if self.tower_id=='tokyo-tower' else '2026-10-30'
+        drawing_date='2026-12-12' if self.tower_id=='tokyo-tower' else '2026-10-30'
         self.paper_text(f'text-CAD | {self.revision} | {drawing_date}', (256,25), 2.7)
         self.paper_text('モデル寸法と図面の対応', (257,244), 3.5)
         deck_names = DECK_LABELS[self.tower_id]
         if self.tower_id == 'tokyo-tower' and self.view == 'elevation':
             floor_levels=self.parameters['detail']['main_floor_levels_mm']
             notes = [
-                (232, '01 公式案内: メイン150 m / トップ250 m'),
-                (225, f'施工GL: 主床 {floor_levels[0]:,.0f}/{floor_levels[1]:,.0f}・H23屋根 {self.parameters["deck_levels_mm"][1]:,.0f} mm'),
-                (218, '公式案内値との換算・完成面実測ではない。'),
-                (211, 'JAEE歴史H13 29×24 m：独立平面を別記。'),
-                (204, '現外装との対応未確認。部材・接合は仮定。'),
-                (198, '02 メインデッキ付近 / 1:300'),
-                (132, 'JAEE復刻p97 Fig.3：H11 27×27 / H12 28×28 m'),
+                (237, '01 公式案内: メイン150 m / トップ250 m'),
+                (231, '公式案内値との換算・完成面実測ではない。'),
+                (225, '02 メインデッキ付近 / 1:300'),
+                (131, 'JAEE復刻p97 Fig.3：H11 27×27 / H12 28×28 m'),
                 (125, '03 円形展望台・H24 / 1:400'),
                 (58, 'H23屋根GL223,550 / 円径13,000'),
                 (51, 'SG外周補強 / ST支柱□450'),
@@ -208,6 +205,9 @@ class TowerDrawing:
             ]
             for y, note in notes:
                 self.paper_text(note, (257, y), 2.5 if y >= 198 else 2.1)
+            self.paper_text(f'施工GL: 主床 {floor_levels[0]:,.0f}/{floor_levels[1]:,.0f}・H23屋根 {self.parameters["deck_levels_mm"][1]:,.0f} mm', (320,237), 2.5)
+            self.paper_text('JAEE歴史H13 29×24 m：独立平面を別記。', (320,231), 2.5)
+            self.paper_text('現外装との対応未確認。部材・接合は仮定。', (320,225), 2.5)
             self.paper_text('04 SG・ST / 1:1250', (334,125),2.1)
             self.labels += ['メインデッキ付近','円形展望台・H24','SG・ST','施工GL',
                             '独立平面','公式案内値との換算・完成面実測ではない。']
@@ -229,11 +229,11 @@ class TowerDrawing:
                 '公式案内値との換算・完成面実測ではない。',
                 '塔脚基準軸線間80,000 mmは図1参照。',
                 '床・外形の現況対応、部材・接合は仮定。',
-                'R11主脚・アーチは一体の組立材。',
+                '主脚・アーチは一体の組立材。',
                 'GL80–120m：下方と同じ4列の交差格子。',
                 '断面・板厚・割付は写真近似、未実測。',
                 '上部輪郭GL130,000–223,550は局所平滑近似。',
-                '足元建物の外形・階高・外装もモデル仮定。',
+                'R12 昇降路外装・設備層・屋上機器は近似。',
                 '', '03 座標とデータ',
                 'CADモデル空間は実寸1:1、単位mm。',
                 '平面はX/Y、立面はX/Zの正投影。',
@@ -757,7 +757,10 @@ def _add_component_detail(drawing,ident,bounds,scale,center,prefix,levels=None):
 
 def add_main_deck_detail(drawing):
     p=TOWERS['tokyo-tower']
-    _add_component_detail(drawing,'main_deck',[257,139,394,195],300,[0,p['deck_levels_mm'][0]],
+    # Include the machinery skirt and roof plant without changing 1:300.
+    # The two historical floors straddle the new detail centre.
+    centre = sum(p['detail']['main_floor_levels_mm']) / 2
+    _add_component_detail(drawing,'main_deck',[257,136,394,220],300,[0,centre],
                           'decks:main_',p['detail']['main_floor_levels_mm'])
 
 

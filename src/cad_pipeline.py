@@ -373,7 +373,7 @@ def dependency_sources(root: Path, model: str, *, commands=None) -> set[str]:
     pending = [(shlex.split(command)[0], False) for command in roots]
     visited = set()
     excluded = ({'src/lib/skytree_detail.py', 'src/lib/skytree_outline.py', 'src/lib/skytree_parameters.py'} if model == 'tokyo-tower'
-                else {'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_parameters.py'} if model == 'tokyo-skytree'
+                else {'src/lib/tokyo_tower_envelope.py', 'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_parameters.py'} if model == 'tokyo-skytree'
                 else set())
     if model == 'apartment' and commands is not None:
         # The full apartment CLI delegates only its 2D outputs to this module.

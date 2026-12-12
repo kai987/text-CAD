@@ -8,7 +8,7 @@ import { bindLandmarkMaterialLighting, landmarkLightRole, landmarkLocalLightLayo
 import { batchLandmarkStairs } from '../src/landmark-stair-batches.ts';
 import { landmarkCloseupBounds, landmarkMainDeckBounds, landmarkGridTransitionBounds } from '../src/landmark-camera-bounds.ts';
 import { bindLandmarkSteelDetails, readLandmarkSteelNodes } from '../src/landmark-steel-nodes.ts';
-import { initialLandmarkView, isLandmarkId, landmarkCameraOptions, landmarkCameras, landmarkCopy, landmarkDetailCameras, landmarkDownloadFiles, landmarkGroupForName, landmarkGroupIds, landmarkIds, landmarkModels, landmarkUrl, landmarkViews } from '../src/landmark-copy.ts';
+import { initialLandmarkCamera, initialLandmarkView, isLandmarkId, landmarkCameraOptions, landmarkCameras, landmarkCopy, landmarkDetailCameras, landmarkDownloadFiles, landmarkGroupForName, landmarkGroupIds, landmarkIds, landmarkModels, landmarkUrl, landmarkViews } from '../src/landmark-copy.ts';
 
 test('landmark navigation accepts only catalog IDs and keeps the hosting base and day/night choice', () => {
   for (const base of ['http://127.0.0.1:4199/text-CAD/', 'https://kai987.github.io/text-CAD/', 'https://example.chatgpt.site/']) {
@@ -26,6 +26,10 @@ test('landmark navigation accepts only catalog IDs and keeps the hosting base an
   assert.equal(initialLandmarkView('?view=1f'), 'plan');
   assert.equal(initialLandmarkView('?view=2f'), 'plan');
   assert.equal(initialLandmarkView('?view=unknown'), '3d');
+  assert.equal(initialLandmarkCamera('tokyo-tower', '?camera=foot-town'), 'foot-town');
+  assert.equal(initialLandmarkCamera('tokyo-skytree', '?camera=foot-town'), 'iso');
+  assert.equal(initialLandmarkCamera('tokyo-tower', '?camera=steel-node'), 'iso');
+  assert.equal(initialLandmarkCamera('tokyo-tower', '?camera=unknown'), 'iso');
 });
 
 test('landmark controls and downloads have complete Chinese, Japanese and English copy', () => {
@@ -52,20 +56,20 @@ test('landmark controls and downloads have complete Chinese, Japanese and Englis
   assert.equal(landmarkGroupForName('TokyoTower'), null);
   assert.equal(landmarkGroupForName('substructure'), null);
   assert.deepEqual(landmarkCameraOptions('tokyo-skytree'), [...landmarkCameras, 'base', 'tembo-deck', 'tembo-galleria', 'spire']);
-  assert.deepEqual(landmarkCameraOptions('tokyo-tower'), [...landmarkCameras, 'base', 'grid-transition', 'main-deck', 'top-deck', 'spire']);
+  assert.deepEqual(landmarkCameraOptions('tokyo-tower'), [...landmarkCameras, 'base', 'foot-town', 'grid-transition', 'main-deck', 'top-deck', 'spire']);
   assert.equal(landmarkDownloadFiles('tokyo-tower').length, 7);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').length, 7);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').some(file => file.id === 'steelNodes'), false);
   assert.equal(landmarkDownloadFiles('tokyo-skytree').find(file => file.id === 'structureZones').path,'DXF/tokyo_skytree_structure_zones.dxf');
   assert.equal(landmarkModels['tokyo-skytree'].revision, 'LANDMARK-R05');
-  assert.equal(landmarkModels['tokyo-tower'].revision, 'LANDMARK-R11');
+  assert.equal(landmarkModels['tokyo-tower'].revision, 'LANDMARK-R12');
   assert.match(landmarkModels['tokyo-tower'].assumptionNotes.en, /JAEE 1962.*H11.*27 m square.*H12.*28 m square.*H23.*13 m diameter circle/);
   assert.match(landmarkModels['tokyo-tower'].assumptionNotes.en, /historical 29 × 24 m H13 plan.*separately.*use and mapping.*current envelope.*unverified/);
   assert.match(landmarkModels['tokyo-tower'].assumptionNotes.en, /retrofit appearance.*shell thickness.*glazing divisions.*display approximations/);
   const tokyoNotes = landmarkModels['tokyo-tower'].assumptionNotes;
-  assert.match(tokyoNotes.zh, /^R11.*GL80–120m.*40–80m.*四列.*80m.*连续/);
-  assert.match(tokyoNotes.ja, /^R11.*GL80–120m.*40–80m.*4列.*80m.*連続/);
-  assert.match(tokyoNotes.en, /^R11.*GL80–120 m.*40–80 m.*four-column.*continuity.*80 m/);
+  assert.match(tokyoNotes.zh, /^R12.*GL80–120m.*40–80m.*四列.*80m.*连续/);
+  assert.match(tokyoNotes.ja, /^R12.*GL80–120m.*40–80m.*4列.*80m.*連続/);
+  assert.match(tokyoNotes.en, /^R12.*GL80–120 m.*40–80 m.*four-column.*continuity.*80 m/);
   assert.match(tokyoNotes.zh, /R10.*每根主脚.*每道拱架.*一套整体组合构件.*薄板.*大开口.*真实透空.*四根小透空梁/);
   assert.match(tokyoNotes.ja, /R10.*各主脚.*各アーチ.*一つの全体組立材.*薄い板材.*大きな開口.*実際の開口.*4本の小さな透空梁/);
   assert.match(tokyoNotes.en, /R10.*each primary leg.*each arch.*one overall built-up assembly.*thin plates.*large openings.*real openings.*four miniature perforated beams/);
@@ -203,16 +207,27 @@ for (const id of landmarkIds) {
         assert.equal(details.apply(camera, 'off').visibleMicroMeshes, 0);
       } finally { details.dispose(); }
       const mainDeck = landmarkMainDeckBounds(nodes);
-      assert.ok(mainDeck && mainDeck.min.y > 110 && mainDeck.max.y < 145,
+      const skirt = new Box3().setFromObject(nodes.get('decks:main_skirt_0'));
+      assert.ok(mainDeck && mainDeck.containsBox(skirt) && Math.abs(mainDeck.min.y + 2 - skirt.min.y) < .01
+        && mainDeck.max.y < 145,
         'the interpreted GL120/125m main-deck close-up must not include GL223.55m top-deck parts');
       const regions = landmarkCloseupBounds(id, nodes, bounds);
+      const entrance = regions.get('foot-town');
+      assert.ok(entrance && entrance.containsBox(new Box3().setFromObject(nodes.get('base:entry_screen'))));
+      assert.ok(entrance.max.y < 25, 'the entrance view excludes the lift tower');
+      for (const [role, expected] of [['head_frame', 40], ['equipment_enclosure', 4], ['lift_screen', 92],
+        ['plant_grille', 20], ['shadow_rim', 48], ['entry_screen', 1], ['riser_frame', 160]]) {
+        const parts = [...nodes.values()].filter(node => node.isMesh && node.userData.landmarkRole === role);
+        assert.equal(parts.length, expected, role);
+        assert.ok(parts.every(part => part.geometry.getAttribute('position').count > 0), role);
+      }
       const topDeck = regions.get('top-deck'), spire = regions.get('spire');
       const namedBounds = prefix => {
         const region = new Box3();
         for (const [name, node] of nodes) if (node.isMesh && name.startsWith(prefix)) region.expandByObject(node);
         return region.expandByScalar(2);
       };
-      for (const [region, prefix] of [[topDeck, 'decks:top_'], [spire, 'antenna:']]) {
+      for (const [region, prefix] of [[topDeck, 'decks:top_'], [spire, 'antenna:'], [mainDeck, 'decks:main_']]) {
         const actual = namedBounds(prefix);
         assert.ok(region && region.min.distanceTo(actual.min) < 1e-6 && region.max.distanceTo(actual.max) < 1e-6,
           `${prefix}: close-up must retain the complete physical CAD range`);

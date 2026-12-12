@@ -16,7 +16,7 @@
 | 2LDK公寓 · A01 | 外轮廓7,800 × 8,400 mm。两间卧室、LDK、厨卫与阳台 | [DXF](DXF/apartment_2ldk_plan.dxf) · [STEP](STEP/apartment_2ldk.step) · [GLB](GLB/apartment_2ldk.glb) |
 | 近郊河流 · RIVER-R01 | 南北投影长度180,000 mm、宽80,000 mm。护岸、步道、人行桥、树木、长椅与照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 濑户大桥双桥 · BRIDGE-R05 | 北、南备赞濑户大桥。悬索区长度1,538/1,648 m，主跨990/1,100 m；参考实景的公铁双层桥面与四座门型主塔。24辆车、4艘横穿桥下的游船、两列四节电车及波纹海面；修正锚碇通廊及按实景对齐的主塔横撑、三单元塔柱；共用锚碇收腰、端面凹槽与混凝土接缝 | [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [横断面DXF](DXF/seto_ohashi_section.dxf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [来源与假设](docs/seto_ohashi_R05.md) |
-| 东京地标 · 东京塔 R11 / 晴空塔 R05 | 东京塔333 m、展望台150/250 m；晴空塔634 m、展望台350/450 m。参考外观模型 | [东京塔STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [晴空塔STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [晴空塔R05与来源](docs/tokyo_skytree_R05.md) · [地标总览](docs/tokyo_landmarks_R01.md) |
+| 东京地标 · 东京塔 R12 / 晴空塔 R05 | 东京塔333 m、展望台150/250 m；晴空塔634 m、展望台350/450 m。参考外观模型 | [东京塔STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [晴空塔STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [晴空塔R05与来源](docs/tokyo_skytree_R05.md) · [地标总览](docs/tokyo_landmarks_R01.md) |
 
 查看器支持中、日、英三种语言，提供构件选择和显隐、水平剖切、家具、昼夜与照明、浅色和深色主题。住宅还可比较东京、大阪、京都、名古屋及W造、轻钢S造、RC造的概念方案。CAD使用毫米，GLB使用米、Y轴向上。DXF保留可编辑文字和尺寸，SVG和PDF用于查看与打印。
 
@@ -91,7 +91,9 @@ CADGEN_DAEMON=0 .venv/bin/python src/cad_pipeline.py --regenerate
 
 晴空塔 [R05 圆管外周与塔脚格构修正](docs/tokyo_skytree_R05.md) 将外周水平材独立为中空圆管，保留内侧环桁架与放射连接的方管（RHS），并在三面补充宽翼格构，保留中央尖拱开口。杆件圆截面与塔身平面分别处理：约68m底部三角形仍在315m过渡至约32m圆形，上部保留直锥。R04的展望台、回廊、分段天线及TMD外形继续使用；宽翼分格、节点和未公开尺寸仍是照片引导的拟合，未进行结构计算。具名部件数量、保存资产版本及哈希见[清单](output/review/tokyo_skytree_manifest.json)；[R04](docs/tokyo_skytree_R04.md)保留为历史说明。
 
-东京塔当前 [R11 主展望台下方面格网衔接](docs/tokyo_tower_R11.md) 将模型GL80–120m区段续接为与40–80m相同的四列网格，替换旧整面大X与过密短横杆，并在80m边界对齐节点。必要的114m模型支承独立保留；R10整体主脚、拱架和展望台等既有控制继续使用。新增三语“80 m 格网衔接”正面近景，直接查看实际上下网格。分格、截面和接合仍为演示假设，具名部件数以[当前清单](output/review/tokyo_tower_manifest.json)为准。[R10](docs/tokyo_tower_R10.md)、[R09](docs/tokyo_tower_R09.md)及更早说明保留为历史。
+东京塔 [R12 外观细化](docs/tokyo_tower_R12.md) 增加入口格栅、升降机围护、红色设备层和屋顶机柜，优化展望台窗框与冬季暖色夜景。选择“入口近景”“主展望台”或“特别展望台”查看。新增细部尺寸按照片估算。
+
+[R11 主展望台下方面格网衔接](docs/tokyo_tower_R11.md) 将模型GL80–120m区段续接为与40–80m相同的四列网格，替换旧整面大X与过密短横杆，并在80m边界对齐节点。必要的114m模型支承独立保留；R10整体主脚、拱架和展望台等既有控制继续使用。新增三语“80 m 格网衔接”正面近景，直接查看实际上下网格。分格、截面和接合仍为演示假设，具名部件数以[当前清单](output/review/tokyo_tower_manifest.json)为准。[R10](docs/tokyo_tower_R10.md)、[R09](docs/tokyo_tower_R09.md)及更早说明保留为历史。
 
 <details>
 <summary>模型详细说明、改订历史与Rust开发步骤</summary>

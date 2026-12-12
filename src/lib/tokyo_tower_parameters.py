@@ -5,7 +5,7 @@ default object; callers can safely copy or adjust a returned parameter set.
 """
 
 
-def parameters():
+def r11_parameters():
     """Return an independent copy of the recorded parameter values."""
     return {
         'file_stem': 'tokyo_tower',
@@ -473,3 +473,31 @@ def parameters():
                                                   'appearance study does not reconstruct every original or later '
                                                   'connection or certify present-day structural capacity.'}]
     }
+
+
+def parameters():
+    """R12 photo fits in millimetres, distinct from published reference levels."""
+    model = r11_parameters()
+    model['revision'] = 'LANDMARK-R12'
+    model['detail']['photo_envelope'] = {
+        'lift_screen_half_mm': 2650.,
+        'upper_cage_half_mm': 2390.,
+        'skirt_half_width_mm': 9740.,
+        'skirt_height_mm': 8850.,
+        'head_frame_half_mm': 2100.,
+        'main_bar_radius_mm': 63.,
+        'top_bar_radius_mm': 46.,
+        'entrance_screen_half_mm': 9300.,
+    }
+    model['source_references'].extend([
+        {'title': '東京タワー公式・オープンエア外階段', 'checked_on': '2026-12-12',
+         'url': 'https://www.tokyotower.co.jp/plan/open_air_stair/',
+         'reference_notes': 'Outdoor stair from FootTown roof to Main Deck. Screen bays and landing supports are visual fits.'},
+        {'title': '東京タワー・芝公園駅周辺の写真', 'checked_on': '2026-12-12',
+         'url': 'https://townphoto.net/tokyo/tower.html',
+         'reference_notes': 'FootTown pale screen and entrance canopy, photo tow36. Facade reference only.'},
+        {'title': '東京タワー・メインデッキ外観写真', 'checked_on': '2026-12-12',
+         'url': 'https://tokyo-park.net/wp-content/uploads/Tokyo-Tower9-1.jpg',
+         'reference_notes': 'Red recessed storey, projecting frames, monitor windows and roof cabinets. No surveyed dimensions.'},
+    ])
+    return model

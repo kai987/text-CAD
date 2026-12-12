@@ -8,16 +8,16 @@
     375000
   ],
   "source_sha256": {
-    "src/lib/tower_geometry.py": "2ff17702a99cda44b0dd873457d20be11ccb60027068bc96df4731dd22f077f9",
+    "src/lib/tower_geometry.py": "89c1840b33e814703e5bf54c51a1cf0025e1062e88e8367ccead7ede67b24a5e",
     "src/lib/tower_parameters.py": "92b813a50eaca7a0bf73998c40e6673159eb4486432af7de200f196f50d1d5fe",
     "src/lib/skytree_parameters.py": "999e7837f61fa9c93f42910cb0253b32c5d7c14ce73af53d3d20b3efe58ec990",
     "src/lib/skytree_detail.py": "03181ffd2216fd3f41a3154de7d0a44d570fb26d79d3430b80f614a4b279bbdd",
     "src/lib/skytree_outline.py": "b1ea8dc15ad51db400a3d6897517e128ea9013fddf9ce4e618e8be4e8972cf46",
-    "src/generate_tower_plans.py": "b2bd584a6f4c12115f46f706f92e7a07c1e5624faf8c79a01bbf811968734420"
+    "src/generate_tower_plans.py": "f895a8ea7e2dcb35e0d8c05970c82201273a35c3acc661a209fbf7debb410123"
   },
   "artifacts": {
     "DXF/tokyo_skytree_plan.dxf": {
-      "sha256": "1ab511c464a6d1ebce0d30e93894accc37e9408beb7151b106182b763a323c9d",
+      "sha256": "58f6ada9080c240173cdefa5df78401a9ab10467e854b798a26b1e2d08f1f969",
       "bytes": 3811258
     },
     "output/svg/tokyo_skytree_plan.svg": {
@@ -25,7 +25,7 @@
       "bytes": 1675308
     },
     "DXF/tokyo_skytree_elevation.dxf": {
-      "sha256": "2f0a24ddf9751d40bfa690dc81d26e470cf8d225218a0d9928f43f5e0ca674b2",
+      "sha256": "25cd1a0734813491c64f706f902224ef0966fd6dc2051c9b30095043a95377c7",
       "bytes": 29973000
     },
     "output/svg/tokyo_skytree_elevation.svg": {
@@ -33,7 +33,7 @@
       "bytes": 18120063
     },
     "DXF/tokyo_skytree_structure_zones.dxf": {
-      "sha256": "3c3aa59c7fcf62364186fc905156c7f0c7b4a6c8b736ecb5cc2c424ac0bfd6d1",
+      "sha256": "dc09b15cd79b28331e29040e7204eb1d0082d08f13508620c322c0a4e54882db",
       "bytes": 3276534
     },
     "output/svg/tokyo_skytree_structure_zones.svg": {

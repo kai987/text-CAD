@@ -22,7 +22,7 @@ async function landmark(page: Page, model = 'tokyo-tower', query = '') {
 test('Tokyo Tower cameras, visibility, trilingual copy and night lighting', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const canvas = await landmark(page);
-  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R11');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R12');
   await page.getByRole('button', { name: 'Front', exact: true }).click();
   await expect(canvas).toHaveAttribute('data-camera-view', 'front');
   await expect(canvas).toHaveScreenshot('tokyo-front.png');
@@ -45,10 +45,21 @@ test('Tokyo Tower cameras, visibility, trilingual copy and night lighting', asyn
   expect(errors).toEqual([]);
 });
 
-test('Tokyo Tower R11 built-up steel close-up', async ({ page }) => {
+test('Tokyo Tower R12 entrance screen and main deck service galleries', async ({ page }) => {
+  const canvas = await landmark(page, 'tokyo-tower', '&camera=foot-town');
+  await expect(canvas).toHaveAttribute('data-camera-view', 'foot-town');
+  await expect(page.getByRole('button', { name: 'FootTown', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(canvas).toHaveScreenshot('tokyo-foot-town.png');
+  await page.getByRole('button', { name: 'Main deck', exact: true }).click();
+  await expect(canvas).toHaveAttribute('data-camera-view', 'main-deck');
+  await expect(page).toHaveURL(/camera=main-deck/);
+  await expect(canvas).toHaveScreenshot('tokyo-main-deck.png');
+});
+
+test('Tokyo Tower R12 built-up steel close-up', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const canvas = await landmark(page);
-  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R11');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R12');
   await page.getByLabel('Connection', { exact: true }).selectOption('TT-N05');
   const previousFrames = Number(await canvas.getAttribute('data-rendered-frames'));
   await page.getByRole('button', { name: 'View connection close-up', exact: true }).click();
@@ -62,10 +73,10 @@ test('Tokyo Tower R11 built-up steel close-up', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Tokyo Tower R11 whole leg and arch assemblies remain visible at the base', async ({ page }) => {
+test('Tokyo Tower R12 whole leg and arch assemblies remain visible at the base', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const canvas = await landmark(page);
-  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R11');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R12');
   const previousFrames = Number(await canvas.getAttribute('data-rendered-frames'));
   await page.getByRole('button', { name: 'Tower base', exact: true }).click();
   await canvas.scrollIntoViewIfNeeded();
@@ -78,10 +89,10 @@ test('Tokyo Tower R11 whole leg and arch assemblies remain visible at the base',
   expect(errors).toEqual([]);
 });
 
-test('Tokyo Tower R11 80 m grid transition stays continuous in front close-up', async ({ page }) => {
+test('Tokyo Tower R12 80 m grid transition stays continuous in front close-up', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const canvas = await landmark(page);
-  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R11');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R12');
   const previousFrames = Number(await canvas.getAttribute('data-rendered-frames'));
   await page.getByRole('button', { name: '80 m grid transition', exact: true }).click();
   await canvas.scrollIntoViewIfNeeded();
@@ -145,7 +156,7 @@ test('local photo overlay aligns and exports pinned comparison conditions', asyn
   const pending = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save comparison settings', exact: true }).click();
   const download = await pending, path = await download.path(); expect(path).not.toBeNull();
   const record = JSON.parse(await readFile(path!, 'utf8'));
-  expect(record.model).toBe('tokyo-tower'); expect(record.revision).toBe('LANDMARK-R11');
+  expect(record.model).toBe('tokyo-tower'); expect(record.revision).toBe('LANDMARK-R12');
   expect(record.reference.sha256).toBe(createHash('sha256').update(screenshot).digest('hex'));
   expect(record.alignment.x).toBe(1); expect(record.camera.pose).toBeTruthy();
   expect(record.controls.model_gl_levels_mm).toEqual([125000, 223550]);

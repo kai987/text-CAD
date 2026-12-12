@@ -19,6 +19,37 @@
 .landmark-viewer-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .landmark-viewer-panel .viewer-toolbar { flex-wrap: wrap; flex-basis: auto; min-height: 76px; padding-block: 12px; gap: 12px; }
 .landmark-viewer-panel .toolbar-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+/* The ten Tokyo presets share one desktop row. Keep the four orientation
+   views together above the six detail views on a phone. */
+.landmark-viewer-panel .landmark-cameras[data-model="tokyo-tower"] {
+  gap: 6px;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.landmark-cameras[data-model="tokyo-tower"] button {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+}
+@media (max-width: 1200px) {
+  .landmark-viewer-panel .landmark-cameras[data-model="tokyo-tower"] {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    flex-basis: 100%;
+  }
+  .landmark-cameras[data-model="tokyo-tower"] button {
+    padding-inline: 4px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 580px) {
+  .landmark-viewer-panel .landmark-cameras[data-model="tokyo-tower"] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .landmark-cameras[data-model="tokyo-tower"] button { grid-column: span 4; }
+  .landmark-cameras[data-model="tokyo-tower"] button:nth-child(-n+4) { grid-column: span 3; }
+}
 .landmark-canvas { position: relative; flex: 1; min-height: 400px; background: var(--canvas-bg); overflow: hidden; }
 .landmark-canvas canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .landmark-loading-preview { position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; opacity: .28; pointer-events: none; }

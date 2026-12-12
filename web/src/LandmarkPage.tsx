@@ -8,7 +8,7 @@ import { isThemePreference } from './theme-preferences';
 import { initialSceneLighting, saveSceneLighting, sceneLightingUrl } from './scene-lighting-settings';
 import { riverCopy, residentialUrl, riverUrl } from './river-copy';
 import { bridgeCopy, bridgeUrl } from './bridge-copy';
-import { initialLandmarkView, isLandmarkId, landmarkCameraOptions, landmarkCopy, landmarkDownloadFiles, landmarkGroupIds, landmarkIds, landmarkModels, landmarkUrl, landmarkViews } from './landmark-copy';
+import { initialLandmarkCamera, initialLandmarkView, isLandmarkId, landmarkCameraOptions, landmarkCopy, landmarkDownloadFiles, landmarkGroupIds, landmarkIds, landmarkModels, landmarkUrl, landmarkViews } from './landmark-copy';
 import type { LandmarkCamera, LandmarkGroupId, LandmarkId, LandmarkView } from './landmark-copy';
 import type { LandmarkViewer } from './landmark-viewer';
 import type { LandmarkSteelNode, SteelMicroMode } from './landmark-steel-nodes';
@@ -82,7 +82,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
   const [preload, setPreload] = useState(page !== 'files');
   const [visibility, setVisibility] = useState(allVisible);
   const [selection, setSelection] = useState<LandmarkGroupId | null>(null);
-  const [camera, setCamera] = useState<LandmarkCamera>('iso');
+  const [camera, setCamera] = useState<LandmarkCamera>(() => initialLandmarkCamera(model, location.search));
   const [steelNodes, setSteelNodes] = useState<readonly LandmarkSteelNode[]>([]);
   const [steelNode, setSteelNode] = useState('');
   const [steelMicro, setSteelMicro] = useState<SteelMicroMode>('auto');
@@ -94,8 +94,8 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
   const [progress, setProgress] = useState<ModelProgress | null>(null); const [attempt, setAttempt] = useState(0);
   const [manifest, setManifest] = useState<ArtifactManifest | null>(null);
   const host = useRef<HTMLDivElement | null>(null); const viewer = useRef<LandmarkViewer | null>(null);
-  const live = useRef({ theme, name, visibility, night: lighting.environment === 'night', steelMicro });
-  live.current = { theme, name, visibility, night: lighting.environment === 'night', steelMicro };
+  const live = useRef({ theme, name, visibility, night: lighting.environment === 'night', steelMicro, camera });
+  live.current = { theme, name, visibility, night: lighting.environment === 'night', steelMicro, camera };
   useEffect(() => {
     document.title = `${name} · text-CAD`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', copy.description);
@@ -105,6 +105,12 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
     history.replaceState(null, '', sceneLightingUrl(location.href, lighting));
   }, [lighting]);
   useEffect(() => {
+    const url = new URL(location.href);
+    if (page === '3d' && camera !== 'iso' && camera !== 'steel-node') url.searchParams.set('camera', camera);
+    else url.searchParams.delete('camera');
+    if (url.href !== location.href) history.replaceState(null, '', url.href);
+  }, [camera, page]);
+  useEffect(() => {
     if (!preload) return;
     let active = true; setPhase('loading'); setProgress(null); setModelError(null); setSteelNodes([]);
     void import('./landmark-viewer').then(({ createLandmarkViewer }) => {
@@ -112,7 +118,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
       const current = live.current;
       const instance = createLandmarkViewer(host.current, model, {
         opaqueBatching: new URLSearchParams(location.search).get('renderBatching') !== 'off',
-        theme: current.theme, night: current.night, label: current.name,
+        theme: current.theme, night: current.night, label: current.name, initialCamera: current.camera,
         onReady: () => { if (active) setPhase('ready'); }, onError: error => { if (active) { setModelError(error); setPhase('error'); } },
         onProgress: value => { if (active) setProgress(value); }, onSelection: value => { if (active) setSelection(value); },
         onSteelNodes: value => { if (active) { setSteelNodes(value); setSteelNode(previous => value.some(node => node.id === previous) ? previous : value[0]?.id ?? ''); } },
@@ -200,7 +206,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
           <p className="landmark-assumption">{'assumptionNotes' in metadata ? metadata.assumptionNotes[locale] : copy.note}</p>
         </aside>
         <section className="landmark-viewer-panel" aria-label={name}>
-          <div className="viewer-toolbar"><h1>{name}</h1><div className="toolbar-actions landmark-cameras">{landmarkCameraOptions(model).map(value => <button key={value}
+          <div className="viewer-toolbar"><h1>{name}</h1><div className="toolbar-actions landmark-cameras" data-model={model}>{landmarkCameraOptions(model).map(value => <button key={value}
             className="outline-button" aria-pressed={camera === value} disabled={!ready} onClick={() => { setCamera(value); viewer.current?.camera(value); }}>{copy.views[value]}</button>)}</div></div>
           <div className="landmark-canvas" ref={host}>
             {phase === 'loading' ? <img className="landmark-loading-preview" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(metadata.loadingPreview.svg)}`} alt="" aria-hidden="true" /> : null}

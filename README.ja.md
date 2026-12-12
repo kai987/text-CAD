@@ -14,7 +14,7 @@
 | 2LDK住戸 · A01 | 外形7,800 × 8,400 mm。2寝室、LDK、水回り、バルコニー | [DXF](DXF/apartment_2ldk_plan.dxf) · [STEP](STEP/apartment_2ldk.step) · [GLB](GLB/apartment_2ldk.glb) |
 | 近郊河川 · RIVER-R01 | 南北投影延長180,000 mm、幅80,000 mm。護岸、歩道、人道橋、樹木、ベンチ、照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 瀬戸大橋の連続2橋 · BRIDGE-R05 | 北・南備讃瀬戸大橋。吊橋区間1,538/1,648 m、中央支間990/1,100 m。実景を参考にした道路・鉄道併用の2層構造と4主塔。車両24台・橋下を横断する船4隻・4両編成2列車・波紋海面。通廊と実景に合わせた主塔横構・3セル塔柱、共用アンカレイジの収束部・端面くぼみ・打継ぎを修正 | [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [断面DXF](DXF/seto_ohashi_section.dxf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [出典と仮定](docs/seto_ohashi_R05.md) |
-| 東京のランドマーク · 東京タワー R11 / スカイツリー R05 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR05・出典](docs/tokyo_skytree_R05.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
+| 東京のランドマーク · 東京タワー R12 / スカイツリー R05 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR05・出典](docs/tokyo_skytree_R05.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
 
 ビューアーは日本語・中国語・英語に対応し、部材の選択・表示切替、水平断面、家具、昼夜・照明、ライト／ダークテーマを操作できます。住宅では東京・大阪・京都・名古屋とW造・軽量S造・RC造の概念案も比較できます。CADの単位はmm、GLBはm・Y-upです。DXFの文字と寸法は編集可能で、閲覧・印刷用にSVGとPDFも用意しています。
 
@@ -91,7 +91,9 @@ CADGEN_DAEMON=0 .venv/bin/python src/cad_pipeline.py --regenerate
 
 スカイツリーの [R05 円管外周・塔脚格構修正](docs/tokyo_skytree_R05.md) は外周水平材を中空円管として独立させ、内側リングトラスと放射方向の連結に角管（RHS）を残します。三面に幅広い格構翼を補い、中央の尖頭アーチ開口を保持します。部材の円形断面と塔体平面は別に扱い、約68mの基部三角形から315mの直径約32mの円形、上部の直線テーパーを継承します。R04の展望施設・分節アンテナ・TMD外形を保ち、翼の割付・接合・非公開寸法は写真に基づく近似です。構造計算は実施していません。部品数・保存物の改訂・ハッシュは[マニフェスト](output/review/tokyo_skytree_manifest.json)を参照し、[R04](docs/tokyo_skytree_R04.md)は履歴として残します。
 
-東京タワーの現行 [R11 メインデッキ下の面格構接続](docs/tokyo_tower_R11.md) は、モデルGL80–120mを下方40–80mと同じ4列格構につなぎ、面全体の大きなX材と密な短い水平材を置き換えます。80m境界の節点をそろえ、114m付近の必要なモデル支持材を別に残します。R10の主脚・アーチの全体組立材と展望施設などの制御を継承し、3言語の「80 m 格構の接続部」正面近景で実際の上下格構を確認できます。割付・断面・接合は表示用の仮定で、部品数は[現行マニフェスト](output/review/tokyo_tower_manifest.json)を参照してください。[R10](docs/tokyo_tower_R10.md)・[R09](docs/tokyo_tower_R09.md)以前の説明は履歴です。
+東京タワー [R12 外観の詳細](docs/tokyo_tower_R12.md) では入口、昇降路、赤い設備層、屋上機器と窓枠を精細化し、冬の暖色照明を表現しました。「フットタウン」「メインデッキ」「トップデッキ」で確認できます。追加した細部の寸法は写真に基づく推定です。
+
+[R11 メインデッキ下の面格構接続](docs/tokyo_tower_R11.md) は、モデルGL80–120mを下方40–80mと同じ4列格構につなぎ、面全体の大きなX材と密な短い水平材を置き換えます。80m境界の節点をそろえ、114m付近の必要なモデル支持材を別に残します。R10の主脚・アーチの全体組立材と展望施設などの制御を継承し、3言語の「80 m 格構の接続部」正面近景で実際の上下格構を確認できます。割付・断面・接合は表示用の仮定で、部品数は[現行マニフェスト](output/review/tokyo_tower_manifest.json)を参照してください。[R10](docs/tokyo_tower_R10.md)・[R09](docs/tokyo_tower_R09.md)以前の説明は履歴です。
 
 <details>
 <summary>モデルの詳細仕様・改訂履歴・Rustの開発手順</summary>

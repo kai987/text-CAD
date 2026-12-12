@@ -103,6 +103,64 @@ class TokyoTowerDetailTests(unittest.TestCase):
         cls.parameters=TOWERS['tokyo-tower']
         cls.specs=component_specs('tokyo-tower')
 
+    def test_r12_retains_earlier_geometry_except_for_the_documented_finishes_and_frames(self):
+        from lib.tokyo_tower_grid import refine_grid
+        from lib.tokyo_tower_parameters import r11_parameters
+        from checks.test_tokyo_tower_r10 import r10_reference_specs
+        original = refine_grid(r11_parameters(), r10_reference_specs())
+        self.assertEqual(geometry_fingerprint(original),
+                         '089fd1f6ca98bf93cfdc75cbddeb9182477a0419c4455d2e308e2f399d3ed403')
+        current = {part['name']:part for part in self.specs}
+        for before in original:
+            name = before['name']
+            after = current[name]
+            if name.startswith(('decks:main_mullion_', 'decks:top_mullion_')):
+                self.assertEqual(dict(after, radius=before['radius']), before)
+                self.assertGreater(after['radius'], before['radius'])
+            elif name.startswith(('decks:main_transom_', 'decks:top_transom_')):
+                self.assertEqual(dict(after, sections=before['sections']), before)
+                for a, b in zip(before['sections'], after['sections']):
+                    self.assertEqual(a['z'], b['z'])
+                    self.assertGreater(dist(b['points'][0], [0,0]), dist(a['points'][0], [0,0]))
+            elif name.startswith(('base:foot_town_upper_cladding_', 'antenna:digital_rail_')):
+                self.assertEqual(dict(after, color=before['color']), before)
+            else:
+                self.assertEqual(after, before, name)
+
+    def test_envelope_clears_the_route_and_uses_actual_deck_and_landing_datums(self):
+        by = {part['name']:part for part in self.specs}
+        detail = self.parameters['detail']
+        x0, y0, _, x1, y1, _ = detail['external_stair_bounds_mm']
+        for side in range(4):
+            screen = [part for part in self.specs if part['name'].startswith(f'core:lift_screen_{side}_')]
+            self.assertEqual(len(screen), 23)
+            self.assertEqual(screen[0]['sections'][0]['z'], detail['foot_town_roof_mm'])
+            for a, b in zip(screen,screen[1:]):
+                self.assertEqual(a['sections'][1], b['sections'][0])
+            self.assertLess(max(horizontal_bounds(panel)[2] for panel in screen), x0)
+            skirt = by[f'decks:main_skirt_{side}']
+            self.assertEqual(maximum_z(skirt), by['decks:main_reference_floor_1_west']['bounds'][2])
+            a,b,c,d = horizontal_bounds(skirt)
+            self.assertTrue(c<x0 or a>x1 or d<y0 or b>y1)
+        self.assertEqual(sum(p.get('role')=='shadow_rim' for p in self.specs),48)
+        self.assertEqual(sum(p.get('role')=='platform_knee' for p in self.specs),12)
+        for index in range(12):
+            knee=by[f'decks:top_radial_knee_{index//3}_{index%3}']
+            self.assertEqual(knee['start'][2], self.parameters['deck_specs'][1]['top_mm'])
+            self.assertLess(knee['end'][2],detail['deck_appearance']['top_service_platform_mm'])
+        self.assertEqual(by['base:entry_screen']['bounds'][2],by['base:foot_town_entry_canopy']['bounds'][5])
+
+    def test_unusable_envelope_settings_fail_before_export(self):
+        from copy import deepcopy
+        from lib.tokyo_tower_envelope import refine_envelope
+        for key, value in [('skirt_half_width_mm',9200),('skirt_height_mm',2000),
+                           ('lift_screen_half_mm',4800),('head_frame_half_mm',inf),
+                           ('main_bar_radius_mm',True),('upper_cage_half_mm',0)]:
+            p = deepcopy(self.parameters)
+            p['detail']['photo_envelope'][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                refine_envelope(p, [], None)
+
     def test_catalog_is_named_bounded_and_separate_from_skytree(self):
         names=[part['name'] for part in self.specs]
         self.assertEqual(len(set(names)),len(names))
@@ -110,7 +168,7 @@ class TokyoTowerDetailTests(unittest.TestCase):
         self.assertLessEqual(len(names),6500)
         self.assertEqual(set(part['group'] for part in self.specs),set(GROUPS))
         self.assertTrue(all(name.startswith(part['group']+':') for name,part in zip(names,self.specs)))
-        self.assertEqual(revision_for('tokyo-tower'),'LANDMARK-R11')
+        self.assertEqual(revision_for('tokyo-tower'),'LANDMARK-R12')
         self.assertEqual(revision_for('tokyo-skytree'),'LANDMARK-R05')
         self.assertNotEqual(component_specs('tokyo-skytree'), self.specs)
         self.assertEqual(geometry_source_paths('tokyo-skytree'),['src/lib/tower_geometry.py','src/lib/tower_parameters.py','src/lib/skytree_parameters.py','src/lib/skytree_detail.py','src/lib/skytree_outline.py'])

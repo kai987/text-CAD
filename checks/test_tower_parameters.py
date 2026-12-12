@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from lib.skytree_parameters import parameters as skytree_parameters
-from lib.tokyo_tower_parameters import parameters as tokyo_tower_parameters
+from lib.tokyo_tower_parameters import parameters as tokyo_tower_parameters, r11_parameters
 from lib.tower_geometry import TOWERS, geometry_source_paths
 from lib.tower_parameters import validate_tower_parameters
 
@@ -30,7 +30,8 @@ class TowerParameterTests(unittest.TestCase):
         for tower_id, factory in FACTORIES.items():
             with self.subTest(tower=tower_id):
                 parameters = factory()
-                encoded = json.dumps(parameters, ensure_ascii=False, sort_keys=True,
+                original = r11_parameters() if tower_id == 'tokyo-tower' else parameters
+                encoded = json.dumps(original, ensure_ascii=False, sort_keys=True,
                                      separators=(',', ':'), allow_nan=False).encode()
                 self.assertEqual(sha256(encoded).hexdigest(), PRE_SPLIT_HASHES[tower_id])
                 self.assertEqual(TOWERS[tower_id], parameters)

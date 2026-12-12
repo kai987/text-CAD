@@ -52,9 +52,12 @@ def frozen_grid_node(parts,side,level,column):
 class TokyoTowerR11Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.parts=component_specs('tokyo-tower')
-        cls.by={part['name']:part for part in cls.parts}
+        from lib.tokyo_tower_grid import refine_grid
+        from lib.tokyo_tower_parameters import r11_parameters
         cls.old=r10_reference_specs()
+        cls.p=r11_parameters()
+        cls.parts=refine_grid(cls.p, cls.old)
+        cls.by={part['name']:part for part in cls.parts}
         cls.old_by={part['name']:part for part in cls.old}
 
     def test_independent_full_r10_replay_is_the_frozen_pre_grid_model(self):
@@ -83,7 +86,7 @@ class TokyoTowerR11Tests(unittest.TestCase):
         for part in self.old:
             if part in assemblies or part['name'].startswith('structure:upper_chord_'):
                 self.assertEqual(self.by[part['name']],part,part['name'])
-        p=TOWERS['tokyo-tower']
+        p=self.p
         self.assertEqual(p['revision'],'LANDMARK-R11')
         self.assertEqual(p['profile'],TOKYO_R10_PARAMETERS['profile'])
         self.assertEqual({key:p['detail'][key] for key in TOKYO_R10_PARAMETERS['detail']},TOKYO_R10_PARAMETERS['detail'])

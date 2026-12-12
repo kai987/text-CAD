@@ -33,17 +33,18 @@ test('generated landmark display catalog exactly follows the saved CAD manifests
   }
 });
 
-test('Tokyo R11 catalog follows the integrated lower-frame manifest independently of Skytree', () => {
+test('Tokyo R12 catalog follows the integrated lower-frame manifest independently of Skytree', () => {
   const tokyo = manifests.find(manifest => manifest.id === 'tokyo-tower');
   const skytree = manifests.find(manifest => manifest.id === 'tokyo-skytree');
-  assert.equal(tokyo.revision, 'LANDMARK-R11');
+  assert.equal(tokyo.revision, 'LANDMARK-R12');
   assert.equal(tokyo.parameters.detail.integrated_lower.enabled, true);
   assert.equal(tokyo.parameters.detail.lower_grid_continuity.enabled, true);
   assert.match(tokyo.source_sha256['src/lib/tokyo_tower_grid.py'], /^[a-f0-9]{64}$/);
+  assert.match(tokyo.source_sha256['src/lib/tokyo_tower_envelope.py'], /^[a-f0-9]{64}$/);
   const model = buildLandmarkCatalog(manifests).models['tokyo-tower'];
   assert.equal(model.revision, tokyo.revision);
   assert.equal(model.loadingPreview.revision, tokyo.revision);
-  assert.ok(model.loadingPreview.svg.includes('data-revision="LANDMARK-R11"'));
+  assert.ok(model.loadingPreview.svg.includes('data-revision="LANDMARK-R12"'));
   assert.equal(skytree.revision, 'LANDMARK-R05');
 });
 

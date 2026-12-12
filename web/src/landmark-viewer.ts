@@ -1,4 +1,4 @@
-import { Box3, DirectionalLight, HemisphereLight, Mesh, OrthographicCamera, PointLight, Raycaster, Scene, SpotLight, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, DirectionalLight, HemisphereLight, Mesh, OrthographicCamera, PCFShadowMap, PointLight, Raycaster, Scene, SpotLight, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Material, Object3D } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -51,7 +51,7 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
   onReady(): void; onError(error?: unknown): void; onProgress(value: ModelProgress): void; onSelection(value: LandmarkGroupId | null): void;
   onSteelNodes(value: readonly LandmarkSteelNode[]): void;
   onSteelNodeSelection?(value: string): void;
-  opaqueBatching?: boolean;
+  opaqueBatching?: boolean; initialCamera?: LandmarkCamera;
 }): LandmarkViewer {
   const loadStarted = performance.now();
   const opaqueBatching = options.opaqueBatching !== false;
@@ -69,6 +69,24 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
   const height = landmarkModels[id].height / 1000;
   sun.position.set(-height, height * 1.8, height); fill.position.set(height, height, -height);
   scene.add(sky, sun, fill);
+  if (id === 'tokyo-tower') {
+    // A single fixed atlas covers the footprint and the full 333 m shaft.
+    // Cache it across orbit, zoom, preset changes and window resizing.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    const size = Math.min(renderer.capabilities.maxTextureSize / 2, window.innerWidth <= 760 ? 1024 : 2048);
+    sun.shadow.mapSize.set(size, size * 2);
+    sun.target.position.set(0, height * .42, 0);
+    scene.add(sun.target);
+    Object.assign(sun.shadow.camera, {
+      left: -74, right: 74, bottom: -163, top: 163, near: height, far: height * 3,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.bias = -.000035;
+    sun.shadow.normalBias = .07;
+    sun.shadow.intensity = .88;
+  }
   // A bounded light rig covers each tower without one source per lens.
   // Positions and intensity are appearance assumptions, not a lighting design.
   const localLights = landmarkLocalLightLayout(id).map(spec => {
@@ -86,7 +104,7 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
   controls.listenToKeyEvents(canvas);
   let root: Object3D | null = null, disposed = false, inViewport = true, contextLost = false, frames = 0;
   let fitHorizontal = height / 2, fitVertical = height / 2;
-  let mode: LandmarkCamera = 'iso';
+  let mode: LandmarkCamera = options.initialCamera ?? 'iso';
   let restoredVerticalSpan: number | null = null;
   let comparisonPoseSignature = '';
   let theme = options.theme, night = options.night;
@@ -143,7 +161,8 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
     if (!root || !host.clientWidth || !host.clientHeight) return;
     const region = closeupBounds.get(next) ?? bounds;
     const center = region.getCenter(new Vector3());
-    const directions = { iso: new Vector3(1, 1, 1), front: new Vector3(0, 0, 2), side: new Vector3(2, 0, 0), top: new Vector3(0, 2, 0), base: new Vector3(1, .6, 1), 'grid-transition': new Vector3(0, 0, 2), 'main-deck': new Vector3(1, .38, 1), 'top-deck': new Vector3(1, .3, 1), 'tembo-deck': new Vector3(1, .3, 1), 'tembo-galleria': new Vector3(1, .25, 1), spire: new Vector3(1, .2, 1), 'steel-node': steelDetails?.direction(steelNodeId ?? '') ?? new Vector3(1, .4, 1) };
+    const directions = { iso: new Vector3(1, 1, 1), front: new Vector3(0, 0, 2), side: new Vector3(2, 0, 0), top: new Vector3(0, 2, 0), base: new Vector3(1, .6, 1), 'foot-town': new Vector3(.24, .06, 1),
+      'grid-transition': new Vector3(0, 0, 2), 'main-deck': new Vector3(.46, -.16, 1), 'top-deck': new Vector3(.6, -.12, 1), 'tembo-deck': new Vector3(1, .3, 1), 'tembo-galleria': new Vector3(1, .25, 1), spire: new Vector3(1, .2, 1), 'steel-node': steelDetails?.direction(steelNodeId ?? '') ?? new Vector3(1, .4, 1) };
     camera.up.set(0, next === 'top' ? 0 : 1, next === 'top' ? -1 : 0);
     controls.target.copy(center); camera.position.copy(center).addScaledVector(directions[next], height * 2);
     camera.lookAt(center); camera.updateMatrixWorld();
@@ -158,6 +177,7 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
     visibility = { ...values };
     for (const [group, nodes] of groups) for (const node of nodes) node.visible = visibility[group];
     canvas.dataset.visibleGroups = JSON.stringify(landmarkGroupIds.filter(group => visibility[group]));
+    if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
     updateLocalLighting();
     scheduler.invalidate();
   }
@@ -182,12 +202,25 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
   function appearance(nextTheme: ResolvedTheme, nextNight: boolean) {
     theme = nextTheme; night = nextNight;
     renderer.setClearColor(night ? '#0b1728' : themePalette[theme].canvasBackground);
-    // The pale Skytree frame needs lower daylight exposure to retain its
-    // section shading against the light CAD canvas. Tokyo keeps its settings.
-    const skytree = id === 'tokyo-skytree';
-    sky.intensity = night ? .65 : skytree ? 1.65 : 2.7;
-    sun.intensity = night ? skytree ? .7 : .95 : skytree ? 2.1 : 3.1;
-    fill.intensity = night ? skytree ? .95 : .85 : skytree ? .8 : 1.1;
+    if (id === 'tokyo-tower') {
+      // Model the warm winter uplight with the existing two directional lights.
+      // Keep the cooler sky component so white edges separate from orange steel.
+      // The winter rig simulates several upward beams. A single upward
+      // shadow map would let the entire ground slab occlude them.
+      sun.castShadow = !night;
+      if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
+      sky.intensity = night ? .45 : 1.48;
+      sun.position.set(-height, (night ? -1.35 : 1.4) * height, height).add(sun.target.position);
+      sun.color.set(night ? '#ffad56' : '#fff4e8');
+      sun.intensity = night ? 3.95 : 3.5;
+      fill.position.set(height, (night ? -.75 : .6) * height, -height);
+      fill.color.set(night ? '#ff8540' : '#c5e3ff');
+      fill.intensity = night ? 2.5 : 1.05;
+    } else {
+      sky.intensity = night ? .65 : 1.65;
+      sun.intensity = night ? .7 : 2.1;
+      fill.intensity = night ? .95 : .8;
+    }
     updateLocalLighting();
     canvas.dataset.environment = night ? 'night' : 'day'; scheduler.invalidate();
   }
@@ -260,6 +293,18 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
         canvas.dataset.stairDrawBatches = String(stairBatches.drawBatches);
         materialLighting = bindLandmarkMaterialLighting(gltf.scene, id);
         root = gltf.scene; scene.add(root); bounds.setFromObject(root);
+        if (id === 'tokyo-tower') root.traverse(node => {
+          if (!(node instanceof Mesh)) return;
+          const role = node.userData.landmarkRole;
+          // Micro fasteners change with camera distance. Excluding them from
+          // the cached map keeps the shadow independent of the view.
+          node.castShadow = !node.userData.steelMicro && role !== 'glazing' && role !== 'ground';
+          node.receiveShadow = true;
+          if (role === 'glazing' && node.userData.landmarkGroup === 'base') {
+            node.material.opacity = .68;
+            node.material.color.set('#344956');
+          }
+        });
         if (bounds.isEmpty()) throw new Error('Empty landmark model.');
         for (const [preset, region] of landmarkCloseupBounds(id, cadNodes, bounds)) closeupBounds.set(preset, region);
         // Native bounds and the original named-node catalog stay authoritative.
@@ -319,7 +364,7 @@ export function createLandmarkViewer(host: HTMLElement, id: LandmarkId, options:
       for (const { light } of localLights) {
         scene.remove(light); if (light instanceof SpotLight) scene.remove(light.target); light.shadow.dispose();
       }
-      closeupBounds.clear(); renderer.dispose(); canvas.remove();
+      sun.shadow.dispose(); closeupBounds.clear(); renderer.dispose(); canvas.remove();
     },
   };
 }

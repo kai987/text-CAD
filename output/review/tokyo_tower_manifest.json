@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "tokyo-tower",
-  "revision": "LANDMARK-R11",
+  "revision": "LANDMARK-R12",
   "units": "mm",
   "names": {
     "zh": "东京塔",
@@ -2466,7 +2466,7 @@
   "height_mm": 333000,
   "parameters": {
     "file_stem": "tokyo_tower",
-    "revision": "LANDMARK-R11",
+    "revision": "LANDMARK-R12",
     "names": {
       "zh": "东京塔",
       "ja": "東京タワー",
@@ -2854,7 +2854,17 @@
           "rivet_projection_mm": 12.0
         }
       },
-      "scope": "R07 distinguishes the in-plane deep arch truss, continuous tapered primary legs below the Main Deck and a photo-guided FootTown envelope. The shaft beneath the Top Deck uses a local smooth fitted taper; deck shells, core, stairs and upper antenna remain. Original appearance detail; route, risers, sections, connections, glass, building dimensions and light positions are schematic assumptions."
+      "scope": "R07 distinguishes the in-plane deep arch truss, continuous tapered primary legs below the Main Deck and a photo-guided FootTown envelope. The shaft beneath the Top Deck uses a local smooth fitted taper; deck shells, core, stairs and upper antenna remain. Original appearance detail; route, risers, sections, connections, glass, building dimensions and light positions are schematic assumptions.",
+      "photo_envelope": {
+        "lift_screen_half_mm": 2650.0,
+        "upper_cage_half_mm": 2390.0,
+        "skirt_half_width_mm": 9740.0,
+        "skirt_height_mm": 8850.0,
+        "head_frame_half_mm": 2100.0,
+        "main_bar_radius_mm": 63.0,
+        "top_bar_radius_mm": 46.0,
+        "entrance_screen_half_mm": 9300.0
+      }
     },
     "profile": [
       [
@@ -2957,7 +2967,7 @@
         "ja": "基壇・地盤",
         "en": "Base and ground"
       },
-      "component_count": 200
+      "component_count": 342
     },
     {
       "id": "structure",
@@ -2977,7 +2987,7 @@
         "ja": "中央コア・シャフト",
         "en": "Central core and shafts"
       },
-      "component_count": 842
+      "component_count": 1390
     },
     {
       "id": "decks",
@@ -2987,7 +2997,7 @@
         "ja": "展望施設",
         "en": "Observation decks"
       },
-      "component_count": 1395
+      "component_count": 1731
     },
     {
       "id": "antenna",
@@ -3000,7 +3010,7 @@
       "component_count": 1441
     }
   ],
-  "component_count": 5381,
+  "component_count": 6407,
   "assumptions": [
     {
       "zh": "总高333m、脚基准轴距80m及施工图H3/H11/H23/H27标高有公开依据。未标注的宽度、H中间分节、拱曲线及截面仍是图面解释和建模近似；双层GL125000是从GL120000加5m层距的解释。官方150m/250m案内值与几何GL解释分列；H11外壳对应与H23屋顶的解释均未实测核定；R06内部GL220550楼板为假设。不是测绘或原设计复原。",
@@ -3011,6 +3021,11 @@
       "zh": "地面GL=0、屋面Z=18300；主展望层GL120000/125000、上部H23屋顶GL223550（假设内部楼板220550），官方150m/250m案内值另列。24梯跑600踢面为约600阶公开描述的示意布置，路径、踢面、260mm踏面和平台尺寸均非原建筑实测。R04按宽面组合柱形态表达H/I主材，细部截面未核实。",
       "ja": "地盤GL=0、屋上Z=18300、モデルの主展望外殻・仮定床GL120000/125000・H23屋根GL223550（内部床220550は仮定）。公式案内150m/250mは別記。24折返し・600段は公表の約600段をもとにした独自配置です。経路、蹴上げ、踏面260mm、踊場寸法、H/I組立主材・八角副材は実測仕様ではありません。",
       "en": "Ground GL=0, roof Z=18300; interpreted model shell/floor GL120000/125000 and H23 roofGL223550 (assumed inner floorGL220550) are separate from official150m/250m visitor names. The 24-flight/600-rise staircase is an original schematic arrangement informed by the published approximate 600 steps; route, rises, 260 mm treads and landings are not measured specifications. R04 uses graded built-up H/I appearance chords with unverified sections; braces retain octagonal prisms."
+    },
+    {
+      "zh": "R12参考照片细化入口、升降机围护、楼梯支撑、主展望台下部设备层和屋顶机柜、特别展望台深色檐口与上部白色支架。尺寸、颜色及设备位置为外观近似，未实测。以下为历次修改记录。",
+      "ja": "R12では写真を参考に入口、昇降路の外装、階段支持材、メインデッキ下の設備層と屋上機器、トップデッキの濃色の縁と上部の白い架構を追加。寸法、色、設備配置は未実測の外観近似です。以下は改訂履歴です。",
+      "en": "R12 adds the entrance screen, lift enclosure, stair supports, red service storey and rooftop cabinets at the Main Deck, and a dark rim and white framing above the Top Deck. Sizes, finishes and equipment layout are visual estimates from photographs. Earlier entries describe historical revisions."
     },
     {
       "zh": "R11将模型GL80–120m主展望台下方的旧整面大X和密集横圈，改为与GL40–80m下段一致的四列交叉格网、横带及竖材。新分带80/93/106/120m、杆件和短接件为照片引导的演示假设，不是原设计的逐杆复原。保留R10整体主脚、拱架与真实开孔，保留上方轮廓、展望台、核心、楼梯和天线。既有节点局部形状不变，其相关构件引用映射到实际存在的连接件。以下R10及更早记录作为历史。",
@@ -3205,6 +3220,24 @@
       "checked_on": "2026-10-30"
     },
     {
+      "title": "東京タワー公式・オープンエア外階段",
+      "checked_on": "2026-12-12",
+      "url": "https://www.tokyotower.co.jp/plan/open_air_stair/",
+      "reference_notes": "Outdoor stair from FootTown roof to Main Deck. Screen bays and landing supports are visual fits."
+    },
+    {
+      "title": "東京タワー・芝公園駅周辺の写真",
+      "checked_on": "2026-12-12",
+      "url": "https://townphoto.net/tokyo/tower.html",
+      "reference_notes": "FootTown pale screen and entrance canopy, photo tow36. Facade reference only."
+    },
+    {
+      "title": "東京タワー・メインデッキ外観写真",
+      "checked_on": "2026-12-12",
+      "url": "https://tokyo-park.net/wp-content/uploads/Tokyo-Tower9-1.jpg",
+      "reference_notes": "Red recessed storey, projecting frames, monitor windows and roof cabinets. No surveyed dimensions."
+    },
+    {
       "title": "IHI Infra-square・東京タワー施工近景と現場継手の記録",
       "url": "https://www.ihi.co.jp/iis/en/gallery/historical_structures/index.html",
       "checked_on": "2026-11-04",
@@ -3265,12 +3298,12 @@
   },
   "saved_step": {
     "valid": true,
-    "solids": 5381,
+    "solids": 6407,
     "ground_datum_mm": 0
   },
   "glb_export": {
-    "named_mesh_nodes": 5381,
-    "all_nodes": 5387,
+    "named_mesh_nodes": 6407,
+    "all_nodes": 6413,
     "groups": [
       "base",
       "structure",
@@ -3282,25 +3315,26 @@
     "mapping_from_CAD": "(X,Z,-Y)/1000"
   },
   "source_sha256": {
-    "src/lib/tower_geometry.py": "2ff17702a99cda44b0dd873457d20be11ccb60027068bc96df4731dd22f077f9",
+    "src/lib/tower_geometry.py": "89c1840b33e814703e5bf54c51a1cf0025e1062e88e8367ccead7ede67b24a5e",
     "src/lib/tower_parameters.py": "92b813a50eaca7a0bf73998c40e6673159eb4486432af7de200f196f50d1d5fe",
-    "src/lib/tokyo_tower_parameters.py": "aca2048a2f105b384cec07a8fe48b570ee2601b69f3a98d3e2ddc27d069836b2",
+    "src/lib/tokyo_tower_parameters.py": "7c048d9f90a89d29299519864126503317bf1633384caa3e8d2f13009950d531",
     "src/lib/tokyo_tower_detail.py": "ec56a9b8360e11de27cbb7042d4238ff8eb5c26295937e23884e1a065d7a124c",
     "src/lib/tokyo_tower_steel.py": "77c19f14cf9aa044eb3f560a25b77898ba056d56ce8b1dca82431097d62860df",
     "src/lib/tokyo_tower_equipment.py": "23b6c5da88e250127f8fb036d485a6cab6ae2520594025e2bb2506cc94fe3865",
     "src/lib/tokyo_tower_builtup.py": "031c1f70cdec220398f702f644acf90e68fd7e8d830817072b6743312e4a7140",
     "src/lib/tokyo_tower_integrated.py": "87b731201575b6d83b737c0b964e7b006b33562fcfbe699369fa139bb5ba97c5",
     "src/lib/tokyo_tower_grid.py": "3e55ce2635b7862b600e7392e3776b8194e1f09092b348e2383d9717391d357e",
-    "src/towers_3d.py": "0efec7f5a88c313379244d9bba8fad4af549a6b1371c1e1b3dda569983fb7065"
+    "src/lib/tokyo_tower_envelope.py": "fd66273cce6d7a81b5c993ac7429838cdc4357740a0b6d393a30d8e942045f12",
+    "src/towers_3d.py": "ab87174444cc55c2a146600a7cdb43fc7167da7e83b4b393bdfe5e90e9d16c56"
   },
   "artifacts": {
     "STEP/tokyo_tower.step": {
-      "bytes": 442563858,
-      "sha256": "1e68ac438d1bafdc6448e83c410c82780968ab9b23e0f1315f7384ce40e36d1b"
+      "bytes": 474495919,
+      "sha256": "bc79c714c78905b9db9a1d5a3e01dad6f51c52198db33e91e836b893786c0b03"
     },
     "GLB/tokyo_tower.glb": {
-      "bytes": 26572292,
-      "sha256": "0b9ebeca19a697f01d3786736b783740f72bc40ef8f56470c846e55bbdda0d71"
+      "bytes": 29155752,
+      "sha256": "6d721621b5647af7f8a1208ba70f504bfb25668d6993aa5066553809b301f501"
     }
   }
 }

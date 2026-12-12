@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
     'tokyo_tower': {'height':333000, 'decks':[125000,223550],
                     'base_dimension':80000, 'name':'東京タワー', 'elevation_scale':1500,
-                    'revision':'LANDMARK-R11'},
+                    'revision':'LANDMARK-R12'},
     'tokyo_skytree': {'height':634000, 'decks':[350000,450000],
                       'roof_levels':[375000],
                       'base_dimension':68000, 'name':'東京スカイツリー', 'elevation_scale':3000,
@@ -93,7 +93,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
                     f'src/lib/{stem if stem == "tokyo_tower" else "skytree"}_parameters.py',
                     f'src/lib/{detail_source}.py',
                     'src/generate_tower_plans.py'}
-                if stem=='tokyo_tower':expected_sources.update(['src/lib/tokyo_tower_steel.py','src/lib/tokyo_tower_equipment.py','src/lib/tokyo_tower_builtup.py','src/lib/tokyo_tower_integrated.py','src/lib/tokyo_tower_grid.py'])
+                if stem=='tokyo_tower':expected_sources.update(['src/lib/tokyo_tower_steel.py','src/lib/tokyo_tower_equipment.py','src/lib/tokyo_tower_builtup.py','src/lib/tokyo_tower_integrated.py','src/lib/tokyo_tower_grid.py','src/lib/tokyo_tower_envelope.py'])
                 else:expected_sources.add('src/lib/skytree_outline.py')
                 self.assertEqual(set(metadata['source_sha256']),expected_sources)
                 for section in ('source_sha256','artifacts'):
@@ -158,12 +158,15 @@ class TowerSavedDrawingTests(unittest.TestCase):
         self.assertEqual({detail['id'] for detail in row['details']},{'main_deck','top_deck','antenna'})
         detail=next(detail for detail in row['details'] if detail['id']=='main_deck')
         self.assertEqual(detail['scale'],300)
-        self.assertEqual(detail['view_center_mm'],[0,125000])
-        self.assertEqual(detail['paper_bounds_mm'],[257,139,394,195])
+        self.assertEqual(detail['view_center_mm'],[0,122500])
+        self.assertEqual(detail['paper_bounds_mm'],[257,136,394,220])
         self.assertEqual(detail['source_part_prefix'],'decks:main_')
         self.assertEqual(detail['levels_mm'],[120000,125000])
-        self.assertEqual(detail['source_geometry_revision'],'LANDMARK-R11')
-        self.assertTrue(any(part.startswith('decks:main_') for part in detail['source_parts']))
+        self.assertEqual(detail['source_geometry_revision'],'LANDMARK-R12')
+        for side in range(4):
+            self.assertIn(f'decks:main_skirt_{side}',detail['source_parts'])
+            self.assertIn(f'decks:main_gallery_{side}_0_0',detail['source_parts'])
+            self.assertIn(f'decks:main_monitor_{side}_2',detail['source_parts'])
         self.assertEqual(len(set(detail['source_parts'])),len(detail['source_parts']))
         doc=ezdxf.readfile(ROOT/row['dxf'])
         self.assertEqual(len(list(doc.modelspace().query('DIMENSION'))),3)
@@ -173,7 +176,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         self.assertEqual(set(viewport.frozen_layers),set(detail['frozen_layers']))
         self.assertEqual(set(viewport.frozen_layers),{'D-STR-DIM','D-STR-TXT','D-BMK-AXIS'})
         self.assertAlmostEqual(viewport.dxf.view_center_point.x,0)
-        self.assertAlmostEqual(viewport.dxf.view_center_point.y,125000)
+        self.assertAlmostEqual(viewport.dxf.view_center_point.y,122500)
         svg=ET.fromstring((ROOT/row['svg']).read_text())
         inset=next(element for element in svg.iter() if element.attrib.get('data-detail-id')=='main_deck')
         self.assertIn('clip-path',inset.attrib)
@@ -181,7 +184,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         text=PdfReader(ROOT/f'output/pdf/{stem}_sheets.pdf').pages[1].extract_text()
         self.assertIn('1:300',text)
         self.assertIn('メインデッキ付近',text)
-        self.assertIn('LANDMARK-R11',text)
+        self.assertIn('LANDMARK-R12',text)
         for label in ('公式案内: メイン150 m / トップ250 m','施工GL',
                       '公式案内値との換算・完成面実測ではない。','独立平面',
                       'H11 27×27 / H12 28×28 m','ST支柱□450','1:400','1:1250'):
@@ -661,7 +664,7 @@ class TowerProjectionTests(unittest.TestCase):
         drawing=self.module.build_elevation('tokyo-tower')
         parts=self.module._drawing_parts('tokyo-tower')
         expected={
-            'main_deck':(300,[0,125000],[257,139,394,195],'decks:main_'),
+            'main_deck':(300,[0,122500],[257,136,394,220],'decks:main_'),
             'top_deck':(400,[0,227000],[257,65,326,120],'decks:top_'),
             'antenna':(1250,[0,285500],[334,40,394,120],'antenna:'),
         }

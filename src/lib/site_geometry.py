@@ -16,13 +16,14 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 from .exterior_geometry import E
+from .house_vehicles import parked_cars, vehicle_group
 
 
 @dataclass(frozen=True)
 class SiteParameters:
     lot_west: float = -1000
     lot_east: float = 9190
-    lot_south: float = -5500
+    lot_south: float = -6500
     lot_north: float = 8280
     ground_z: float = -500
     soil_thickness: float = 100
@@ -32,10 +33,10 @@ class SiteParameters:
     entrance_lower_step_depth: float = 300
     entrance_lower_step_top_z: float = -330
     parking_west: float = -750
-    parking_east: float = 4850
-    parking_south: float = -5500
+    parking_east: float = 5250
+    parking_south: float = -6500
     parking_north: float = -200
-    parking_mark_south: float = -5200
+    parking_mark_south: float = -6200
     parking_line_width: float = 50
     parking_line_thickness: float = 2
     wheel_stop_width: float = 500
@@ -43,7 +44,7 @@ class SiteParameters:
     wheel_stop_height: float = 100
     fence_west: float = -800
     fence_east: float = 8990
-    fence_south: float = -5300
+    fence_south: float = -6300
     fence_north: float = 8080
     fence_height: float = 1200
     fence_post_width: float = 50
@@ -59,7 +60,7 @@ class SiteParameters:
     fence_footing_bottom_z: float = -950
     fence_footing_top_z: float = -550
     car_opening_west: float = -775
-    car_opening_east: float = 4900
+    car_opening_east: float = 5300
     pedestrian_opening_west: float = 5860
     pedestrian_opening_east: float = 7660
     parking_count: int = 2
@@ -307,6 +308,7 @@ def yard_group(p, g, s=S):
         bd.Compound(children=[gravel], label="yard:ground_surfaces"),
         bd.Compound(children=[path, lower_step], label="yard:entrance_path"),
         bd.Compound(children=parking, label="yard:parking"),
+        vehicle_group(d["parking_bays"],s.ground_z),
         bd.Compound(children=planting, label="yard:planting"),
     ], label="yard")
 
@@ -362,7 +364,7 @@ def fence_group(s=S, p=None):
 def site_manifest(p, g, s=S):
     d, layout, profiles = site_dimensions(p, g, s), fence_layout(s,p), _terrain_profiles(p, g, s)
     return {
-        "revision": "R15-SITE",
+        "revision": "R22-SITE-P02",
         "parameters": asdict(s),
         "lot_bounds_mm": list(d["lot"]),
         "lot_dimensions_mm": [s.lot_east - s.lot_west, s.lot_north - s.lot_south],
@@ -398,9 +400,10 @@ def site_manifest(p, g, s=S):
                     "bay_dimensions_mm": [(s.parking_east-s.parking_west)/s.parking_count,
                                           s.parking_north-s.parking_mark_south],
                     "bays_bounds_mm": [list(b) for b in d["parking_bays"]],
-                    "vehicle_envelopes_mm": [[(b[0]+b[2])/2-900,b[1]+100,
-                                               (b[0]+b[2])/2+900,b[1]+4600] for b in d["parking_bays"]],
-                    "vehicle_dimensions_mm": [1800,4500],
+                    "vehicles": parked_cars(d["parking_bays"]),
+                    "vehicle_envelopes_mm": [v["bounds_mm"] for v in parked_cars(d["parking_bays"])],
+                    "vehicle_dimensions_mm": [[v["width"],v["length"],v["height"]] for v in parked_cars(d["parking_bays"])],
+                    "scope": "Stationary bodies with folded mirrors. Door sweeps, road access and turning are unverified.",
                     "maneuvering_verified": False},
         "fence": {
             "post_count": len(layout["posts"]), "panel_count": len(layout["panels"]),
@@ -425,11 +428,11 @@ def site_manifest(p, g, s=S):
                        for x, y, radius in d["shrubs"]],
         },
         "assumptions": [
-            "R13用地沿用R11，暂定10190 × 13780 mm（约140.42㎡），东、西、北侧余量各1000 mm、南侧5500 mm，房屋在用地内的位置和南侧出入口均为演示假设，未依据实际测量或道路资料。",
+            "R22停车方案暂定用地10190 × 14780 mm（约150.61㎡），东、西、北侧余量各1000 mm、南侧6500 mm，房屋在用地内的位置和南侧出入口均为演示假设，未依据实际测量或道路资料。",
             "院子完成面暂定Z=-500 mm；下设50 mm展示面层及100 mm概念土层，砂石、铺装和草坪的材质与厚度均可调整。",
             "新增贝塔基础仍以150 mm底板和140 mm周圈立上り表达；R10重排与结构草案柱线对应的内部支承肋，全部截面仍为演示假设，配筋、地盘、承载、抗震及排水待设计。",
             "保留原门廊与上阶并增设支承和下阶；入口标高依次为-500、-330、-160、-25、0 mm，高差170、170、135、25 mm为演示值，未验证无障碍或通行法规。",
-            "南侧并列2个停车位，每位暂定2800 × 5000 mm，车辆开口5675 mm、行人开口1800 mm；1800 × 4500 mm车辆包络仅作静态空间检查；未验证具体车辆转弯、道路接入或停车许可。",
+            "南侧并列2个停车位，每位暂定3000 × 6000 mm，车辆开口6075 mm、行人开口1800 mm。按 GT-R 和 Century SUV 折叠后视镜的车身进行静态检查，尚未验证车门开启、车辆转弯和道路接入。",
             "金属围栏暂定地上高1200 mm、柱宽50 mm；24片面板各含9道80 mm横栅和40 mm空隙，26个柱脚为概念展示，未完成连接或结构设计。",
             "围栏柱脚暂定300 × 300 mm、Z=-950至-550 mm，并为柱嵌入留孔；土层和面层对应挖孔，各实体仅在边界接触，未配置实际施工构造。",
             "三侧窄草坪保留，前院草坪改为第二车位，所有灌木移除；基础、院子、入口与围栏分组可独立查看，已确认两层平面保持不变。",

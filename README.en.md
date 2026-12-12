@@ -22,6 +22,12 @@ The viewer supports Chinese, Japanese and English, component selection and visib
 
 **All models are for concept exploration and learning.** House and river dimensions are demonstration assumptions. Landmarks use published reference controls; shapes and member dimensions without a cited source are illustrative assumptions. Structural capacity, statutory areas, regulatory compliance, river hydraulics and bridge safety are not certified. Current house dimensions and revisions come from the [drawing metadata](output/review/design_manifest.json), rather than the earlier 7,280 × 7,280 mm scheme.
 
+### Explore the detached house
+
+In the 3D model, choose **Walk through**. Use **WASD** or hold the on-screen arrows to move. Drag to look around, or use **Q/E** to turn. Doors open as you approach. From **Entrance**, walk straight up the first flight, turn left on the landing and double back to reach the upstairs hall. **Go to** includes the bedrooms, balcony and storage attic. Use the shortcut to inspect the attic. **Esc** or **Exit walk** restores the previous model view.
+
+The [site drawing](DXF/house_site_plan.dxf) shows two 3,000 × 6,000 mm bays and a separate 1,500 mm approach. The demonstration lot extends 1,000 mm farther south. The illustrated [Nissan GT-R R35](https://history.nissan.co.jp/GT-R/R35/1904/www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/gt-r/2203/pdf/gt-r_specsheet.pdf#page=2) and [Toyota Century SUV](https://global.toyota/en/newsroom/toyota/39708909.html) use published body dimensions and wheelbases. Static fit assumes folded mirrors. Door clearance and turning paths remain unverified. The street and distant trees are viewer scenery. The [STEP](STEP/house_3d.step) and [GLB](GLB/house_3d.glb) include the vehicles, finishes and furniture.
+
 ## Quick start
 
 Local development and normal web builds require **Node.js 24**, npm and **Python 3 (3.13 recommended)** for standard-library consistency checks. Make `python3` available on PATH or set `CAD_ANALYSIS_PYTHON` to its executable. Python CAD libraries and Rust are not required.
@@ -222,11 +228,11 @@ The separate `structure` root contains columns, beams, sills, attic joists, hatc
 
 Downloads include `DXF/house_structural_scheme.dxf`, `output/pdf/house_structural_scheme_R06_JP.pdf` and `output/review/engineering_inputs_R06.json`. The JSON records pending site, soil, load, material and regulatory inputs; it is not a calculation report. Source and STEP/GLB retain editable named structure. Construction use requires a Japanese architect to complete local compliance review, structural calculations, building approval and construction supervision. The apartment remains independent.
 
-## Foundation, fence and yard (R13-SITE)
+## Foundation, fence and yard (R22-SITE-P02)
 
 Independent `foundation`, `yard` and `fence` groups add a conceptual raft foundation with perimeter stem walls, entrance supports and a lower step, gravel, parking paving and wheel stops, three narrow lawns, two side-by-side parking bays with all shrubs removed, and fences with actual gaps between slats. The exterior preset shows the site; interior presets hide it. Each category can be hidden or viewed alone. Section heights remain measured from the first-floor finished datum, Z=0.
 
-All added dimensions are **demonstration assumptions**: a **10190 × 13780 mm lot (140.4182 m² geometric area)**, outdoor grade at **Z=-500 mm**, a 150 mm raft, 140 mm perimeter stem walls, and two **2800 × 5000 mm side-by-side parking bays**. The 1200 mm-high fence has 24 open panels, 26 posts and 26 footings, with clear southern vehicle/pedestrian openings of 5675/1800 mm. Grade, lower step, existing step, existing porch and entrance floor are at -500/-330/-160/-25/0 mm. Dimensions, planting and materials are editable in `src/lib/site_geometry.py`; reinforcement, bearing capacity and ground treatment have not been designed.
+All added dimensions are **demonstration assumptions**: a **10190 × 14780 mm lot (150.6082 m² geometric area)**, outdoor grade at **Z=-500 mm**, a 150 mm raft, 140 mm perimeter stem walls, and two **3000 × 6000 mm side-by-side parking bays**. The 1200 mm-high fence has 24 open panels, 26 posts and 26 footings, with clear southern vehicle/pedestrian openings of 6075/1800 mm. Grade, lower step, existing step, existing porch and entrance floor are at -500/-330/-160/-25/0 mm. Dimensions, planting and materials are editable in `src/lib/site_geometry.py`; reinforcement, bearing capacity and ground treatment have not been designed.
 
 R05 originally contained 537 named bodies after adding the site. The historical export in this section contained 891 named leaf bodies; see current export validation for today’s count. The supplemental `DXF/house_site_plan.dxf` and `output/pdf/house_site_plan_R05_JP.pdf` use A3, a 1:100 site plan and a labelled 1:25 conceptual foundation section, with editable text and dimensions. This historical revision retained the approved floor drawings and updated the attic drawing to R06. [Parameters and scope](docs/site_R11.md).
 

@@ -88,11 +88,11 @@ const modelTemplates = {
     "展開したはしごと奥行600 mmの足元立ち位置は2階廊下を占有します。上部立ち位置の最低内法高さ約1350 mmは低い収納の点検関係のみを示し、実製品・安全な操作・同時通行は未確認です。",
     "点検口枠は厚24 mmの下地床下面に配置します。展開したふたは最小20 mmの鉛直表示間隔ではしご踏板・側桁を避け、独立した概念吊り下げ金具で接続します。施工可能な折り畳み機構ではありません。",
     "個別木材は構造の荷重伝達案を表示するものです。梁柱・床耐荷力・接合・基礎・法規の検証ではありません。所在地・地盤・荷重・材料・最終寸法は日本の建築士による確認が必要です。追加寸法はすべてデモ用仮定です。",
-    "新しい敷地は10190 × 13780 mm（約140.42㎡、東西北の余白各1000 mm）と仮定します。建物配置と南側出入口はデモ用で、実測や道路資料に基づいていません。",
+    "新しい敷地は10190 × 14780 mm（約150.61㎡、東西北の余白各1000 mm）と仮定します。建物配置と南側出入口はデモ用で、実測や道路資料に基づいていません。",
     "庭の仕上げ面はZ=-500 mmと仮定します。その下に厚さ50 mmの表示用面層と100 mmの概念的な地盤層を設けます。砂利・舗装・芝生の材質と厚さは変更可能です。",
     "追加のベタ基礎は厚150 mmの底盤と幅140 mmの外周立上りを保持します。R22では構造案の柱列に対応した内部支持リブを追加します。断面はすべてデモ用仮定で、配筋・地盤・支持力・耐震性・排水は今後の設計事項です。",
     "元の玄関ポーチと上段を保持し、支持部と下段を追加します。入口の高さは-500、-330、-160、-25、0 mm、段差は170、170、135、25 mmの仮定です。バリアフリーや通行に関する法規は未検証です。",
-    "南側は並列2台、各2800 × 5000 mm、車両出入口は5675 mm、歩行者出入口は1800 mmと仮定します。実車の旋回、道路への接続、駐車許可は未検証です。",
+    "南側は並列2台、各3000 × 6000 mm。車両開口6075 mm、歩行者開口1800 mm。GT-Rとセンチュリーはミラー格納を仮定し、ドア開閉と旋回は未検証です。",
     "金属フェンスは地上高さ1200 mm、支柱幅50 mmと仮定します。24枚のパネルは各9段の幅80 mm横格子と40 mmの隙間を備え、26か所の柱脚は概念表示です。接合・構造は未設計です。",
     "フェンス柱脚は300 × 300 mm、Z=-950〜-550 mmと仮定し、支柱の埋込み用に開口を設けます。地盤層と面層も対応箇所をくり抜き、各ソリッドは境界でのみ接します。実際の施工構成は未設定です。",
     "東・西・北に細い芝生を保持し、前庭の芝生を2台目の駐車区画に変更、低木は全て撤去します。基礎・庭・玄関アプローチ・フェンスは個別に表示でき、両階の平面図と外構にR22の反転座標を使用します。",
@@ -106,7 +106,7 @@ const modelTemplates = {
     "従来の1階厚200 mmの建築床表示は、設計済みの木床やコンクリート構造床ではありません。",
     "R08では独自形状の屋外灯を7台追加します。玄関外壁灯1台、アプローチ灯2台、庭園スポット灯2台、門柱灯2台です。位置・取付高さ・外形寸法・3000Kの温白色はデモ用の仮定です。",
     "玄関外壁灯の取付台は南側外壁、門柱灯の取付台は既存フェンス支柱に接します。地面の灯具のベースは庭の仕上げ面Z=-500 mmに接し、元の地盤層・基礎を変更しません。",
-    "アプローチ灯2台は幅1500 mmの入口通路の東側に配置します。門柱灯の幅45 mmは支柱幅50 mm未満で、歩行者開口1800 mmと車両開口5675 mmを保持します。",
+    "アプローチ灯2台は幅1500 mmの入口通路の東側に配置します。門柱灯の幅45 mmは支柱幅50 mm未満で、歩行者開口1800 mmと車両開口6075 mmを保持します。",
     "昼夜の光と発光拡散カバーはモデル閲覧用です。照度・まぶしさ・隣地への漏れ光・器具の防水等級・電気回路・接地・施工取付は未設計です。"
   ],
   "en": [
@@ -141,11 +141,11 @@ const modelTemplates = {
     "The deployed ladder and its 600 mm-deep foot standing area occupy the second-floor hall. The upper standing area has 1350 mm headroom, showing low storage access only. Actual products, safe operation and simultaneous passage remain unverified.",
     "The hatch trim follows the underside of the 24 mm subfloor. The deployed lid avoids treads and stringers with a minimum 20 mm vertical display gap and connects via individually named concept drop brackets. This is not a buildable folding mechanism.",
     "Separate timber members illustrate a load-path proposal only. They are not checks of beams, columns, floor capacity, joints, foundations or regulations. Site, soil, loads, materials and final sizes require review by a Japanese architect. All added dimensions are demonstration assumptions.",
-    "The new plot is assumed to be 10190 × 13780 mm (approximately 140.42 m²; 1000 mm east/west/north margins). The building placement and south entrances are demonstration assumptions without actual survey or road information.",
+    "The new plot is assumed to be 10190 × 14780 mm (approximately 150.61 m²; 1000 mm east/west/north margins). The building placement and south entrances are demonstration assumptions without actual survey or road information.",
     "The yard finished level is assumed to be Z=-500 mm, with a 50 mm display surface layer and a 100 mm concept soil layer below. Gravel, paving and lawn materials and thicknesses are adjustable.",
     "The concept raft retains a 150 mm slab and 140 mm perimeter stem walls. R22 adds internal support ribs aligned with the structural proposal columns. All sizes remain demonstration assumptions; reinforcement, soil, bearing capacity, seismic performance and drainage require design.",
     "The existing porch and upper step are retained, with added supports and a lower step. Entrance levels are -500, -330, -160, -25 and 0 mm; rises of 170, 170, 135 and 25 mm are demonstration values. Accessibility and passage regulations have not been verified.",
-    "The south has two side-by-side parking bays, each assumed 2800 × 5000 mm, with a 5675 mm vehicle opening and an 1800 mm pedestrian opening. Actual vehicle turning, road access and parking permissions have not been verified.",
+    "Two 3000 × 6000 mm bays with a 6075 mm vehicle entrance and a separate 1800 mm pedestrian entrance. The GT-R and Century SUV are shown with mirrors folded. Door swings and turning paths are unverified.",
     "The metal fence is assumed to be 1200 mm above ground with 50 mm-wide posts. Each of 24 panels contains nine 80 mm horizontal slats with 40 mm gaps; 26 post bases are concept representations. Connections and structural performance have not been designed.",
     "Fence footings are assumed to be 300 × 300 mm at Z=-950 to -550 mm, with openings for embedded posts. Corresponding openings are cut in the soil and surface layers so solids meet only at boundaries. Actual construction details are not specified.",
     "Three narrow lawns remain; the front lawn becomes the second parking bay and all shrubs are removed. Foundation, yard, entrance path and fence groups can be viewed separately; plans and site use the R22 reflection.",
@@ -159,7 +159,7 @@ const modelTemplates = {
     "The original 200 mm first-floor architectural shell is not a designed timber floor or concrete load-bearing slab.",
     "R08 adds seven original outdoor fixtures: one entrance wall light, two path lights, two garden spotlights and two gate-post lights. Positions, mounting heights, housing dimensions and 3000K warm-white color are demonstration assumptions.",
     "The entrance light mounting plate touches the south facade and gate-light plates touch existing fence posts. Ground-fixture bases touch the yard finished level Z=-500 mm without changing the original soil layer or foundation.",
-    "The reflected path lights sit east of the 1500 mm-wide entrance path. The 45 mm-wide gate lights are narrower than the 50 mm posts, preserving the 1800 mm pedestrian and 5675 mm vehicle openings.",
+    "The reflected path lights sit east of the 1500 mm-wide entrance path. The 45 mm-wide gate lights are narrower than the 50 mm posts, preserving the 1800 mm pedestrian and 6075 mm vehicle openings.",
     "Day/night illumination and emissive diffusers are for model viewing only. Illuminance, glare, spill to neighboring sites, weatherproof rating, circuits, grounding and construction mounting have not been designed."
   ],
   "zh": [
@@ -194,11 +194,11 @@ const modelTemplates = {
     "检修梯展开包络及600 mm深底端站位位于二层廊下，展开期间占用廊下通行；上口站位最低净高约1350 mm，仅表达低净高储物检修关系，未确认实际产品、安全操作或同时通行。",
     "检修口饰框依24 mm基层板底面定位，展开盖板以20 mm最小竖向展示间隙避开踏板及梯梁，并通过独立命名的示意下挂支架连接；不是可施工的折叠机械设计。",
     "独立木构件仅为结构传力方案展示，不构成梁柱、楼面承载、接合、基础或法规验算；所在地、地盘、荷载、材料和最终尺寸均待日本建筑士核定。全部新增尺寸为演示假设。",
-    "R22用地沿用R11，暂定10190 × 13780 mm（约140.42㎡），东、西、北侧余量各1000 mm、南侧5500 mm，房屋在用地内的位置和南侧出入口均为演示假设，未依据实际测量或道路资料。",
+    "R22停车方案，暂定10190 × 14780 mm（约150.61㎡），东、西、北侧余量各1000 mm、南侧6500 mm，房屋在用地内的位置和南侧出入口均为演示假设，未依据实际测量或道路资料。",
     "院子完成面暂定Z=-500 mm；下设50 mm展示面层及100 mm概念土层，砂石、铺装和草坪的材质与厚度均可调整。",
     "新增贝塔基础仍以150 mm底板和140 mm周圈立上り表达；R22重排与结构草案柱线对应的内部支承肋，全部截面仍为演示假设，配筋、地盘、承载、抗震及排水待设计。",
     "保留原门廊与上阶并增设支承和下阶；入口标高依次为-500、-330、-160、-25、0 mm，高差170、170、135、25 mm为演示值，未验证无障碍或通行法规。",
-    "南侧并列2个停车位，每位暂定2800 × 5000 mm，车辆开口5675 mm、行人开口1800 mm；1800 × 4500 mm车辆包络仅作静态空间检查；未验证具体车辆转弯、道路接入或停车许可。",
+    "南侧并列两个3000 × 6000 mm停车位，车辆开口6075 mm、行人开口1800 mm。按 GT-R 和 Century SUV 折叠后视镜的车身进行静态检查，尚未验证车门开启和车辆转弯。",
     "金属围栏暂定地上高1200 mm、柱宽50 mm；24片面板各含9道80 mm横栅和40 mm空隙，26个柱脚为概念展示，未完成连接或结构设计。",
     "围栏柱脚暂定300 × 300 mm、Z=-950至-550 mm，并为柱嵌入留孔；土层和面层对应挖孔，各实体仅在边界接触，未配置实际施工构造。",
     "三侧窄草坪保留，前院草坪改为第二车位，所有灌木移除；基础、院子、入口与围栏分组可独立查看，两层平面及外构采用R22镜像坐标。",
@@ -212,7 +212,7 @@ const modelTemplates = {
     "一层原200 mm建筑楼板壳体不是已设计的木楼面或混凝土承重楼板。",
     "R08新增7盏原创室外灯具：1盏玄关壁灯、2盏步道灯、2盏庭院射灯及2盏门柱灯；位置、安装高度、外壳尺寸和3000K暖白色均为演示假设。",
     "玄关壁灯背板接触南侧外墙，门柱灯背板接触现有围栏柱；地面灯底座接触院子完成面Z=-500 mm，不改动原土层或基础。",
-    "镜像后的两盏步道灯位于1500 mm入口通道东侧；门柱灯宽45 mm，小于50 mm柱宽，保留1800 mm行人开口与5675 mm车辆开口。",
+    "镜像后的两盏步道灯位于1500 mm入口通道东侧；门柱灯宽45 mm，小于50 mm柱宽，保留1800 mm行人开口与6075 mm车辆开口。",
     "昼夜光照和发光扩散罩仅供模型查看；未完成照度、眩光、邻地溢光、灯具防水等级、电路、接地或施工安装设计。"
   ]
 };

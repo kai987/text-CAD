@@ -1,6 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { RotateCcw, View, X } from 'lucide-react';
+import { Footprints, RotateCcw, View, X } from 'lucide-react';
+import { WalkBar, walkCopy } from './HouseWalk';
+import type { WalkRequest } from './HouseWalk';
+import { parseStop } from './walk-layout';
+import type { WalkStop } from './walk-layout';
 import { useModel } from './ModelContext';
 import { useLanguage } from './LanguageContext';
 import { cadComponentLabel } from './cad-component-labels';
@@ -12,7 +16,7 @@ import SceneLightingControls from './SceneLightingControls';
 import ResponsiveSceneControls from './ResponsiveSceneControls';
 import { mobileControlsCopy } from './mobile-controls-copy';
 import ViewPresets from './ViewPresets';
-import { anyVisible, groupVisibilityState, initialPreset, setGroupVisible, setPartVisible } from './model-state';
+import { anyVisible, groupVisibilityState, initialPreset, setGroupVisible, setPartVisible, settingsForPreset } from './model-state';
 import type { GroupId, ModelPartId, PartId } from './model-state';
 import type { ModelSelection } from './model-scene';
 import StructuralOptions from './StructuralOptions';
@@ -28,6 +32,28 @@ export default function ModelPage({ settings, setSettings }: Props) {
   const { locale } = useLanguage();
   const { design } = useStructuralDesign();
   const [ready, setReady] = useState(false);
+  const [walk,setWalk]=useState<WalkRequest|null>(()=>{
+    const stop=layout.id==='house' && parseStop(new URLSearchParams(location.search).get('walk'));
+    return stop ? {stop,seq:0} : null;
+  });
+  const changeWalk=useCallback((stop:WalkStop|null)=>{
+    setSelection(null);
+    setWalk(previous=>stop ? {stop,seq:(previous?.seq??0)+1} : null);
+    const url=new URL(location.href);
+    if (stop) url.searchParams.set('walk',stop); else url.searchParams.delete('walk');
+    history.replaceState(null,'',url.href);
+  },[]);
+  const walking=!!walk;
+  useEffect(()=>{
+    if(!walking)return;
+    const exit=(event:KeyboardEvent)=>{ if(event.key==='Escape')changeWalk(null); };
+    window.addEventListener('keydown',exit);
+    return ()=>window.removeEventListener('keydown',exit);
+  },[walking,changeWalk]);
+  const visibleSettings=useMemo(()=>walking ? {
+    ...settingsForPreset('exterior',layout),environment:settings.environment,
+    outdoorLights:settings.outdoorLights,indoorLights:settings.indoorLights,
+  } : settings,[walking,layout,settings]);
   const [structuralMode, setStructuralMode] = useState(() => layout.id === 'house' && initialPreset(location.search, layout) === 'structure');
   const [overlayState, setOverlayState] = useState<StructuralOverlayState>({ status: 'idle', system: null, parts: [] });
   const [overlayAttempt, setOverlayAttempt] = useState(0);
@@ -50,39 +76,44 @@ export default function ModelPage({ settings, setSettings }: Props) {
     setSelection({ id, name: id, label: selectionLabel(copy, id) });
     if (fit) setCameraRequest(s => ({ mode: s.mode, seq: s.seq + 1 }));
   }
-  return <div className="workspace model-workspace">
-    <ModelControls settings={settings} setSettings={setSettings} ready={ready}
+  return <div className={walking?'workspace model-workspace walk-active':'workspace model-workspace'}>
+    {!walk && <ModelControls settings={settings} setSettings={setSettings} ready={ready}
       selectedPart={selection?.id} onSelectPart={selectPart}
-      structuralParts={structuralParts} />
+      structuralParts={structuralParts} />}
     <section className="viewer-panel" aria-label={copy.model.region}>
-      <div className="viewer-toolbar">
+      {walk ? <div className="walk-header">
+        <WalkBar request={walk} onGo={changeWalk} onExit={()=>changeWalk(null)}/>
+        <SceneLightingControls settings={settings} setSettings={setSettings} ready={ready}/>
+      </div> : <div className="viewer-toolbar">
         <h1>{copy.model.title}</h1>
         <div className="toolbar-actions">
           <FurnitureToggle settings={settings} setSettings={setSettings} ready={ready} />
-          <button type="button" className="outline-button" disabled={!ready} onClick={() =>
+          {layout.id==='house' && <button type="button" className="outline-button walk-enter" disabled={!ready}
+            onClick={()=>changeWalk('approach')}><Footprints size={16} aria-hidden/>{walkCopy[locale].enter}</button>}
+          <button type="button" className="outline-button" title={copy.model.top} aria-label={copy.model.top} disabled={!ready} onClick={() =>
             setCameraRequest(s => ({ mode: 'top', seq: s.seq + 1 }))}><View size={16} aria-hidden="true" />{copy.model.top}</button>
-          <button type="button" className="outline-button" disabled={!ready} onClick={() =>
+          <button type="button" className="outline-button" title={copy.model.reset} aria-label={copy.model.reset} disabled={!ready} onClick={() =>
             setCameraRequest(s => ({ mode: 'iso', seq: s.seq + 1 }))}><RotateCcw size={16} aria-hidden="true" />{copy.model.reset}</button>
         </div>
-      </div>
-      <ResponsiveSceneControls title={mobileControlsCopy[locale].sceneSettings}
+      </div>}
+      {!walk && <ResponsiveSceneControls title={mobileControlsCopy[locale].sceneSettings}
         summary={`${settings.environment === 'day' ? copy.sceneLighting.day : copy.sceneLighting.night}${layout.id === 'house' ? ` · ${cityNames[design.city][locale]} · ${design.system}` : ''}`}>
         <SceneLightingControls settings={settings} setSettings={setSettings} ready={ready} />
         {layout.id === 'house' ? <StructuralOptions compact showSummary={structuralMode} /> : null}
-      </ResponsiveSceneControls>
-      <ViewPresets settings={settings} setSettings={setSettings} ready={ready} structuralMode={structuralMode} onPreset={preset => {
+      </ResponsiveSceneControls>}
+      {!walk && <ViewPresets settings={settings} setSettings={setSettings} ready={ready} structuralMode={structuralMode} onPreset={preset => {
         setStructuralMode(preset === 'structure');
         const url = new URL(location.href); url.searchParams.set('mode', preset);
         history.replaceState(null, '', url.href);
         setSelection(null); setCameraRequest(s => ({ mode: 'iso', seq: s.seq + 1 }));
-      }} />
+      }} />}
       <div className="model-canvas" data-scene-environment={settings.environment}>
         <Suspense fallback={<p className="canvas-message" role="status">{copy.model.loadingViewer}</p>}>
-          <ThreeScene settings={settings} cameraRequest={cameraRequest} onReady={onReady}
+          <ThreeScene settings={visibleSettings} walk={walk} cameraRequest={cameraRequest} onReady={onReady}
             selection={selection} onSelection={setSelection}
-            structuralSystem={structuralMode ? design.system : null} overlayAttempt={overlayAttempt} onOverlayState={setOverlayState} />
+            structuralSystem={!walk && structuralMode ? design.system : null} overlayAttempt={overlayAttempt} onOverlayState={setOverlayState} />
         </Suspense>
-        {structuralMode && ['loading', 'error'].includes(overlayState.status) ? <div className="structural-load-status" role={overlayState.status === 'error' ? 'alert' : 'status'}>
+        {!walk && structuralMode && ['loading', 'error'].includes(overlayState.status) ? <div className="structural-load-status" role={overlayState.status === 'error' ? 'alert' : 'status'}>
           <p>{overlayState.status === 'error' ? structuralCopy.loadError[locale] : structuralCopy.loading[locale]}</p>
           {overlayState.status === 'error' ? <button type="button" className="outline-button" onClick={() => setOverlayAttempt(value => value + 1)}>{structuralCopy.retry[locale]}</button> : null}
         </div> : null}
@@ -90,10 +121,10 @@ export default function ModelPage({ settings, setSettings }: Props) {
           <div><strong>{selectionLabel(copy, selection.id)}</strong>{componentName ? <span>{componentName}</span> : null}</div>
           <button type="button" className="selection-clear" aria-label={copy.model.clear} onClick={() => setSelection(null)}><X size={16} /></button>
         </div> : null}
-        {ready && !hasVisible ? <p className="canvas-message" role="status">{copy.model.empty}</p> : null}
-        <div className="canvas-footer"><span>{copy.model.gesture} <span className="desktop-gesture">{copy.model.wheel}</span><span className="mobile-gesture">{copy.model.touch}</span></span>
+        {!walk && ready && !hasVisible ? <p className="canvas-message" role="status">{copy.model.empty}</p> : null}
+        {!walk && <div className="canvas-footer"><span>{copy.model.gesture} <span className="desktop-gesture">{copy.model.wheel}</span><span className="mobile-gesture">{copy.model.touch}</span></span>
           <DownloadFile key={downloadPath} compact path={downloadPath} type="GLB" title={copy.model.downloadGlb} detail=""
-            download={copy.model.downloadGlb} locale={locale} revision={data.modelRevision}>{copy.model.downloadGlb}</DownloadFile></div>
+            download={copy.model.downloadGlb} locale={locale} revision={data.modelRevision}>{copy.model.downloadGlb}</DownloadFile></div>}
       </div>
     </section>
   </div>;

@@ -26,6 +26,13 @@ def _texture_png(kind):
                 shade = 246 + grain + relief
                 if y < 2:
                     shade = 204  # 3.6 mm horizontal board joint / 455 mm tile.
+            elif kind == "oak":
+                plank=y//32
+                shade=235+7*sin(plank*2.4)+5*sin(y*1.4+2*sin(x*pi/128+plank))+3*sin(y*.52+.7*sin(x*pi/32))
+                if y%32==0 or (x+plank*101)%256<1:
+                    shade=174
+            elif kind == "tile":
+                shade=182 if x<2 or y<2 else 242+3*sin(x*.5)*sin(y*.28)
             else:
                 grain = 4*sin(2*pi*x/32 + .65*sin(2*pi*y/256))
                 shade = 239 + grain + 2*sin(2*pi*x/8)
@@ -84,7 +91,12 @@ def apply_exterior_materials(document, binary):
         for i in range(accessor["count"]):
             x, up, north = struct.unpack_from("<fff", binary, offset+i*stride)
             horizontal = -north if side in ("west", "east") else x
-            coords.extend((horizontal/width, up/height))
+            if kind == "oak":
+                coords.extend((x/1.82,-north/1.2))
+            elif kind == "tile":
+                coords.extend((x/.4,-north/.4))
+            else:
+                coords.extend((horizontal/width, up/height))
         uv_view = append_view(struct.pack(f"<{len(coords)}f", *coords), 34962)
         uv_index = len(document["accessors"])
         document["accessors"].append({"bufferView": uv_view, "componentType": 5126,
@@ -96,6 +108,13 @@ def apply_exterior_materials(document, binary):
         if "mesh" not in node:
             continue
         kind = "siding" if ":cladding:" in name else "wood" if name == "F1:D01_door_swing" else None
+        if document.get("scenes",[{}])[0].get("name")=="house_3d":
+            if name in ("F1:floor_slab","F2:floor_slab","attic:deck_finish") or name.startswith("stairs:") and "tread" in name:
+                kind="oak"
+            elif ":finishes:" in name and name.endswith(":tile"):
+                kind="tile"
+            elif ":storage_" in name or "_door_" in name:
+                kind="wood"
         if not (kind or ":exterior:" in name or name.startswith("roof:") or ":W" in name or name.startswith("F1:D01:")):
             continue
         if ":glass" in name:

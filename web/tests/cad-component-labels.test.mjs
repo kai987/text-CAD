@@ -27,6 +27,8 @@ async function loadModel(filename) {
 // These are the categories the original CAD naming convention assigns to meshes.
 // They are also the IDs used to highlight, isolate, and toggle the picked part.
 function originalCategory(name) {
+  if (name.startsWith('vehicles:')) return 'yard:vehicles';
+  if (/^F[12]:finishes:/.test(name)) return name.slice(0,2) + ':finishes';
   if (/^F1:exterior:foundation:(?:south|north|west|east)$/.test(name)) return 'foundation:existing_plinth';
   const structural = /^structure:(F1|F2|attic|roof):([^:]+)/.exec(name);
   if (structural) {

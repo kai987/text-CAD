@@ -72,6 +72,9 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
   const glowMaterial = new SpriteMaterial({ map: texture, color: '#ffddb2', opacity: 0.35,
     transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: true });
   const fixtures: Fixture[] = [];
+  const ranked: {light: SpotLight; distance: number; index: number}[] = [];
+  const previousEye = new Vector3();
+  let rankedForWalk = false;
   let root: Object3D | undefined;
   let disposed = false;
   function register(model: Object3D) {
@@ -99,11 +102,13 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       glow.scale.setScalar(spec.category === 'garden' ? 0.14 : 0.22);
       glow.visible = false;
       effects.add(light, light.target, glow);
+      if (channel === 'indoor') ranked.push({ light, distance: 0, index: fixtures.length });
       fixtures.push({ spec, diffuser: object, original, materials, light, glow });
     });
   }
   function update(settings: ModelSettings) {
     if (!root || disposed) return { total: fixtures.length, active: 0, activeIds: [] as string[], shadowLights: 0 };
+    rankedForWalk = false;
     root.updateWorldMatrix(true, true);
     const activeIds: string[] = [];
     let shadowLights = 0;
@@ -134,9 +139,25 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       fixture.light.dispose();
     }
     effects.removeFromParent(); texture.dispose(); glowMaterial.dispose();
-    fixtures.length = 0; root = undefined;
+    fixtures.length = ranked.length = 0; root = undefined;
   }
-  return { register, update, dispose };
+  // Keep every diffuser emissive. Limit expensive per-pixel spot calculations
+  // to nearby rooms while touring. The count stays fixed as the camera moves.
+  function focusOnWalk(eye:Vector3|null, night:boolean) {
+    if (!eye || channel==='outdoor') {
+      rankedForWalk = false;
+      for (const {light} of fixtures) light.visible=!eye || night;
+      return;
+    }
+    // Looking around or animating a door leaves the light ranking unchanged.
+    if (rankedForWalk && previousEye.equals(eye)) return;
+    previousEye.copy(eye);
+    rankedForWalk = true;
+    for (const item of ranked) item.distance = item.light.position.distanceToSquared(eye);
+    ranked.sort((a,b)=>a.distance-b.distance || a.index-b.index);
+    for (let i=0; i<ranked.length; i++) ranked[i].light.visible = i<5;
+  }
+  return { register, update, focusOnWalk, dispose };
 }
 
 export const createIndoorLighting = (scene: Scene) => createOutdoorLighting(scene, 'indoor');

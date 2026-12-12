@@ -4,7 +4,7 @@ export type FloorId = 'F1' | 'F2' | 'attic';
 export type PartGroupId = FloorId | 'foundation' | 'yard' | 'fence' | 'lighting' | 'structure';
 export type PartKind = 'floor_slab' | 'external_walls' | 'partition_walls' | 'doors' | 'windows' | 'storage_fixtures' | 'fixtures' | 'furniture' | 'guardrails'
   | 'columns' | 'beams' | 'sills' | 'attic_joists' | 'attic_headers' | 'roof_framing' | 'bearing_walls'
-  | 'existing_plinth' | 'internal_supports' | 'raft' | 'stem_walls' | 'entrance_supports' | 'soil' | 'ground_surfaces' | 'entrance_path' | 'parking' | 'planting' | 'posts' | 'panels' | 'footings'
+  | 'existing_plinth' | 'internal_supports' | 'raft' | 'stem_walls' | 'entrance_supports' | 'soil' | 'ground_surfaces' | 'entrance_path' | 'parking' | 'vehicles' | 'finishes' | 'planting' | 'posts' | 'panels' | 'footings'
   | 'wall' | 'path' | 'garden' | 'gate' | 'indoor_lights';
 export type PartId = `${PartGroupId}:${PartKind}`;
 export type ModelPartId = PartId | GroupId;
@@ -71,6 +71,9 @@ export const parts: ModelPart[] = [
   { id: 'yard:soil', group: 'yard', label: '场地土层' },
   { id: 'yard:ground_surfaces', group: 'yard', label: '砾石地面' },
   { id: 'yard:entrance_path', group: 'yard', label: '入户步道' },
+  { id: 'F1:finishes', group: 'F1', label: '室内装修' },
+  { id: 'F2:finishes', group: 'F2', label: '室内装修' },
+  { id: 'yard:vehicles', group: 'yard', label: '停放车辆' },
   { id: 'yard:parking', group: 'yard', label: '停车位' },
   { id: 'yard:planting', group: 'yard', label: '绿化' },
   { id: 'fence:posts', group: 'fence', label: '围栏立柱' },
@@ -94,7 +97,7 @@ export const modelLayouts: Record<ModelId, ModelLayout> = {
     id: 'apartment',
     groups: [{ id: 'F1', label: '公寓室内' }, { id: 'ceiling', label: '顶板' }, { id: 'balcony', label: '阳台' }],
     // This GLB has no room-light nodes; house-only categories must not become required apartment nodes.
-    parts: parts.filter(part => part.group === 'F1' && part.id !== 'F1:indoor_lights'),
+    parts: parts.filter(part => part.group === 'F1' && part.id !== 'F1:indoor_lights' && part.id !== 'F1:finishes'),
     presets: [
       { id: 'exterior', label: '完整户型', visibility: { F1: true, ceiling: true, balcony: true } },
       { id: 'interior', label: '室内剖视', visibility: { F1: true, ceiling: false, balcony: true }, cutaway: true },
@@ -201,7 +204,7 @@ export function modelUrl(current: string, page: PageId, model: ModelId): string 
   if (model === 'apartment') url.searchParams.set('model', model);
   if (section === 'wasm' || section === 'typescript') url.searchParams.set('section', section);
   const currentParams = new URL(current).searchParams;
-  for (const key of ['environment', 'lights']) {
+  for (const key of ['environment', 'lights', 'indoorLights']) {
     const value = currentParams.get(key);
     if (value) url.searchParams.set(key, value);
   }
@@ -211,6 +214,8 @@ export function modelUrl(current: string, page: PageId, model: ModelId): string 
       if (value) url.searchParams.set(key, value);
     }
     const mode = currentParams.get('mode');
+    const walk = currentParams.get('walk');
+    if (walk) url.searchParams.set('walk', walk);
     if (mode && modelLayouts.house.presets.some(preset => preset.id === mode)) url.searchParams.set('mode', mode);
   }
   return url.href;

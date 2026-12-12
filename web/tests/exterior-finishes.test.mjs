@@ -17,12 +17,13 @@ function crc32(bytes) {
   return (value ^ 0xffffffff) >>> 0;
 }
 
-test('exterior PNG finishes are valid, self-contained and original procedural assets', () => {
+test('interior and exterior PNG finishes are valid, self-contained and original procedural assets', () => {
   const source = document.asset.extras.exteriorFinishes;
   assert.match(source.source, /Original deterministic/);
   assert.deepEqual(source.sidingTileMetres, [1.82, .455]);
   assert.deepEqual(source.timberTileMetres, [.15, 2.8]);
-  assert.equal(document.images.length, 2);
+  assert.deepEqual(document.images.map(image=>image.name).sort(),
+    ['oak','siding','tile','wood'].map(kind=>'Original procedural '+kind));
   for (const image of document.images) {
     assert.equal(image.uri, undefined, 'no external texture URL');
     assert.equal(image.mimeType, 'image/png');
@@ -47,6 +48,28 @@ test('exterior PNG finishes are valid, self-contained and original procedural as
     assert.equal(header.readUInt32BE(4), 256);
     assert.equal(header[8], 8); assert.equal(header[9], 2, 'RGB8 texture');
     assert.equal(inflateSync(Buffer.concat(compressed)).length, 256 * (1 + 256 * 3));
+  }
+});
+
+test('wood and tile are mapped at the intended floor scale on both storeys', () => {
+  const surfaces=document.nodes.filter(node=>node.mesh!==undefined &&
+    (/^F[12]:floor_slab$|^attic:deck_finish$|^stairs:(lower|upper)_tread_|^F[12]:finishes:.*:tile$/.test(node.name)));
+  assert.equal(surfaces.length,22,'two full floors, attic decking, 14 treads and five tiled rooms');
+  for (const node of surfaces) for(const primitive of document.meshes[node.mesh].primitives) {
+    const tile=node.name.endsWith(':tile');
+    const tex=document.materials[primitive.material].pbrMetallicRoughness.baseColorTexture;
+    assert.equal(document.images[document.textures[tex.index].source].name,
+      'Original procedural '+(tile?'tile':'oak'),node.name);
+    const pos=document.accessors[primitive.attributes.POSITION];
+    const uv=document.accessors[primitive.attributes.TEXCOORD_0];
+    const pv=document.bufferViews[pos.bufferView],tv=document.bufferViews[uv.bufferView];
+    assert.equal(uv.count,pos.count);
+    for(let i=0;i<pos.count;i++) {
+      const p=(pv.byteOffset??0)+(pos.byteOffset??0)+i*(pv.byteStride??12);
+      const t=(tv.byteOffset??0)+(uv.byteOffset??0)+i*(tv.byteStride??8);
+      assert.ok(Math.abs(binary.readFloatLE(t)-binary.readFloatLE(p)/(tile ? .4 : 1.82))<1e-5,node.name);
+      assert.ok(Math.abs(binary.readFloatLE(t+4)+binary.readFloatLE(p+8)/(tile ? .4 : 1.2))<1e-5,node.name);
+    }
   }
 });
 

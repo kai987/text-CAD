@@ -28,6 +28,35 @@ test('exported room lights follow power, floor visibility and actual cut height;
  runtime.dispose();assert.ok(!scene.getObjectByName('indoor-lighting-effects'));
 });
 
+test('walk lighting tracks the five closest fixtures and restores the full model on exit',async()=>{
+ const model=await loadGlbGeometry(new URL('../../GLB/house_3d.glb',import.meta.url));
+ const scene=new Scene();
+ scene.add(model.scene);
+ const runtime=createIndoorLighting(scene);
+ runtime.register(model.scene);
+ const settings=settingsForPreset('exterior');
+ runtime.update(settings);
+ const lights=[];
+ scene.traverse(o=>{ if(o.isSpotLight) lights.push(o); });
+ assert.equal(lights.length,16);
+ const eye=new Vector3();
+ for (const position of [[1.4,1.55,1],[2.35,1.55,-3.4],[4.7,4.35,-3.76],[4.22,6.6,-1.26]]) {
+   eye.fromArray(position);
+   const expected=lights.slice().sort((a,b)=>a.position.distanceToSquared(eye)-b.position.distanceToSquared(eye)).slice(0,5);
+   runtime.focusOnWalk(eye,false);
+   runtime.focusOnWalk(eye,false);
+   assert.deepEqual(lights.filter(l=>l.visible).map(l=>l.name).sort(),expected.map(l=>l.name).sort());
+ }
+ runtime.update({...settings,indoorLights:false});
+ runtime.focusOnWalk(eye,true);
+ assert.ok(lights.every(l=>l.intensity===0));
+ runtime.focusOnWalk(null,false);
+ assert.ok(lights.every(l=>l.visible));
+ runtime.focusOnWalk(eye,true);
+ assert.equal(lights.filter(l=>l.visible).length,5);
+ runtime.dispose();
+});
+
 test('indoor switch survives model links and presets; legacy preferences migrate to enabled',()=>{
  const saved={getItem:()=>'{"version":1,"environment":"night","outdoorLights":false}'};
  assert.equal(initialSceneLighting('',saved).indoorLights,true);

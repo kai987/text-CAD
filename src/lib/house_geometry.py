@@ -194,6 +194,15 @@ def door_group(floor, p=P, g=G):
                 leaves.extend([named(frame.cut(tool),f'F{floor.number}:{door.id}_slider_frame_{i+1}','frame'),
                                named(glass,f'F{floor.number}:{door.id}_slider_glass_{i+1}','glass',.45)])
             continue
+        if door.a != 'outside':
+            # Recessed pulls on pocket sliders, dark lever on both sides of hinged leaves.
+            hinged = door.kind == 'swing'
+            end = door.hinge_at_end if hinged else door.direction == 1
+            extent = 127 if hinged else 52
+            edge = door.start + (75 if end else door.width - 75 - extent)
+            hardware = opening_box(door.axis, door.at, edge, extent,
+                                   100 if hinged else 41, z+965, z+(995 if hinged else 1120))
+            leaves.append(named(hardware, f'F{floor.number}:{door.id}:handle', 'charcoal'))
         leaf = opening_box(door.axis, door.at, door.start+10, door.width-20,
                            g.door_leaf_thickness-2, z+10, z+g.door_height-10)
         if 'balcony' in (door.a,door.b):
@@ -295,9 +304,22 @@ def stair_group(p=P, g=G):
     for side,x in enumerate((xm-p.stair_width,xm-g.stair_stringer_width),1):
         rail(f'stairs:upper_stringer_{side}',x,sy-p.tread,landing_y,
              p.storey_height-g.stair_tread_thickness+20,half_z-g.stair_tread_thickness+20)
+    # Oak handrails and slim dark balusters on the open side of each flight.
+    guards=[]
+    for flight, x, grade in [('lower',sx+p.stair_width-22,1),('upper',xm-p.stair_width+22,-1)]:
+        z1=half_z+845
+        z0=z1-grade*rise*(per_flight-1)
+        profile=[(x-20,sy,z0),(x-20,landing_y,z1),(x-20,landing_y,z1+45),(x-20,sy,z0+45)]
+        handrail=bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(profile,close=True)),(40,0,0))
+        guards.append(named(handrail,f'stairs:{flight}_handrail','stairs'))
+        for i in range(per_flight-1):
+            y=sy+(i+.5)*p.tread
+            base=rise*(i+1) if grade==1 else p.storey_height-rise*(i+1)
+            post=(x-10,y-10,base,x+10,y+10,z0+(i+.5)*grade*rise+12)
+            guards.append(cuboid(post,f'stairs:{flight}_baluster_{i+1}','charcoal'))
     return bd.Compound(children=[
         bd.Compound(children=lower,label='stairs:lower_flight'),landing,
-        bd.Compound(children=upper,label='stairs:upper_flight'),*stringers],label='stairs')
+        bd.Compound(children=upper,label='stairs:upper_flight'),*stringers,*guards],label='stairs')
 
 
 
@@ -379,6 +401,7 @@ def storage_group(floor, p=P, g=G):
 @orient_shape
 def house_assembly(p=P, g=G, include_roof=True):
     from .furniture_geometry import furniture_group
+    from .house_fitout import room_details
     from .indoor_lighting import indoor_lighting_group
     from .fixture_geometry import fixture_group
     from .attic_geometry import attic_access_group, attic_group
@@ -390,10 +413,13 @@ def house_assembly(p=P, g=G, include_roof=True):
     for number in (1, 2):
         plan = floor_plan(number, p)
         external, internal = wall_groups(plan, p, g)
+        finishes, belongings = room_details(number, p)
+        furniture = furniture_group(plan, "house", p)
+        furniture.children = (*furniture.children, belongings)
         floors.append(bd.Compound(children=[slab_for_floor(number, p, g), external, internal,
                                             door_group(plan, p, g), window_group(plan, p, g),
                                             storage_group(plan, p, g), fixture_group(plan, p, "house"),
-                                            furniture_group(plan, "house", p),indoor_lighting_group(number,p,g)], label=f"F{number}"))
+                                            finishes, furniture, indoor_lighting_group(number,p,g)], label=f"F{number}"))
     children = floors+[stair_group(p, g),balcony_group(p,g)]
     if include_roof:
         children.append(roof_group(p, g))
@@ -470,5 +496,7 @@ def geometry_manifest(p=P, g=G):
         "interior_reference": "references/interior-furnishings.md",
         "interior_model": "Original parametric furniture and fixtures; visual dimensions are assumptions, not manufacturer CAD.",
         "furnishings": [furniture_manifest(floor_plan(n, p), "house", p) for n in (1, 2)],
+        "fitout": {"layers":["F1:finishes","F2:finishes","F1:furniture:decor","F2:furniture:decor"],
+                   "scope":"R22 finish study. Cabinet fronts, skirting, tile, textiles, workstations and loose accessories are illustrative."},
         "outputs": ["STEP/house_3d.step", "GLB/house_3d.glb"],
     }

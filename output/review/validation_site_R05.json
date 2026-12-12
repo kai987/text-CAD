@@ -2,10 +2,10 @@
   "revision": "R22-3D",
   "units": "native STEP mm; GLB m/Y-up",
   "summary": {
-    "checks": 725,
-    "passed": 725,
+    "checks": 744,
+    "passed": 744,
     "failed": 0,
-    "saved_native_leaves": 1106,
+    "saved_native_leaves": 1661,
     "new_site_leaves": 107
   },
   "baseline": null,
@@ -108,6 +108,12 @@
       "expected": null
     },
     {
+      "check": "yard:vehicles:saved_selectable_group_is_nonempty",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
       "check": "yard:planting:saved_selectable_group_is_nonempty",
       "pass": true,
       "actual": null,
@@ -144,7 +150,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -168,7 +174,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -192,7 +198,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -216,7 +222,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -240,7 +246,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -264,7 +270,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -288,7 +294,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -312,7 +318,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -336,7 +342,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -360,7 +366,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -384,7 +390,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -408,7 +414,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -432,7 +438,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -456,7 +462,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -480,7 +486,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -496,7 +502,7 @@
       "pass": true,
       "actual": [
         -1000.0,
-        -5500.0,
+        -6500.0,
         -650.0,
         9190.0,
         8280.0,
@@ -504,7 +510,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -520,7 +526,7 @@
       "pass": true,
       "actual": [
         -1000.0,
-        -5500.0,
+        -6500.0,
         -550.0,
         9190.0,
         8280.0,
@@ -528,7 +534,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -544,7 +550,7 @@
       "pass": true,
       "actual": [
         680.0,
-        -5500.0,
+        -6500.0,
         -550.0,
         2180.0,
         -1900.0,
@@ -552,7 +558,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -576,7 +582,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -591,8 +597,8 @@
       "check": "yard:parking:paving:inside_demo_lot",
       "pass": true,
       "actual": [
-        3340.0,
-        -5500.0,
+        2940.0,
+        -6500.0,
         -550.0,
         8940.0,
         -200.0,
@@ -600,7 +606,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -616,7 +622,7 @@
       "pass": true,
       "actual": [
         8890.0,
-        -5200.0,
+        -6200.0,
         -500.0,
         8940.0,
         -200.0,
@@ -624,7 +630,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -639,16 +645,16 @@
       "check": "yard:parking:line_right:inside_demo_lot",
       "pass": true,
       "actual": [
-        3340.0,
-        -5200.0,
+        2940.0,
+        -6200.0,
         -500.0,
-        3390.0,
+        2990.0,
         -200.0,
         -498.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -663,7 +669,7 @@
       "check": "yard:parking:line_back:inside_demo_lot",
       "pass": true,
       "actual": [
-        3390.0,
+        2990.0,
         -250.0,
         -500.0,
         8890.0,
@@ -672,7 +678,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -687,16 +693,16 @@
       "check": "yard:parking:line_divider_1:inside_demo_lot",
       "pass": true,
       "actual": [
-        6115.0,
-        -5200.0,
+        5915.0,
+        -6200.0,
         -500.0,
-        6165.0,
+        5965.0,
         -250.0,
         -498.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -720,7 +726,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -735,16 +741,16 @@
       "check": "yard:parking:bay_1_wheel_stop_right:inside_demo_lot",
       "pass": true,
       "actual": [
-        6440.0,
+        6240.0,
         -550.0,
         -500.0,
-        6940.0,
+        6740.0,
         -450.0,
         -400.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -759,16 +765,16 @@
       "check": "yard:parking:bay_2_wheel_stop_left:inside_demo_lot",
       "pass": true,
       "actual": [
-        5340.0,
+        5140.0,
         -550.0,
         -500.0,
-        5840.0,
+        5640.0,
         -450.0,
         -400.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -783,16 +789,16 @@
       "check": "yard:parking:bay_2_wheel_stop_right:inside_demo_lot",
       "pass": true,
       "actual": [
-        3640.0,
+        3240.0,
         -550.0,
         -500.0,
-        4140.0,
+        3740.0,
         -450.0,
         -400.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -816,7 +822,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -840,7 +846,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -864,7 +870,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -888,7 +894,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -912,7 +918,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -936,7 +942,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -960,7 +966,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -984,7 +990,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1008,7 +1014,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1032,7 +1038,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1048,15 +1054,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        -5325.0,
+        -6325.0,
         -750.0,
         9015.0,
-        -5275.0,
+        -6275.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1072,15 +1078,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        -3652.5,
+        -4527.5,
         -750.0,
         9015.0,
-        -3602.5,
+        -4477.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1096,15 +1102,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        -1980.0,
+        -2730.0,
         -750.0,
         9015.0,
-        -1930.0,
+        -2680.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1120,15 +1126,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        -307.5,
+        -932.5,
         -750.0,
         9015.0,
-        -257.5,
+        -882.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1144,15 +1150,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        1365.0,
+        865.0,
         -750.0,
         9015.0,
-        1415.0,
+        915.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1168,15 +1174,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        3037.5,
+        2662.5,
         -750.0,
         9015.0,
-        3087.5,
+        2712.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1192,15 +1198,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        4710.0,
+        4460.0,
         -750.0,
         9015.0,
-        4760.0,
+        4510.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1216,15 +1222,15 @@
       "pass": true,
       "actual": [
         8965.0,
-        6382.5,
+        6257.5,
         -750.0,
         9015.0,
-        6432.5,
+        6307.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1240,15 +1246,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        -5325.0,
+        -6325.0,
         -750.0,
         -775.0,
-        -5275.0,
+        -6275.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1264,15 +1270,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        -3652.5,
+        -4527.5,
         -750.0,
         -775.0,
-        -3602.5,
+        -4477.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1288,15 +1294,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        -1980.0,
+        -2730.0,
         -750.0,
         -775.0,
-        -1930.0,
+        -2680.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1312,15 +1318,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        -307.5,
+        -932.5,
         -750.0,
         -775.0,
-        -257.5,
+        -882.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1336,15 +1342,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        1365.0,
+        865.0,
         -750.0,
         -775.0,
-        1415.0,
+        915.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1360,15 +1366,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        3037.5,
+        2662.5,
         -750.0,
         -775.0,
-        3087.5,
+        2712.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1384,15 +1390,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        4710.0,
+        4460.0,
         -750.0,
         -775.0,
-        4760.0,
+        4510.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1408,15 +1414,15 @@
       "pass": true,
       "actual": [
         -825.0,
-        6382.5,
+        6257.5,
         -750.0,
         -775.0,
-        6432.5,
+        6307.5,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1431,16 +1437,16 @@
       "check": "fence:posts:south_middle_01:inside_demo_lot",
       "pass": true,
       "actual": [
-        3240.0,
-        -5325.0,
+        2840.0,
+        -6325.0,
         -750.0,
-        3290.0,
-        -5275.0,
+        2890.0,
+        -6275.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1456,15 +1462,15 @@
       "pass": true,
       "actual": [
         2330.0,
-        -5325.0,
+        -6325.0,
         -750.0,
         2380.0,
-        -5275.0,
+        -6275.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1480,15 +1486,15 @@
       "pass": true,
       "actual": [
         480.0,
-        -5325.0,
+        -6325.0,
         -750.0,
         530.0,
-        -5275.0,
+        -6275.0,
         700.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1512,7 +1518,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1536,7 +1542,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1560,7 +1566,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1584,7 +1590,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1608,7 +1614,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1632,7 +1638,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1648,15 +1654,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        -5275.0,
+        -6275.0,
         -420.0,
         9000.0,
-        -3652.5,
+        -4527.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1672,15 +1678,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        -3602.5,
+        -4477.5,
         -420.0,
         9000.0,
-        -1980.0,
+        -2730.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1696,15 +1702,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        -1930.0,
+        -2680.0,
         -420.0,
         9000.0,
-        -307.5,
+        -932.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1720,15 +1726,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        -257.5,
+        -882.5,
         -420.0,
         9000.0,
-        1365.0,
+        865.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1744,15 +1750,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        1415.0,
+        915.0,
         -420.0,
         9000.0,
-        3037.5,
+        2662.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1768,15 +1774,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        3087.5,
+        2712.5,
         -420.0,
         9000.0,
-        4710.0,
+        4460.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1792,15 +1798,15 @@
       "pass": true,
       "actual": [
         8980.0,
-        4760.0,
+        4510.0,
         -420.0,
         9000.0,
-        6382.5,
+        6257.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1816,7 +1822,7 @@
       "pass": true,
       "actual": [
         8980.0,
-        6432.5,
+        6307.5,
         -420.0,
         9000.0,
         8055.0,
@@ -1824,7 +1830,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1840,15 +1846,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        -5275.0,
+        -6275.0,
         -420.0,
         -790.0,
-        -3652.5,
+        -4527.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1864,15 +1870,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        -3602.5,
+        -4477.5,
         -420.0,
         -790.0,
-        -1980.0,
+        -2730.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1888,15 +1894,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        -1930.0,
+        -2680.0,
         -420.0,
         -790.0,
-        -307.5,
+        -932.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1912,15 +1918,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        -257.5,
+        -882.5,
         -420.0,
         -790.0,
-        1365.0,
+        865.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1936,15 +1942,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        1415.0,
+        915.0,
         -420.0,
         -790.0,
-        3037.5,
+        2662.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1960,15 +1966,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        3087.5,
+        2712.5,
         -420.0,
         -790.0,
-        4710.0,
+        4460.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -1984,15 +1990,15 @@
       "pass": true,
       "actual": [
         -810.0,
-        4760.0,
+        4510.0,
         -420.0,
         -790.0,
-        6382.5,
+        6257.5,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2008,7 +2014,7 @@
       "pass": true,
       "actual": [
         -810.0,
-        6432.5,
+        6307.5,
         -420.0,
         -790.0,
         8055.0,
@@ -2016,7 +2022,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2032,15 +2038,15 @@
       "pass": true,
       "actual": [
         2380.0,
-        -5310.0,
+        -6310.0,
         -420.0,
-        3240.0,
-        -5290.0,
+        2840.0,
+        -6290.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2056,15 +2062,15 @@
       "pass": true,
       "actual": [
         -775.0,
-        -5310.0,
+        -6310.0,
         -420.0,
         480.0,
-        -5290.0,
+        -6290.0,
         620.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2088,7 +2094,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2112,7 +2118,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2136,7 +2142,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2160,7 +2166,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2184,7 +2190,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2208,7 +2214,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2232,7 +2238,7 @@
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2248,15 +2254,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        -5450.0,
+        -6450.0,
         -950.0,
         9140.0,
-        -5150.0,
+        -6150.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2272,15 +2278,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        -3777.5,
+        -4652.5,
         -950.0,
         9140.0,
-        -3477.5,
+        -4352.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2296,15 +2302,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        -2105.0,
+        -2855.0,
         -950.0,
         9140.0,
-        -1805.0,
+        -2555.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2320,15 +2326,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        -432.5,
+        -1057.5,
         -950.0,
         9140.0,
-        -132.5,
+        -757.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2344,15 +2350,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        1240.0,
+        740.0,
         -950.0,
         9140.0,
-        1540.0,
+        1040.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2368,15 +2374,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        2912.5,
+        2537.5,
         -950.0,
         9140.0,
-        3212.5,
+        2837.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2392,15 +2398,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        4585.0,
+        4335.0,
         -950.0,
         9140.0,
-        4885.0,
+        4635.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2416,15 +2422,15 @@
       "pass": true,
       "actual": [
         8840.0,
-        6257.5,
+        6132.5,
         -950.0,
         9140.0,
-        6557.5,
+        6432.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2440,15 +2446,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        -5450.0,
+        -6450.0,
         -950.0,
         -650.0,
-        -5150.0,
+        -6150.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2464,15 +2470,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        -3777.5,
+        -4652.5,
         -950.0,
         -650.0,
-        -3477.5,
+        -4352.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2488,15 +2494,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        -2105.0,
+        -2855.0,
         -950.0,
         -650.0,
-        -1805.0,
+        -2555.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2512,15 +2518,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        -432.5,
+        -1057.5,
         -950.0,
         -650.0,
-        -132.5,
+        -757.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2536,15 +2542,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        1240.0,
+        740.0,
         -950.0,
         -650.0,
-        1540.0,
+        1040.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2560,15 +2566,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        2912.5,
+        2537.5,
         -950.0,
         -650.0,
-        3212.5,
+        2837.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2584,15 +2590,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        4585.0,
+        4335.0,
         -950.0,
         -650.0,
-        4885.0,
+        4635.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2608,15 +2614,15 @@
       "pass": true,
       "actual": [
         -950.0,
-        6257.5,
+        6132.5,
         -950.0,
         -650.0,
-        6557.5,
+        6432.5,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2631,16 +2637,16 @@
       "check": "fence:footings:south_middle_01:inside_demo_lot",
       "pass": true,
       "actual": [
-        3115.0,
-        -5450.0,
+        2715.0,
+        -6450.0,
         -950.0,
-        3415.0,
-        -5150.0,
+        3015.0,
+        -6150.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2656,15 +2662,15 @@
       "pass": true,
       "actual": [
         2205.0,
-        -5450.0,
+        -6450.0,
         -950.0,
         2505.0,
-        -5150.0,
+        -6150.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -2680,15 +2686,15 @@
       "pass": true,
       "actual": [
         355.0,
-        -5450.0,
+        -6450.0,
         -950.0,
         655.0,
-        -5150.0,
+        -6150.0,
         -550.0
       ],
       "expected": [
         -1000,
-        -5500,
+        -6500,
         9190,
         8280
       ]
@@ -3055,8 +3061,8 @@
     {
       "check": "entrance:path_from_lot_street_edge_mm",
       "pass": true,
-      "actual": -5500.0,
-      "expected": -5500
+      "actual": -6500.0,
+      "expected": -6500
     },
     {
       "check": "entrance:path_joins_lower_step_south_edge_mm",
@@ -3151,26 +3157,26 @@
     {
       "check": "yard:soil_area_accounts_for_full_footing_exclusions_mm2",
       "pass": true,
-      "actual": 75605000.0,
-      "expected": 75605000
+      "actual": 85795000.0,
+      "expected": 85795000
     },
     {
       "check": "yard:finished_surfaces_tile_site_around_post_exclusions_mm2",
       "pass": true,
-      "actual": 77880000.0,
-      "expected": 77880000
+      "actual": 88070000.0,
+      "expected": 88070000
     },
     {
       "check": "yard:recorded_soil_area_matches_saved_native_mm2",
       "pass": true,
-      "actual": 75605000.0,
-      "expected": 75605000.0
+      "actual": 85795000.0,
+      "expected": 85795000.0
     },
     {
       "check": "yard:recorded_finish_area_matches_saved_native_mm2",
       "pass": true,
-      "actual": 77880000.0,
-      "expected": 77880000.0
+      "actual": 88070000.0,
+      "expected": 88070000.0
     },
     {
       "check": "fence:north_01:post_height_above_grade_mm",
@@ -3547,8 +3553,8 @@
     {
       "check": "fence:east_01:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -5300.0,
-      "expected": -5300.0
+      "actual": -6300.0,
+      "expected": -6300.0
     },
     {
       "check": "fence:east_01:post_and_cut_footing_touch_mm",
@@ -3595,8 +3601,8 @@
     {
       "check": "fence:east_02:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -3627.5,
-      "expected": -3627.5
+      "actual": -4502.5,
+      "expected": -4502.5
     },
     {
       "check": "fence:east_02:post_and_cut_footing_touch_mm",
@@ -3643,8 +3649,8 @@
     {
       "check": "fence:east_03:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -1955.0,
-      "expected": -1955.0
+      "actual": -2705.0,
+      "expected": -2705.0
     },
     {
       "check": "fence:east_03:post_and_cut_footing_touch_mm",
@@ -3691,8 +3697,8 @@
     {
       "check": "fence:east_04:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -282.5,
-      "expected": -282.5
+      "actual": -907.5,
+      "expected": -907.5
     },
     {
       "check": "fence:east_04:post_and_cut_footing_touch_mm",
@@ -3739,8 +3745,8 @@
     {
       "check": "fence:east_05:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 1390.0,
-      "expected": 1390.0
+      "actual": 890.0,
+      "expected": 890.0
     },
     {
       "check": "fence:east_05:post_and_cut_footing_touch_mm",
@@ -3787,8 +3793,8 @@
     {
       "check": "fence:east_06:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 3062.5,
-      "expected": 3062.5
+      "actual": 2687.5,
+      "expected": 2687.5
     },
     {
       "check": "fence:east_06:post_and_cut_footing_touch_mm",
@@ -3835,8 +3841,8 @@
     {
       "check": "fence:east_07:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 4735.0,
-      "expected": 4735.0
+      "actual": 4485.0,
+      "expected": 4485.0
     },
     {
       "check": "fence:east_07:post_and_cut_footing_touch_mm",
@@ -3883,8 +3889,8 @@
     {
       "check": "fence:east_08:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 6407.5,
-      "expected": 6407.5
+      "actual": 6282.5,
+      "expected": 6282.5
     },
     {
       "check": "fence:east_08:post_and_cut_footing_touch_mm",
@@ -3931,8 +3937,8 @@
     {
       "check": "fence:west_01:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -5300.0,
-      "expected": -5300.0
+      "actual": -6300.0,
+      "expected": -6300.0
     },
     {
       "check": "fence:west_01:post_and_cut_footing_touch_mm",
@@ -3979,8 +3985,8 @@
     {
       "check": "fence:west_02:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -3627.5,
-      "expected": -3627.5
+      "actual": -4502.5,
+      "expected": -4502.5
     },
     {
       "check": "fence:west_02:post_and_cut_footing_touch_mm",
@@ -4027,8 +4033,8 @@
     {
       "check": "fence:west_03:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -1955.0,
-      "expected": -1955.0
+      "actual": -2705.0,
+      "expected": -2705.0
     },
     {
       "check": "fence:west_03:post_and_cut_footing_touch_mm",
@@ -4075,8 +4081,8 @@
     {
       "check": "fence:west_04:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -282.5,
-      "expected": -282.5
+      "actual": -907.5,
+      "expected": -907.5
     },
     {
       "check": "fence:west_04:post_and_cut_footing_touch_mm",
@@ -4123,8 +4129,8 @@
     {
       "check": "fence:west_05:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 1390.0,
-      "expected": 1390.0
+      "actual": 890.0,
+      "expected": 890.0
     },
     {
       "check": "fence:west_05:post_and_cut_footing_touch_mm",
@@ -4171,8 +4177,8 @@
     {
       "check": "fence:west_06:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 3062.5,
-      "expected": 3062.5
+      "actual": 2687.5,
+      "expected": 2687.5
     },
     {
       "check": "fence:west_06:post_and_cut_footing_touch_mm",
@@ -4219,8 +4225,8 @@
     {
       "check": "fence:west_07:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 4735.0,
-      "expected": 4735.0
+      "actual": 4485.0,
+      "expected": 4485.0
     },
     {
       "check": "fence:west_07:post_and_cut_footing_touch_mm",
@@ -4267,8 +4273,8 @@
     {
       "check": "fence:west_08:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": 6407.5,
-      "expected": 6407.5
+      "actual": 6282.5,
+      "expected": 6282.5
     },
     {
       "check": "fence:west_08:post_and_cut_footing_touch_mm",
@@ -4309,14 +4315,14 @@
     {
       "check": "fence:south_middle_01:post_matches_footing_center_X_mm",
       "pass": true,
-      "actual": 3265.0,
-      "expected": 3265.0
+      "actual": 2865.0,
+      "expected": 2865.0
     },
     {
       "check": "fence:south_middle_01:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -5300.0,
-      "expected": -5300.0
+      "actual": -6300.0,
+      "expected": -6300.0
     },
     {
       "check": "fence:south_middle_01:post_and_cut_footing_touch_mm",
@@ -4363,8 +4369,8 @@
     {
       "check": "fence:south_middle_02:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -5300.0,
-      "expected": -5300.0
+      "actual": -6300.0,
+      "expected": -6300.0
     },
     {
       "check": "fence:south_middle_02:post_and_cut_footing_touch_mm",
@@ -4411,8 +4417,8 @@
     {
       "check": "fence:south_west_01:post_matches_footing_center_Y_mm",
       "pass": true,
-      "actual": -5300.0,
-      "expected": -5300.0
+      "actual": -6300.0,
+      "expected": -6300.0
     },
     {
       "check": "fence:south_west_01:post_and_cut_footing_touch_mm",
@@ -4733,13 +4739,13 @@
       "expected": null
     },
     {
-      "check": "R11:lot_dimensions_and_area",
+      "check": "site:lot_dimensions_and_area",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "R11:two_parallel_bays_2800_5000",
+      "check": "site:two_parallel_bays_3000_6000",
       "pass": true,
       "actual": null,
       "expected": null
@@ -4757,6 +4763,67 @@
       "expected": null
     },
     {
+      "check": "century:saved_body_envelope",
+      "pass": true,
+      "actual": [
+        6444.9999999,
+        -5850.0,
+        -500.0,
+        8435.000000100023,
+        -645.0,
+        1305.0000001000221
+      ],
+      "expected": null
+    },
+    {
+      "check": "century:width",
+      "pass": true,
+      "actual": 1990.0,
+      "expected": 1990
+    },
+    {
+      "check": "century:length",
+      "pass": true,
+      "actual": 5205.0,
+      "expected": 5205
+    },
+    {
+      "check": "century:-1:wheelbase",
+      "pass": true,
+      "actual": 2950.0,
+      "expected": 2950
+    },
+    {
+      "check": "century:-1:0:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "century:-1:1:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "century:1:wheelbase",
+      "pass": true,
+      "actual": 2950.0,
+      "expected": 2950
+    },
+    {
+      "check": "century:1:0:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "century:1:1:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
       "check": "R11:vehicle_1_static_envelope_clear_mm3",
       "pass": true,
       "actual": 0,
@@ -4767,6 +4834,67 @@
       "pass": true,
       "actual": null,
       "expected": null
+    },
+    {
+      "check": "gtr:saved_body_envelope",
+      "pass": true,
+      "actual": [
+        3492.4999999,
+        -5355.0,
+        -500.0,
+        5387.5000001,
+        -645.0,
+        870.0000001000221
+      ],
+      "expected": null
+    },
+    {
+      "check": "gtr:width",
+      "pass": true,
+      "actual": 1895.0,
+      "expected": 1895
+    },
+    {
+      "check": "gtr:length",
+      "pass": true,
+      "actual": 4710.0,
+      "expected": 4710
+    },
+    {
+      "check": "gtr:-1:wheelbase",
+      "pass": true,
+      "actual": 2780.0,
+      "expected": 2780
+    },
+    {
+      "check": "gtr:-1:0:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "gtr:-1:1:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "gtr:1:wheelbase",
+      "pass": true,
+      "actual": 2780.0,
+      "expected": 2780
+    },
+    {
+      "check": "gtr:1:0:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
+    },
+    {
+      "check": "gtr:1:1:tyre_contact",
+      "pass": true,
+      "actual": -500.0,
+      "expected": -500
     },
     {
       "check": "R11:vehicle_2_static_envelope_clear_mm3",
@@ -4795,7 +4923,7 @@
     {
       "check": "site_DXF:editable_dimensions",
       "pass": true,
-      "actual": 5,
+      "actual": 8,
       "expected": null
     },
     {
@@ -4803,10 +4931,13 @@
       "pass": true,
       "actual": [
         1800.0,
-        5675.0,
+        3000.0,
+        3000.0,
+        6000.0,
+        6075.0,
         8190.0,
         10190.0,
-        13780.0
+        14780.0
       ],
       "expected": null
     },

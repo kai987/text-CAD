@@ -7,7 +7,7 @@ import { bindCadNodes } from '../src/model-scene.ts';
 import { applyBridgeVisibility, bridgeDisplay } from '../src/bridge-batches.ts';
 import { createBridgeWater } from '../src/bridge-water.ts';
 import { bridgeActorPose, parseBridgeActivity } from '../src/bridge-motion.ts';
-import { bridgeCameras, bridgeCopy, bridgeDownloads, bridgeGroupForName, bridgeGroups, bridgeUrl, bridgeViews, initialBridgeView } from '../src/bridge-copy.ts';
+import { bridgeCameras, bridgeCopy, bridgeDownloads, bridgeGroupForName, bridgeGroups, bridgeUrl, bridgeViews, initialBridgeCamera, initialBridgeView } from '../src/bridge-copy.ts';
 
 test('bridge routes retain the deployment base and environment without residential state', () => {
   for (const base of ['http://127.0.0.1:4215/text-CAD/', 'https://example.chatgpt.site/', 'https://kai987.github.io/text-CAD/']) {
@@ -20,6 +20,13 @@ test('bridge routes retain the deployment base and environment without residenti
     }
   }
   assert.equal(initialBridgeView('?view=2f'), 'plan'); assert.equal(initialBridgeView('?view=__proto__'), '3d');
+  for (const camera of bridgeCameras) {
+    const url = new URL(bridgeUrl('https://example.com/text-CAD/?environment=night', '3d', camera));
+    assert.equal(initialBridgeCamera(url.search), camera);
+    assert.equal(url.searchParams.get('environment'), 'night');
+    assert.ok(!new URL(bridgeUrl(url.href, 'plan', camera)).searchParams.has('camera'));
+  }
+  assert.equal(initialBridgeCamera('?camera=constructor'), 'iso');
 });
 
 test('all bridge controls and downloads have Chinese, Japanese and English labels', () => {
@@ -48,7 +55,7 @@ test('native bridge batching retains every visibility group, triangle and world-
   gltf.scene.traverse(node => { if (node.isMesh) { triangles += (node.geometry.index?.count ?? node.geometry.getAttribute('position').count) / 3; meshes++; } });
   const activity = parseBridgeActivity(gltf.parser.json.asset.extras.activity);
   const byName = new Map(); gltf.scene.traverse(node => { if (node.isMesh) byName.set(node.userData.cadName ?? node.name, node); });
-  const { display, groups, actors, ownedMaterials } = bridgeDisplay(gltf.scene, activity);
+  const { display, groups, actors, ownedMaterials, lampPositions, bundles } = bridgeDisplay(gltf.scene, activity);
   let water;
   display.applyMatrix4(gltf.scene.matrixWorld);
   try {
@@ -62,6 +69,19 @@ test('native bridge batching retains every visibility group, triangle and world-
     assert.ok(display.children.length < meshes / 5, 'identical CAD finishes are batched');
     assert.deepEqual(new Set(groups.keys()), new Set(bridgeGroups));
     assert.equal(actors.size, 36);
+    assert.equal(lampPositions.cables.length / 3, 228);
+    assert.equal(lampPositions.road.length / 3, 26);
+    assert.equal(bundles.size,456);
+    for (const box of bundles.values()) {
+      const size = box.getSize(new Vector3());
+      assert.ok(Math.abs(size.x - .874) < .001 && size.z > 1 && size.y > 4);
+    }
+    assert.equal([...byName.keys()].filter(name => name.includes(':rope:')).length, 1824);
+    for (const group of ['road', 'cables']) {
+      const lamps = groups.get(group).filter(node => node.userData.bridgeLamp);
+      assert.equal(lamps.length, 1);
+      assert.ok(ownedMaterials.has(lamps[0].material));
+    }
     for (const actor of activity.actors) {
       const before = new Box3(); for (const name of actor.part_names) before.expandByObject(byName.get(name), true);
       const after = new Box3().setFromObject(actors.get(actor.id).object, true);

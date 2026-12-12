@@ -1,4 +1,4 @@
-"""Read-only source, saved-solid, GLB and editable-drawing checks for BRIDGE-R05.
+"""Read-only source, saved-solid, GLB and editable-drawing checks for BRIDGE-R06.
 
 This audits saved geometry, not structural capacity, geotechnical conditions,
 navigation clearance or construction conformity. It never blesses stale files.
@@ -69,6 +69,13 @@ def validate(root=ROOT):
         saved=manifest.get('bbox',{}).get(kind,[])
         check('STEP:manifest_bbox:'+kind,len(saved)==3 and all(abs(a-b)<.001 for a,b in zip(saved,values)))
     check('STEP:four_portal_towers',len([name for name in native if name.startswith('towers:') and ':leg_' in name])==8)
+    bands=[name.removeprefix('cables:').removesuffix(':band') for name in native
+           if name.startswith('cables:') and name.endswith(':band')]
+    check('STEP:hanger_sets',len(bands)==456 and all(
+        all(f'hangers:{key}:rope:{loop}:{leg}' in native for loop in (-1,1) for leg in (-1,1))
+        and all(f'truss:{key}:{role}' in native for role in ('rib','shoe')) for key in bands),len(bands))
+    check('STEP:exposed_caissons',sum(name.endswith(':tidal_skirt') for name in native)==4
+          and sum(':fender_' in name for name in native)==152)
     check('STEP:single_shared_anchor',len([name for name in native if name=='foundations:BB4A_shared:V_notched_body'])==1)
     activity=activity_manifest(parameters())
     # Reopen and intersect saved anchorage/floorbeam solids. The perforated
@@ -140,6 +147,10 @@ def validate(root=ROOT):
         check(view+':required_labels',all(t in visible and any(t in text for text in texts) for t in row.get('required_labels',[])))
         check(view+':natural_clearance_term','通行純空' not in visible and all('通行純空' not in text for text in texts))
         if view=='elevation':
+            linked={entity.get_xdata('SETO_PART')[0].value for entity in msp.query('LWPOLYLINE')
+                    if entity.has_xdata('SETO_PART')}
+            check(view+':hanger_inset','ハンガー定着部' in visible and 800 in measured and
+                  {'truss:north:r06:-1:2:shoe','cables:north:r06:-1:2:band'}<=linked)
             check(view+':published_spans',all(any(abs(n-target)<.01 for n in measured) for target in [1538000,1648000,990000,1100000]))
             check(view+':photo_tower_fronts',all(any(abs(n-target)<.01 for n in measured) for target in [184000,194000,35000])
                 and '主塔正面図' in visible and '上部2X' in visible and '下部X＋山形' in visible)

@@ -14,7 +14,7 @@ test('Seto twin bridges load, expose independent parts and retain all three draw
   await page.goto('?model=seto-ohashi&view=3d&environment=day');
   const canvas = page.locator('.bridge-canvas canvas');
   await expect(page).toHaveTitle(/Seto Ohashi/); await expect(canvas).toHaveAttribute('data-model-ready', 'true');
-  await expect(canvas).toHaveAttribute('data-model-revision', 'BRIDGE-R05');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'BRIDGE-R06');
   await expect.poll(async () => Number(await canvas.getAttribute('data-render-triangles'))).toBeGreaterThan(0);
   await expect.poll(async () => Number(await canvas.getAttribute('data-render-calls'))).toBeLessThan(100);
   await expect(page.getByText('1,538 m', { exact: true })).toBeAttached();
@@ -56,6 +56,42 @@ test('Seto twin bridges load, expose independent parts and retain all three draw
   await expect(canvas).toHaveAttribute('data-camera-view', 'iso'); await expect(page.locator('vite-error-overlay')).toHaveCount(0); await expect(page.locator('[role="alert"]')).toHaveCount(0);
   await info.attach('seto-overview', { body: await canvas.screenshot(), contentType: 'image/png' });
   await info.attach('seto-renderer', { body: JSON.stringify(await canvas.evaluate(element => ({ ...(element as HTMLCanvasElement).dataset })), null, 2), contentType: 'application/json' });
+  expect(errors).toEqual([]);
+});
+
+test('Bisan R06 sea perspective, cable illumination and hanger connection', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('?model=seto-ohashi&view=3d&camera=sea&environment=day');
+  const canvas = page.locator('.bridge-canvas canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-projection','perspective');
+  await expect(canvas).toHaveAttribute('data-render-state','idle');
+  await expect(page.getByRole('button', { name: 'From the sea', exact: true })).toHaveAttribute('aria-pressed','true');
+  await expect(canvas).toHaveAttribute('data-lit-fixtures','0');
+  await expect(canvas).toHaveAttribute('data-hanger-detail','axes');
+  await expect(canvas).toHaveScreenshot('bisan-sea.png');
+  await page.getByRole('button', { name: 'Night', exact: true }).click();
+  await expect(canvas).toHaveAttribute('data-lit-fixtures','254');
+  await expect(canvas).toHaveScreenshot('bisan-night.png');
+  const cables = page.getByRole('checkbox', { name: 'Main cables', exact: true });
+  await cables.uncheck(); await expect(canvas).toHaveAttribute('data-lit-fixtures','26');
+  await cables.check(); await expect(canvas).toHaveAttribute('data-lit-fixtures','254');
+  const road = page.getByRole('checkbox', { name: 'Upper road deck', exact: true });
+  await road.uncheck(); await expect(canvas).toHaveAttribute('data-lit-fixtures','228');
+  await road.check();
+  await page.getByRole('button', { name: 'Day', exact: true }).click();
+  await page.getByRole('button', { name: 'Hanger detail', exact: true }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(page).toHaveURL(/camera=hanger/);
+  await expect(canvas).toHaveAttribute('data-projection','orthographic');
+  await expect(canvas).toHaveAttribute('data-render-state','idle');
+  await expect(canvas).toHaveAttribute('data-hanger-detail','ropes');
+  await expect(canvas).toHaveScreenshot('bisan-hanger.png');
+  await page.getByRole('button', { name: 'From the sea', exact: true }).click();
+  await expect(canvas).toHaveScreenshot('bisan-sea.png');
   expect(errors).toEqual([]);
 });
 

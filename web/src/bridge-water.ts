@@ -1,4 +1,4 @@
-import { DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+import { DoubleSide, Matrix4, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import type { Box3 } from 'three';
 
 const vertexShader = `
@@ -13,6 +13,9 @@ const fragmentShader = `
   precision highp float;
   uniform float uTime;
   uniform float uNight;
+  uniform float uPerspective;
+  uniform sampler2D uMirror;
+  uniform mat4 uMirrorMatrix;
   varying vec3 vWaterWorld;
   float hash21(vec2 p) { return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
   float noise21(vec2 p) {
@@ -58,6 +61,23 @@ const fragmentShader = `
     colour += mix(vec3(0.78,0.88,0.85),vec3(0.08,0.17,0.24),uNight)*shimmer*(0.2+0.7*flecks);
     // Fragmented highlights, rather than a continuous painted colour band.
     colour += mix(vec3(0.018,0.036,0.039),vec3(0.002,0.006,0.009),uNight)*brokenCrest;
+    if (uPerspective > 0.5) {
+      vec4 mirror = uMirrorMatrix * vec4(vWaterWorld,1.);
+      vec2 uv = mirror.xy / mirror.w * 0.5 + 0.5;
+      // Keep reflections anchored at their footprints, with wind rippling
+      // their edges. Only the static bridge and islands are in the cache.
+      // A second, screen-filtered ripple survives the grazing angle at which
+      // the centimetre-scale waves have already faded out of the normal.
+      vec2 ripple = vec2(noise21(p*vec2(.19,.11)+drift*5.),
+                         noise21(p*vec2(.35,.17)-drift*7.))-.5;
+      vec2 distortion = normal.xz * vec2(0.022,0.062) + ripple*vec2(.008,.027);
+      vec4 reflected = texture2D(uMirror, uv + distortion);
+      float valid = float(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.))) && mirror.w > 0.);
+      colour *= mix(vec3(.37,.56,.91), vec3(.46,.56,.9), uNight) * (1.0 + dot(ripple,vec2(.14,.22)));
+      colour = mix(colour, reflected.rgb * vec3(.5,.64,.82), valid*reflected.a*.6);
+      colour = mix(colour, mix(vec3(.34,.50,.66),vec3(.018,.041,.073),uNight),
+                   smoothstep(800.,5200.,distance(cameraPosition,vWaterWorld)));
+    }
     gl_FragColor=vec4(colour,1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -69,7 +89,8 @@ export function createBridgeWater(bounds: Box3) {
   const size = bounds.getSize(new Vector3()), centre = bounds.getCenter(new Vector3());
   if (!Number.isFinite(size.x) || !Number.isFinite(size.z) || size.x <= 0 || size.z <= 0) throw new Error('Invalid bridge water extent.');
   const material = new ShaderMaterial({ vertexShader, fragmentShader,
-    uniforms: { uTime: { value: 0 }, uNight: { value: 0 } }, side: DoubleSide,
+    uniforms: { uTime: { value: 0 }, uNight: { value: 0 }, uPerspective: { value: 0 },
+      uMirror: { value: null }, uMirrorMatrix: { value: new Matrix4() } }, side: DoubleSide,
     depthWrite: true, transparent: false, toneMapped: true });
   const geometry = new PlaneGeometry(size.x, size.z, 1, 1);
   geometry.rotateX(-Math.PI / 2);
@@ -78,6 +99,11 @@ export function createBridgeWater(bounds: Box3) {
   mesh.renderOrder = -1;
   return { mesh, time(seconds: number) { material.uniforms.uTime.value = Number.isFinite(seconds) ? seconds : 0; },
     night(value: boolean) { material.uniforms.uNight.value = value ? 1 : 0; },
+    perspective(value: boolean) {
+      material.uniforms.uPerspective.value = Number(value);
+      // Extend just the display water to the perspective horizon.
+      mesh.scale.set(value ? 6 : 1, 1, value ? 28 : 1);
+    },
     dispose() { geometry.dispose(); material.dispose(); } };
 }
 

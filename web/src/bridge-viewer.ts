@@ -1,4 +1,4 @@
-import { Box3, BufferGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, OrthographicCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, BufferGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Material, Object3D } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,6 +16,7 @@ import type { BridgeActorDisplay } from './bridge-batches';
 import { bridgeActivityRunning, bridgeActorPose, createBridgeMotionClock, parseBridgeActivity } from './bridge-motion';
 import type { BridgeActivity } from './bridge-motion';
 import { bridgeWaterShaderProfile, createBridgeWater } from './bridge-water';
+import { bridgeHangerLines, bridgeLights, bridgeReflection, seaBackdrop } from './bridge-scenery';
 
 export interface BridgeViewer {
   visibility(values: Record<BridgeGroupId, boolean>): void;
@@ -49,8 +50,33 @@ export function createBridgeViewer(host: HTMLElement, options: {
   canvas.dataset.renderStrategy = 'demand-and-activity'; canvas.dataset.modelId = 'seto-ohashi'; canvas.dataset.modelRevision = bridgeRevision;
   host.prepend(canvas);
   const scene = new Scene(), sky = new HemisphereLight(0xffffff, 0x667b8f, 2.5), sun = new DirectionalLight(0xfff3df, 3.1), fill = new DirectionalLight(0xc5e3ff, 1.4);
-  sun.position.set(-1400, 2200, 1800); fill.position.set(1400, 1200, -1400); scene.add(sky, sun, fill);
-  const camera = new OrthographicCamera(-1800, 1800, 500, -500, .1, 30000), controls = new OrbitControls(camera, canvas);
+  fill.position.set(-1400, 1200, -1400); scene.add(sky, sun, sun.target, fill);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const atlasSize = Math.min(renderer.capabilities.maxTextureSize, window.innerWidth <= 760 ? 1024 : 2048);
+  sun.castShadow = true; sun.shadow.mapSize.set(atlasSize, atlasSize);
+  sun.shadow.bias = -.00009; sun.shadow.intensity = .78;
+  function frameShadows(center: Vector3, radius: number) {
+    // Anchor the atlas to the selected detail, independent of the animated
+    // traffic and water. A 3.3 km global map would lose the cable fittings.
+    sun.target.position.copy(center);
+    sun.position.set(.82, 1.9, 1.85).multiplyScalar(radius).add(center);
+    Object.assign(sun.shadow.camera, {
+      left: -radius, right: radius, top: radius, bottom: -radius, near: .1, far: radius*6,
+    });
+    sun.shadow.normalBias = Math.min(.36, 2 * radius / atlasSize);
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  const ortho = new OrthographicCamera(-1800, 1800, 500, -500, .1, 30000);
+  const seaCamera = new PerspectiveCamera(32, 1, .5, 24000);
+  let camera: OrthographicCamera | PerspectiveCamera = ortho;
+  const controls = new OrbitControls<OrthographicCamera | PerspectiveCamera>(camera, canvas);
+  const backdrop = seaBackdrop(), reflection = bridgeReflection();
+  scene.add(backdrop.dome);
+  let lighting: ReturnType<typeof bridgeLights> | null = null;
+  let hangers: ReturnType<typeof bridgeHangerLines> | null = null;
+  let reflectionOmissions: Object3D[] = [];
   controls.enableDamping = true; controls.dampingFactor = .14; controls.zoomToCursor = true;
   controls.minZoom = .3; controls.maxZoom = 50; controls.maxPolarAngle = Math.PI * .91; controls.listenToKeyEvents(canvas);
   let root: Object3D | null = null, display: Group | null = null, disposed = false, inViewport = true, contextLost = false, frames = 0;
@@ -72,11 +98,17 @@ export function createBridgeViewer(host: HTMLElement, options: {
       availability();
       if (disposed || canvas.dataset.renderVisibility !== 'visible') return;
       animate(performance.now());
-      controls.update(); renderer.render(scene, camera);
+      controls.update();
+      const verticalSpan = camera instanceof OrthographicCamera ? (camera.top-camera.bottom)/camera.zoom
+        : camera.getViewSize(camera.position.distanceTo(controls.target), new Vector2()).y;
+      hangers?.update(verticalSpan/canvas.height, visibility.hangers, night);
+      canvas.dataset.hangerDetail = hangers?.lines.visible ? 'axes' : 'ropes';
+      if (camera instanceof PerspectiveCamera && water) reflection.draw(renderer,scene,camera,water,reflectionOmissions);
+      renderer.render(scene, camera);
       if (motionRunning()) scheduler.invalidate();
       canvas.dataset.renderedFrames = String(++frames); canvas.dataset.renderCalls = String(renderer.info.render.calls);
       canvas.dataset.renderTriangles = String(renderer.info.render.triangles);
-      canvas.dataset.cameraPose = JSON.stringify({ position: camera.position.toArray(), target: controls.target.toArray(), zoom: camera.zoom, verticalSpan: camera.top - camera.bottom });
+      canvas.dataset.cameraPose = JSON.stringify({ position: camera.position.toArray(), target: controls.target.toArray(), zoom: camera.zoom, verticalSpan });
     }, requestFrame: callback => requestAnimationFrame(callback), cancelFrame: id => cancelAnimationFrame(id),
     onState: value => { canvas.dataset.renderState = value; },
   });
@@ -142,7 +174,13 @@ export function createBridgeViewer(host: HTMLElement, options: {
     availability();
     if (disposed || !host.clientWidth || !host.clientHeight) return;
     const aspect = host.clientWidth / host.clientHeight, halfHeight = Math.max(fitVertical, fitHorizontal / aspect, .1) * 1.1;
-    camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
+    if (camera instanceof PerspectiveCamera) {
+      camera.aspect = aspect;
+      camera.fov = Math.min(92,Math.max(30, Math.atan(.42/aspect)*360/Math.PI));
+      reflection.invalidate();
+    } else {
+      camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
+    }
     camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight, false); scheduler.invalidate();
   }
   function fit(next: BridgeCamera) {
@@ -151,13 +189,35 @@ export function createBridgeViewer(host: HTMLElement, options: {
     following = ['traffic', 'vessel', 'train'].includes(next) ? [...actors.values()].find(actor => actor.spec.group === (next === 'traffic' ? 'traffic' : next === 'train' ? 'trains' : 'vessels')) ?? null : null;
     followPosition = following ? following.object.getWorldPosition(new Vector3()) : null;
     canvas.dataset.followingActor = following?.spec.id ?? '';
+    const sea = next === 'sea';
+    camera = sea ? seaCamera : ortho;
+    controls.object = camera; controls.minDistance = sea ? 4 : 0;
+    controls.maxDistance = sea ? 4000 : Infinity;
+    backdrop.dome.visible = sea; scene.fog = sea ? backdrop.fog : null;
+    water?.perspective(sea);
+    canvas.dataset.projection = sea ? 'perspective' : 'orthographic';
+    if (sea) {
+      const tower = regions.get('sea')!.getCenter(new Vector3());
+      controls.target.set(tower.x, 88, tower.z);
+      camera.position.set(tower.x+520, 14, tower.z+246);
+      frameShadows(new Vector3(tower.x+125,85,0), 340);
+      camera.zoom = 1; camera.up.set(0,1,0);
+      controls.update(); resize(); fitted = true; canvas.dataset.cameraView = next;
+      return;
+    }
     let region = following ? new Box3().setFromObject(following.object) : (regions.get(next) ?? bounds).clone();
     if (following && next === 'train') {
       for (const actor of actors.values()) if (actor.spec.train_id === following.spec.train_id) region.expandByObject(actor.object);
       region.expandByVector(new Vector3(10, 5, 12));
     } else if (following) region.expandByVector(next === 'traffic' ? new Vector3(16, 6, 18) : new Vector3(22, 7, 18));
     const center = region.getCenter(new Vector3());
-    const directions = { iso: new Vector3(1.1, .65, 1.8), elevation: new Vector3(0, 0, 2), top: new Vector3(0, 2, 0), tower: new Vector3(2.5, .35, .55), anchorage: new Vector3(1.1, .4, 2.5), deck: new Vector3(.9, .35, 1.8), traffic: new Vector3(1.15, .8, 1.5), vessel: new Vector3(1.2, .7, 1.8), train: new Vector3(.45, .20, 1.8) };
+    const directions = {
+      iso: new Vector3(1.1, .65, 1.8), elevation: new Vector3(0, 0, 2), top: new Vector3(0, 2, 0),
+      tower: new Vector3(2.5, .35, .55), anchorage: new Vector3(1.1, .4, 2.5), deck: new Vector3(.9, .35, 1.8),
+      hanger: new Vector3(1.14, .32, 1.8), traffic: new Vector3(1.15, .8, 1.5),
+      vessel: new Vector3(1.2, .7, 1.8), train: new Vector3(.45, .20, 1.8),
+    };
+    frameShadows(center, next === 'hanger' ? 19 : Math.max(90,region.getSize(new Vector3()).length()*.75));
     camera.up.set(0, next === 'top' ? 0 : 1, next === 'top' ? -1 : 0);
     controls.target.copy(center); camera.position.copy(center).addScaledVector(directions[next], 6000);
     camera.lookAt(center); camera.updateMatrixWorld(); fitHorizontal = 0; fitVertical = 0;
@@ -170,6 +230,8 @@ export function createBridgeViewer(host: HTMLElement, options: {
   function applyVisibility(values: Record<BridgeGroupId, boolean>) {
     visibility = { ...values };
     applyBridgeVisibility(groups, visibility, environmentVisibility);
+    renderer.shadowMap.needsUpdate = true;
+    lightScene();
     const environment = groups.get('environment') ?? [];
     const seaCount = environment.filter(node => node.visible && node.userData.bridgeEnvironmentPart === 'sea').length;
     const terrainCount = environment.filter(node => node.visible && node.userData.bridgeEnvironmentPart === 'terrain').length;
@@ -178,15 +240,23 @@ export function createBridgeViewer(host: HTMLElement, options: {
     canvas.dataset.visibleGroups = JSON.stringify(bridgeGroups.filter(group => group === 'environment' ? seaCount + terrainCount > 0 : visibility[group]));
     availability(); scheduler.invalidate();
   }
+  function lightScene() {
+    backdrop.update(night, visibility.environment && environmentVisibility.terrain);
+    lighting?.update(night);
+    reflection.invalidate();
+    canvas.dataset.litFixtures = String(lighting?.glows.reduce((total, points) =>
+      total + (points.visible ? points.geometry.getAttribute('position').count : 0), 0) ?? 0);
+  }
   function appearance() {
     renderer.setClearColor(night ? '#091624' : themePalette[theme].canvasBackground);
-    sky.intensity = night ? .9 : 2.5; sun.intensity = night ? .5 : 3.1; fill.intensity = night ? 1.25 : 1.4;
+    sky.intensity = night ? .48 : 1.85; sun.intensity = night ? .42 : 3; fill.intensity = night ? .79 : 1.15;
+    lightScene();
     water?.night(night); canvas.dataset.environment = night ? 'night' : 'day'; scheduler.invalidate();
   }
   const releaseFollow = () => { following = null; followPosition = null; canvas.dataset.followingActor = ''; };
   const keyNavigation = (event: KeyboardEvent) => { if (event.key.startsWith('Arrow')) releaseFollow(); };
   canvas.addEventListener('keydown', keyNavigation); controls.addEventListener('start', releaseFollow);
-  const change = () => scheduler.invalidate(), observer = new ResizeObserver(() => {
+  const change = () => { reflection.invalidate(); scheduler.invalidate(); }, observer = new ResizeObserver(() => {
     // Model loading also runs on a drawing entry; fit when its hidden canvas is first revealed.
     if (root && !fitted) fit(mode); else resize();
   });
@@ -217,33 +287,51 @@ export function createBridgeViewer(host: HTMLElement, options: {
         activity = parseBridgeActivity(gltf.parser.json.asset?.extras?.activity);
         // Named south tower + adjoining span: the opposite bridge remains available in overview.
         const towerBounds = new Box3(), trussBounds = new Box3(), anchorageBounds = new Box3();
+        const seaTower = new Box3(), hanger = new Box3();
         root.traverse(node => {
           const name = String(node.userData.cadName ?? node.name);
           if (node instanceof Mesh && /^towers[:\-]south[:\-]tower_1[:\-]/.test(name)) towerBounds.expandByObject(node);
+          if (node instanceof Mesh && name.startsWith('towers:south:tower_2:')) seaTower.expandByObject(node);
+          // Match the exposed side of the named assembly in the CAD inset.
+          if (node instanceof Mesh && name.includes(':north:r06:-1:2:')) hanger.expandByObject(node);
           if (node instanceof Mesh && /^foundations[:\-]BB4A_shared[:\-]/.test(name)) anchorageBounds.expandByObject(node);
           if (node instanceof Mesh && bridgeGroupForName(name) === 'truss') trussBounds.expandByObject(node);
           if (node instanceof Mesh && bridgeGroupForName(name) && !['environment', 'traffic', 'vessels', 'trains'].includes(bridgeGroupForName(name)!)) bounds.expandByObject(node);
         });
-        if (towerBounds.isEmpty() || trussBounds.isEmpty() || anchorageBounds.isEmpty() || bounds.isEmpty()) throw new Error('Bridge camera regions are missing.');
+        if ([towerBounds,trussBounds,anchorageBounds,bounds,seaTower,hanger].some(region => region.isEmpty())) throw new Error('Bridge camera regions are missing.');
         const southTowerX = towerBounds.getCenter(new Vector3()).x;
         // Native BB4A bounds keep the V-profile and lower faces framed as geometry evolves.
         regions.set('anchorage', anchorageBounds.clone().expandByVector(new Vector3(18, 10, 12)));
         regions.set('tower', towerBounds.clone().expandByVector(new Vector3(60, 10, 30)));
+        regions.set('sea', seaTower);
+        regions.set('hanger', hanger.expandByVector(new Vector3(2.5,1.5,.5)));
         regions.set('deck', new Box3(new Vector3(southTowerX + 65, trussBounds.min.y - 8, -28), new Vector3(southTowerX + 150, trussBounds.max.y + 8, 28)));
         const presentation = bridgeDisplay(root, activity); display = presentation.display; groups = presentation.groups; actors = presentation.actors;
         presentation.ownedMaterials.forEach(material => ownedMaterials.add(material));
         const seaBounds = new Box3();
-        display.traverse(node => { if (node.userData.bridgeWaterSource) { seaBounds.expandByObject(node); node.visible = false; } });
+        display.traverse(node => {
+          if (node.userData.bridgeWaterSource) { seaBounds.expandByObject(node); node.visible = false; }
+          if (node instanceof Mesh && node.userData.bridgeGroup !== 'environment') {
+            node.receiveShadow = true;
+            node.castShadow = !['traffic','vessels','trains'].includes(node.userData.bridgeGroup);
+          }
+        });
         if (seaBounds.isEmpty()) throw new Error('Bridge sea surface is missing.');
         water = createBridgeWater(seaBounds); water.night(night); water.mesh.userData.bridgeEnvironmentPart = 'sea';
         display.add(water.mesh); groups.get('environment')!.push(water.mesh);
         ownedMaterials.add(water.mesh.material); canvas.dataset.waterProfile = JSON.stringify(bridgeWaterShaderProfile);
         addWakes();
+        lighting = bridgeLights(groups,presentation.lampPositions);
+        hangers = bridgeHangerLines(presentation.bundles,groups.get('hangers')!);
+        display.add(...lighting.glows,hangers.lines);
+        reflectionOmissions = [backdrop.dome, ...wakes.values(), ...Array.from(actors.values(), actor => actor.object)];
         display.applyMatrix4(root.matrixWorld); scene.add(display);
         canvas.dataset.modelReady = 'true'; canvas.dataset.drawBatches = String(presentation.batchCount);
         canvas.dataset.actorCount = String(actors.size);
         applyVisibility(visibility); fit(mode); options.onReady();
       } catch (error) {
+        lighting?.dispose(); lighting = null;
+        hangers?.dispose(); hangers = null;
         if (display) { scene.remove(display); display.traverse(node => { if (node instanceof Mesh) node.geometry.dispose(); }); display = null; }
         ownedMaterials.forEach(material => material.dispose()); ownedMaterials.clear(); wakes.clear(); actors.clear(); groups.clear(); water = null; activity = null;
         disposeModel(gltf.scene); root = null; delete canvas.dataset.modelReady; availability(); options.onError(error);
@@ -267,6 +355,7 @@ export function createBridgeViewer(host: HTMLElement, options: {
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('keydown', keyNavigation); controls.removeEventListener('start', releaseFollow); controls.removeEventListener('change', change); controls.dispose();
       display?.traverse(node => { if (node instanceof Mesh) node.geometry.dispose(); });
       ownedMaterials.forEach(material => material.dispose());
+      lighting?.dispose(); hangers?.dispose(); backdrop.dispose(); reflection.dispose(); sun.shadow.dispose();
       if (root) disposeModel(root); renderer.dispose(); canvas.remove();
     },
   };

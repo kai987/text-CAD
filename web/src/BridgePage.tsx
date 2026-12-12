@@ -5,8 +5,8 @@ import { useTheme } from './ThemeContext';
 import { isLocale, languageNames, locales } from './localization';
 import { isThemePreference } from './theme-preferences';
 import { asset, repository } from './data';
-import { initialBridgeView, bridgeCameras, bridgeCopy, bridgeDownloads, bridgeGroups, bridgeRevision, bridgeUrl, bridgeViews } from './bridge-copy';
-import type { BridgeEnvironmentVisibility, BridgeGroupId, BridgeView } from './bridge-copy';
+import { initialBridgeCamera, initialBridgeView, bridgeCameras, bridgeCopy, bridgeDownloads, bridgeGroups, bridgeRevision, bridgeUrl, bridgeViews } from './bridge-copy';
+import type { BridgeCamera, BridgeEnvironmentVisibility, BridgeGroupId, BridgeView } from './bridge-copy';
 import { bridgeSummaryPath, parseBridgeSummary } from './bridge-metadata';
 import type { BridgeMetadata } from './bridge-metadata';
 import type { BridgeViewer } from './bridge-viewer';
@@ -44,6 +44,7 @@ function BridgeDrawing({ kind, active }: { kind: 'plan' | 'elevation' | 'section
 export default function BridgePage() {
   const { locale, setLocale, copy: base } = useLanguage(), { preference, setPreference, theme } = useTheme(), copy = bridgeCopy[locale];
   const [page, setPage] = useState<BridgeView>(() => initialBridgeView(location.search));
+  const [preset, setPreset] = useState(() => initialBridgeCamera(location.search));
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [waterWaves, setWaterWaves] = useState(true);
@@ -67,6 +68,7 @@ export default function BridgePage() {
         onProgress: value => { if (active) setProgress(value); }, onSelection: value => { if (active) setSelection(value); },
       });
       viewer.current = instance; instance.visibility(current.visibility); instance.environmentVisibility(current.surroundings);
+      instance.camera(initialBridgeCamera(location.search));
     }).catch(error => { if (active) { setModelError(error); setPhase('error'); } });
     return () => { active = false; viewer.current?.dispose(); viewer.current = null; };
   }, [attempt]);
@@ -101,7 +103,11 @@ export default function BridgePage() {
     const other = key === 'sea' ? 'terrain' : 'sea';
     if (!checked && !surroundings[other] && selection === 'environment') setSelection(null);
   }
-  function navigate(next: BridgeView) { setPage(next); history.replaceState(null, '', bridgeUrl(location.href, next)); }
+  function navigate(next: BridgeView) { setPage(next); history.replaceState(null, '', bridgeUrl(location.href, next, preset)); }
+  function chooseCamera(next: BridgeCamera) {
+    setPreset(next); viewer.current?.camera(next);
+    history.replaceState(null, '', bridgeUrl(location.href, '3d', next));
+  }
   function environment(nextNight: boolean) {
     setNight(nextNight); const url = new URL(location.href); url.searchParams.set('environment', nextNight ? 'night' : 'day'); history.replaceState(null, '', url.href);
   }
@@ -141,8 +147,13 @@ export default function BridgePage() {
         </aside>
         <section className="bridge-viewer-panel" aria-label={copy.title}>
           <div className="viewer-toolbar"><h1>{copy.title}</h1><div className="toolbar-actions"><div className="bridge-environment" role="group" aria-label={copy.environment}><button className={night ? 'outline-button' : 'outline-button active'} aria-pressed={!night} onClick={() => environment(false)}>{copy.day}</button><button className={night ? 'outline-button active' : 'outline-button'} aria-pressed={night} onClick={() => environment(true)}>{copy.night}</button></div></div></div>
-          <div className="bridge-camera-controls">{bridgeCameras.map(camera => <button key={camera} className="outline-button" disabled={!ready} onClick={() => viewer.current?.camera(camera)}>{copy.cameras[camera]}</button>)}<button className="outline-button bridge-motion-toggle" aria-pressed={playing} disabled={!ready} onClick={() => setPlaying(value => !value)}>{playing ? copy.motion.pause : copy.motion.play}</button><label className="bridge-wave-toggle"><input type="checkbox" checked={waterWaves} disabled={!ready} onChange={event => setWaterWaves(event.target.checked)} />{copy.motion.waves}</label></div>
-          <div className="bridge-canvas" ref={host}>
+          <div className="bridge-camera-controls">
+            {bridgeCameras.map(camera => <button key={camera} className="outline-button" aria-pressed={camera === preset}
+              disabled={!ready} onClick={() => chooseCamera(camera)}>{copy.cameras[camera]}</button>)}
+            <button className="outline-button bridge-motion-toggle" aria-pressed={playing} disabled={!ready} onClick={() => setPlaying(value => !value)}>{playing ? copy.motion.pause : copy.motion.play}</button>
+            <label className="bridge-wave-toggle"><input type="checkbox" checked={waterWaves} disabled={!ready} onChange={event => setWaterWaves(event.target.checked)} />{copy.motion.waves}</label>
+          </div>
+          <div className="bridge-canvas" ref={host} data-preset={preset}>
             {phase === 'loading' ? <div className="canvas-message" role="status"><p>{copy.loading}</p>{progress ? <span>{formatDownloadBytes(progress.loaded, locale)}{progress.total ? ` / ${formatDownloadBytes(progress.total, locale)}` : ''}</span> : null}</div> : null}
             {phase === 'error' ? <div className="canvas-message" role="alert"><p>{loadFailureMessage(modelError, locale, copy.error)}</p><button className="outline-button" onClick={() => { setSelection(null); setAttempt(value => value + 1); }}>{copy.retry}</button></div> : null}
             {ready && !anyVisible ? <p className="canvas-message" role="status">{copy.empty}</p> : null}

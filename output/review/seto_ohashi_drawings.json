@@ -2,43 +2,43 @@
   "schema_version": 1,
   "id": "seto-ohashi",
   "model_id": "seto-ohashi",
-  "revision": "BRIDGE-R05",
+  "revision": "BRIDGE-R06",
   "units": "mm",
   "status": "reference_concept_only",
-  "source_geometry_revision": "BRIDGE-R05",
+  "source_geometry_revision": "BRIDGE-R06",
   "source_sha256": {
-    "src/lib/seto_bridge_geometry.py": "64ce41ba88cf876f71841c2bfc7f9c82015b2b869151bbe8cb75be7908aeb586",
+    "src/lib/seto_bridge_geometry.py": "438ccdd6797b9d17ec7e42ae2ca605cb922b65c8f4af8eab0130b6096fcf9352",
     "src/lib/seto_bridge_activity.py": "17d045187bd14f82b323c4d309cd38e797cba4d12cdf6c9a6367bd29fb4268d6",
-    "src/generate_seto_bridge_plans.py": "009f0596114c03eb636a411bfeb227e4a1ece02ae5e06554e1bb87a304ce463c"
+    "src/generate_seto_bridge_plans.py": "23f4636a125c798d64cd61a5b1b303e3a0c89476454c2836a01f46ca51cc847e"
   },
   "artifacts": {
     "DXF/seto_ohashi_plan.dxf": {
-      "sha256": "814dc0635ccb162a24420362cf3a8cf4b96fab9a78a33f59dcfdcb9b761a6959",
-      "bytes": 117470
+      "sha256": "fb1cb50e42823bf3c8455642104bb7653eed75af8cea78d59b357ca1569d661d",
+      "bytes": 116456
     },
     "output/svg/seto_ohashi_plan.svg": {
-      "sha256": "f455c803e9b1a128290198718f7beb65a8bd2494df4f3a835ec1916cc2e34c1d",
-      "bytes": 36874
+      "sha256": "c4dbcb66f0afb8261d1158e7ae932a5280a6ff729402ed95925ea634b85e0767",
+      "bytes": 36504
     },
     "DXF/seto_ohashi_elevation.dxf": {
-      "sha256": "347ba88518d5bf2028bf645b093d0eb5dc4dc95e0fc0dfcbbebd50455ec91332",
-      "bytes": 362976
+      "sha256": "232bddc3c930b6ebe119aa1c7820a936b9f9297ab273fff35cc937fb6e36c945",
+      "bytes": 400223
     },
     "output/svg/seto_ohashi_elevation.svg": {
-      "sha256": "ed9e76c7d4a51a86864d6ed72524d416ef43e569ddc2d0164182c688ce19bdcd",
-      "bytes": 180339
+      "sha256": "10e048f64a9d6ab58a42df730f4ece74493cac59d62bfde1a6613c019383872f",
+      "bytes": 200728
     },
     "DXF/seto_ohashi_section.dxf": {
-      "sha256": "2e4fc139ff7cc44118e886df24de0b612239cf484b118bc2844e1d942c3e52db",
-      "bytes": 100717
+      "sha256": "0f7b37b7cadf98344743759cafbf4dd8f08a8dc48cf5dbd2c3ed9c728c39d0cd",
+      "bytes": 102727
     },
     "output/svg/seto_ohashi_section.svg": {
-      "sha256": "216783b242e923ea39b07fc71f6599a36f2a7b999c28d72769409937cbad54d7",
-      "bytes": 23205
+      "sha256": "32c1e20f268766fa96c82b99441e955bb6733bc26a551e3ada32dc1d4fa091da",
+      "bytes": 24885
     },
     "output/pdf/seto_ohashi_sheets.pdf": {
-      "sha256": "5816748a5b98b9ef0b632fc85ad3064edbfc8348410c4eab8b8394cd10433a1a",
-      "bytes": 149794
+      "sha256": "b1881925a1102036922af2d8af5c8f4e28510bb3643827d510856e129ff45de2",
+      "bytes": 159152
     }
   },
   "drawings": [
@@ -76,6 +76,7 @@
         1648000,
         1100000,
         3333800,
+        800.0,
         35000,
         184000,
         35000,
@@ -89,6 +90,7 @@
         "主塔正面図",
         "上部2X",
         "下部X＋山形",
+        "ハンガー定着部",
         "単位 mm"
       ]
     },

@@ -15,7 +15,7 @@
 .bridge-viewer-panel .viewer-toolbar { flex-basis: auto; min-height: 76px; padding-block: 12px; flex-wrap: wrap; gap: 10px; }
 .bridge-viewer-panel h1 { font-size: clamp(15px, 1.5vw, 21px); }
 .bridge-environment, .bridge-camera-controls { display: flex; gap: 7px; }
-.bridge-environment .active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--selected-text); }
+.bridge-environment .active, .bridge-camera-controls button[aria-pressed="true"]:not(.bridge-motion-toggle) { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--selected-text); }
 .bridge-camera-controls { flex-wrap: wrap; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .bridge-camera-controls button { min-height: 34px; font-size: 12px; }
 .bridge-camera-controls .bridge-motion-toggle { margin-left: auto; border-color: var(--accent); color: var(--accent); }
@@ -24,7 +24,8 @@
 .bridge-canvas .canvas-message { max-width: min(400px, calc(100% - 40px)); background: var(--overlay); border: 1px solid var(--overlay-border); padding: 16px; border-radius: 4px; }
 .bridge-canvas .canvas-message button { margin-top: 12px; }.bridge-canvas .canvas-message span { display: block; font-size: 12px; margin-top: 8px; }
 .bridge-canvas .selection-details { align-items: center; }
-.bridge-canvas .canvas-footer { font-size: 12px; gap: 15px; }
+.bridge-canvas .canvas-footer { font-size: 12px; gap: 15px; left: 0; right: 0; bottom: 0; padding: 30px 24px 16px; color: white; text-shadow: 0 1px 2px #123; background: linear-gradient(transparent, rgb(5 20 38 / 70%)); }
+.bridge-canvas .bridge-download-link { color: white; }
 .bridge-download-link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; flex-shrink: 0; pointer-events: auto; }
 .bridge-lighting-note { padding: 7px 24px; margin: 0; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); font-size: 11px; line-height: 1.5; }
 .bridge-drawing { background: var(--canvas-bg); min-height: calc(100svh - 122px); }.bridge-drawing[hidden] { display: none; }
@@ -42,7 +43,7 @@
   .bridge-viewer-panel .viewer-toolbar { padding: 12px 16px; gap: 8px; }.bridge-viewer-panel h1 { width: 100%; font-size: 15px; }
   .bridge-viewer-panel .toolbar-actions { margin-left: auto; }.bridge-environment button { min-height: 32px; font-size: 12px; }
   .bridge-camera-controls { padding: 8px 12px; gap: 6px; }.bridge-camera-controls button { padding: 7px 9px; min-height: 32px; font-size: 11px; }
-  .bridge-canvas { flex: none; height: clamp(360px, 55svh, 650px); }.bridge-canvas .canvas-footer { font-size: 10px; padding: 8px 12px; gap: 10px; }
+  .bridge-canvas { flex: none; height: clamp(360px, 55svh, 650px); }.bridge-canvas .canvas-footer { font-size: 10px; padding: 24px 12px 10px; gap: 10px; }
   .bridge-canvas .canvas-footer span { max-width: calc(100% - 70px); }.bridge-lighting-note { padding: 7px 14px; font-size: 10px; }
   .bridge-drawing .viewer-toolbar { padding: 12px 16px; flex-wrap: wrap; flex-basis: auto; gap: 12px; }.bridge-drawing-note { padding: 12px 16px; }
   .bridge-paper-scroll { padding: 12px; min-height: 350px; max-height: 75svh; }.bridge-app .model-switcher > span { display: none; }

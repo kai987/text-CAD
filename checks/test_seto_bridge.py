@@ -17,12 +17,31 @@ from checks.seto_r01_baseline import (COUNT as BASELINE_COUNT, NAMES as BASELINE
 from checks import seto_r02_baseline as r02
 from checks import seto_r03_baseline as r03
 from checks import seto_r04_baseline as r04
+from checks import seto_r05_baseline as r05
 from checks.seto_bridge_clearance import physical_clearance_checks, prism_vertices, shared_anchorage_profile_checks
 
 
+def r05_specs():
+    """Replay the two superseded R05 primitives per panel for the frozen audits."""
+    records={s['name']:s for s in component_specs() if ':r06:' not in s['name']}
+    records.update(deepcopy(r05.ORIGINAL_ENDS))
+    for b in bridges():
+        for j,x in enumerate(stations(b)[1:-1]):
+            z,road=cable_z(x,b),93000-.01*abs(x)
+            if z-road<=1200:continue
+            for side in (-1,1):
+                for group,role,start,end,w,h,kind in [
+                        ('hangers','hanger',[x,side*17500,road],[x,side*17500,z],160,160,'cable'),
+                        ('truss','hanger_bracket',[x,side*15000.,road],[x,side*17500,road],500,650,'member')]:
+                    name=f"{group}:{b['id']}:{role}:{side}:{j}"
+                    records[name]=dict(name=name,group=group,kind='beam',start=start,end=end,
+                                       width_mm=w,depth_mm=h,profile=kind,color='#E0E8E5')
+    return records
+
+
 def r04_specs():
-    records={part['name']:part for part in component_specs()
-             if not part['name'].startswith('foundations:BB4A_shared:detail:')}
+    records={name:part for name,part in r05_specs().items()
+             if not name.startswith('foundations:BB4A_shared:detail:')}
     records.update(deepcopy(r04.ORIGINAL_SHARED_SPECS))
     return records
 
@@ -185,7 +204,7 @@ class SetoBridgeTests(unittest.TestCase):
         self.assertEqual(len(specs),r03.COUNT-len(removed)+len(new_names))
 
     def test_r05_changes_only_two_frozen_shared_anchorage_specs(self):
-        specs=component_specs();names={s['name'] for s in specs}
+        specs=list(r05_specs().values());names={s['name'] for s in specs}
         additions={name for name in names if name.startswith('foundations:BB4A_shared:detail:')}
         retained=[s for s in specs if s['name'] not in r04.ORIGINAL_SHARED_SPECS and s['name'] not in additions]
         self.assertEqual(len(retained),r04.UNCHANGED_COUNT)
@@ -193,6 +212,47 @@ class SetoBridgeTests(unittest.TestCase):
         self.assertEqual(portable_fingerprint([*retained,*r04.ORIGINAL_SHARED_SPECS.values()]),r04.FULL_SHA256)
         self.assertTrue(set(r04.ORIGINAL_SHARED_SPECS)<=names)
         self.assertEqual(len(specs),r04.COUNT+len(additions))
+
+    def test_r06_retains_all_other_r05_components(self):
+        retained=[s for s in component_specs() if ':r06:' not in s['name'] and s['name'] not in r05.ORIGINAL_ENDS]
+        self.assertEqual(len(retained),3737)
+        self.assertEqual(portable_fingerprint(retained),'e89c12b981941d1b36732a9dbf229288db40220d148ff6b9aa31a34de89e3a0f')
+        self.assertEqual(portable_fingerprint(list(r05_specs().values())),'cf73c0a29721503f0303c218d6be1aa5594fbfbb5375b22bfda3a6a1bd2aa178')
+
+    def test_end_anchorages_and_exposed_south_footing(self):
+        import build123d as bd
+        parts={s['name']:s for s in component_specs()}
+        for label,length,width,peak in [('BB1A',71000,54000,76000),('BB7A',76000,55000,75000)]:
+            prefix=f'foundations:{label}:'
+            shape=cad_shape(parts[prefix+'anchor_block'],bd)
+            bounds=shape.bounding_box()
+            self.assertTrue(shape.is_valid)
+            for actual,target in [(bounds.size.X,length),(bounds.size.Y,width),(bounds.max.Z,peak)]:
+                self.assertAlmostEqual(actual,target,places=3)
+            for side in (-1,1):
+                for i in (0,1):
+                    seat=cad_shape(parts[prefix+f'r06:bearing_{side}_{i}'],bd)
+                    self.assertTrue(shape.intersect(seat))
+        for island in (s for s in parts.values() if s['kind']=='island'):
+            self.assertLess(island['centre'][0]+island['radii'][0],parts['foundations:BB7A:base']['bounds'][0])
+
+    def test_r06_solid_contacts_at_both_cable_diameters(self):
+        import build123d as bd
+        specs={s['name']:s for s in component_specs()}
+        for bridge in ('north','south'):
+            for side in (-1,1):
+                name=f'{bridge}:r06:{side}:2'
+                def shape(group,suffix):
+                    return cad_shape(specs[f'{group}:{name}:{suffix}'],bd)
+                band,shoe,rib=shape('cables','band'),shape('truss','shoe'),shape('truss','rib')
+                self.assertTrue(shoe.intersect(rib))
+                self.assertTrue(band.intersect(shape('cables','lantern')))
+                for loop in (-1,1):
+                    for leg in (-1,1):
+                        rope=shape('hangers',f'rope:{loop}:{leg}')
+                        for target in (band,shoe):
+                            overlap=rope.intersect(target)
+                            self.assertGreater(sum(s.volume for s in overlap or []),100,name)
 
     def test_shared_anchorage_native_silhouette_matches_reference_shoulders_and_v(self):
         rows=shared_anchorage_profile_checks(component_specs())
@@ -326,13 +386,27 @@ class SetoBridgeTests(unittest.TestCase):
     def test_local_road_grade_and_hanger_attachments(self):
         p=parameters();specs=component_specs()
         hangers=[s for s in specs if s['group']=='hangers']
-        self.assertGreater(len(hangers),350)
+        self.assertEqual(len(hangers),456*4)
+        bundles={}
         for part in hangers:
             x,y,z=part['start']
-            self.assertAlmostEqual(z,p['road_deck_z_mm']-.01*abs(x))
-            self.assertEqual(abs(y),17500)
+            key=part['name'].split(':rope:')[0]
+            bundles.setdefault(key,[]).append((x,y,z))
+            self.assertGreater(min(abs(x-tower) for tower in p['tower_stations_mm']),6000)
+            self.assertEqual(part['width_mm'],74)
+            self.assertEqual(part['end'][:2],[x,y])
             self.assertGreater(part['end'][2],z)
+        self.assertEqual(len(bundles),456)
+        for points in bundles.values():
+            self.assertEqual(len(set(points)),4)
+            xs,ys,zs=map(sorted,zip(*points))
+            self.assertAlmostEqual(xs[-1]-xs[0],800)
+            self.assertAlmostEqual(abs(sum(ys)/4),17500)
+            self.assertAlmostEqual(min(zs),93000-.01*abs(sum(xs)/4)-1250+30)
         for part in specs:
+            if ':upper_transom:' in part['name']:
+                x,_,z=part['start']
+                self.assertAlmostEqual(z,93000-.01*abs(x)-1200)
             if part['group']=='truss' and ':chord:' in part['name']:
                 nominal=p['rail_deck_z_mm'] if ':lower:' in part['name'] else p['road_deck_z_mm']
                 for x,y,z in (part['start'],part['end']):

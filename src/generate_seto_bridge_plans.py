@@ -70,7 +70,7 @@ class BridgeDrawing:
         self.paper_text(f'{REVISION}  |  A3  |  1:{scale}  |  単位 mm  |  外観参考図', (402, 277), 2.8, 'right')
         self.paper_poly([(17, 25), (402, 25)], width=.2)
         self.paper_text('公表値と実景を参照 / 未測量・未計算 / NOT FOR CONSTRUCTION', (17, 17), 2.8)
-        self.paper_text(f'text-CAD  2026-11-07  {view.upper()}', (402, 17), 2.8, 'right')
+        self.paper_text(f'text-CAD  2026-12-13  {view.upper()}', (402, 17), 2.8, 'right')
 
     def paper_point(self, p):
         return (self.origin[0] + (p[0]-self.center[0])/self.scale,
@@ -330,11 +330,14 @@ def draw_tower_fronts(d):
         d.scale,d.origin,d.center,d.model_offset=2000,origin,(0,0),offset
         prefix=f'towers:{ident}:tower_{number}:'
         own=[s for s in component_specs() if s['name'].startswith(prefix)]
+        base=f'foundations:{ident}:tower_{number}:'
         for spec in component_specs():
-            if spec['name'] not in (f'foundations:{ident}:tower_{number}:pier',
-                    f'foundations:{ident}:tower_{number}:marine_caisson_assumed'):continue
+            if not spec['name'].startswith(base):continue
+            part=spec['name'][len(base):]
+            if part not in ('pier','marine_caisson_assumed','r06:tidal_skirt','r06:coping') and not part.startswith('r06:x_-1:'):continue
             x,y,z,a,b,c=spec['bounds']
-            d.rect((y,max(0,z),b,c),'foundations','#758179','#E1E5DF',.12,spec['name'])
+            dark='tidal_skirt' in part or 'fender' in part
+            d.rect((y,max(0,z),b,c),'foundations','#758179','#86685D' if dark else '#E1E5DF',.10,spec['name'])
         for spec in own:
             if spec['kind']=='tower_column':
                 a,b=spec['base_centre_mm'],spec['top_centre_mm'];half=spec['width_mm']/2
@@ -367,11 +370,51 @@ def draw_tower_fronts(d):
     d.paper_text('上部2X / 下部X＋山形。塔柱は十字形3セル外包の近似。',(222,35),2.7)
 
 
+def draw_hanger_detail(d, specs):
+    """True-scale longitudinal elevation of one shoe and its two visible ropes."""
+    by_name = {part['name']:part for part in specs}
+    key = 'north:r06:-1:2'
+    shoe = by_name[f'truss:{key}:shoe']
+    band = by_name[f'cables:{key}:band']
+    lamp = by_name[f'cables:{key}:lantern']
+    a,b = band['start'],band['end']
+    x0 = (a[0]+b[0])/2
+    z0 = max(v[2] for v in shoe['outline'])-500
+    d.scale,d.origin,d.center,d.model_offset=100,(187,78),(0,0),(4400000,-1000000)
+    d.paper_text('ハンガー定着部  1:100',(187,150),3.5,'center')
+    for sign in (-1,1):
+        rope=by_name[f'hangers:{key}:rope:{sign}:-1']
+        x,_,z=rope['start']
+        r=rope['width_mm']/2
+        d.rect((x-x0-r,z-z0,x-x0+r,rope['end'][2]-z0),'hangers','#566B78','#8097A3',.12,rope['name'])
+    slope=(b[2]-a[2])/(b[0]-a[0])
+    for half,diameter,name,fill in [(2250,parameters()['north_cable_diameter_mm'],'cables:north:main:-1:2','#CDD8D8'),
+                                   ((b[0]-a[0])/2,band['width_mm'],band['name'],'#8BA1AA')]:
+        height=diameter*math.hypot(1,slope)/2
+        d.poly([(u,(a[2]+b[2])/2-z0+u*slope+v) for u,v in
+                [(-half,-height),(half,-height),(half,height),(-half,height)]],
+               'cables',True,'#536971',fill,.16,name)
+    x,_,z,c,_,top=lamp['bounds']
+    d.rect((x-x0,z-z0,c-x0,top-z0),'cables','#526A73','#F7E6BA',.14,lamp['name'])
+    d.poly([(x-x0,z-z0) for x,y,z in shoe['outline']],'truss',True,'#536971','#BFCDD3',.18,shoe['name'])
+    pitch=parameters()['hanger_loop_pitch_mm']
+    foot=-parameters()['hanger_shoe_depth_mm']
+    d.dim((-pitch/2,foot),(pitch/2,foot),(0,-2350))
+    d.viewport((54,100),(187,96),(0,1800),100)
+    d.paper_text('北橋・側面投影（参考）',(187,49),2.6,'center')
+    d.paper_text('2組4本のうち手前2本を表示',(187,44),2.4,'center')
+    d.scale,d.origin,d.center,d.model_offset=10000,(191.07,210),(0,0),(0,0)
+
+
 def draw_elevation():
     p = parameters()
     d = BridgeDrawing('elevation', '橋梁全体側面図1:10000（鉛直倍率なし） / 主塔正面1:2000・参考', 10000, (191.07, 210))
-    for spec in component_specs():
+    specs=component_specs()
+    for spec in specs:
         if spec['group'] == 'environment':
+            continue
+        # At 1:10,000 show one axis per bundle. The full fitting is enlarged below.
+        if ':r06:' in spec['name'] and not spec['name'].endswith(':rope:-1:-1'):
             continue
         if spec['kind'] == 'beam':
             a, b = spec['start'], spec['end']
@@ -410,10 +453,11 @@ def draw_elevation():
     for i, (label, value) in enumerate(facts):
         y = 132-i*12
         d.paper_text(label, (22, y), 3.2)
-        d.paper_text(value, (107, y), 3.2)
+        d.paper_text(value, (87, y), 3.2)
+    draw_hanger_detail(d, specs)
     draw_tower_fronts(d)
     d.paper_text('出典：JB本四高速・本四公団 / 塔正面：建設の機械化1986.5 Fig.3・駒井1986 Fig.1。',(20,40),2.7)
-    return d, d.finish(['橋梁全体側面図', '北橋', '南橋', 'T.P.', '主塔正面図', '上部2X', '下部X＋山形', '単位 mm'])
+    return d, d.finish(['橋梁全体側面図', '北橋', '南橋', 'T.P.', '主塔正面図', '上部2X', '下部X＋山形', 'ハンガー定着部', '単位 mm'])
 
 
 def draw_section():
@@ -425,18 +469,26 @@ def draw_section():
     road=p['road_deck_z_mm']-p['rail_deck_z_mm']
     crest=420
     d.rect((-13000,road-700,13000,road),'road','#53666E','#D7DFE0')
+    d.rect((-15000,road-1710,15000,road-690),'truss','#72858C','#B6C6C9')
     d.rect((-15000,-700,15000,0),'railway','#53666E','#E1E5E1')
     # The floorbeam top is exactly at the deck underside, below the rails.
     d.rect((-15000,-1700,15000,-700),'truss','#72858C','#CDD5D2')
     for sign in (-1,1):
         d.rect((sign*15000-550,-600,sign*15000+550,road+600),'truss','#53666E','#CDD5D2')
         d.rect((sign*12800-175,road,sign*12800+175,road+1600),'road','#53666E','#D7DFE0')
-        d.line((sign*15000,road),(sign*17500,road),'truss','#53666E',.4)
+        rib=next(s for s in specs if s['name']==f'truss:north:r06:{sign}:{len(stations(north,p))//2-1}:rib')
+        local_z=next(s for s in specs if s['name']==rib['name'].replace(':rib',':shoe'))['outline'][0][2]-500
+        d.poly([(y,road+z-local_z) for _,y,z in rib['outline']],'truss',True,'#53666E','#A0B5BE',.14,rib['name'])
+        d.rect((sign*17500-850,road-p['hanger_shoe_depth_mm'],sign*17500+850,road+500),'truss','#53666E','#B6C6C9',.15)
         cz=cable_z(xstation,north,p)-zlo;radius=p['north_cable_diameter_mm']/2
         points=[(sign*17500+radius*math.cos(i*math.pi/12),cz+radius*math.sin(i*math.pi/12)) for i in range(24)]
         d.poly(points,'cables',True,'#526A73','#C6D3D3',.2)
-        d.line((sign*17500,road),(sign*17500,cz-radius),'hangers','#526A73',.25)
+        for side in (-1,1):
+            y=sign*17500+side*(radius+p['hanger_leg_mm']/2)
+            d.line((y,road+500),(y,cz),'hangers','#526A73',.22)
+        d.line((sign*17500-radius-40,cz),(sign*17500+radius+40,cz),'cables','#526A73',.16)
     for y in (-10500,-5500):
+        d.rect((y-1210,0,y+1210,200),'railway','#53666E','#B7C8CE')
         for sign in (-1,1):
             d.rect((y+sign*533.5-65,200,y+sign*533.5+65,crest),'railway','#5B6870','#5B6870')
             d.rect((y+sign*533.5-75,crest,y+sign*533.5+75,crest+860),'trains','#526B76','#526B76')
@@ -519,6 +571,7 @@ def draw_section():
     # legible instead of squeezing a 1.7mm dimension into the 1:250 view.
     d.scale,d.origin,d.center,d.model_offset=20,(282,62),(0,0),(1300000,0)
     d.rect((-350,-140,350,0),'railway','#536D75','#E1E6DE',.18)
+    d.rect((-350,0,350,200),'railway','#536D75','#B7C8CE',.18)
     d.rect((-65,200,65,420),'railway','#536D75','#536D75',.22)
     d.line((-300,0),(300,0),'railway','#72858C',.16)
     d.dim((0,0),(0,420),(820,0),True)

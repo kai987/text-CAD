@@ -184,15 +184,12 @@ def _draw_sheet(sheet, floor, p=P):
         sheet.text(f"{room.area:.2f}", (right-3, (yb+yt)/2), 2.5, "right")
 
     sheet.text("注意事項・仮定条件", (230, 177), 3.5)
-    from .exterior_geometry import E
     from .house_geometry import G
-    from .house_plan import floor_plan
-    fixtures = dict(floor_plan(1, p).fixtures) if floor.number == 2 else dict(floor.fixtures)
-    kitchen = fixtures["対面キッチン"]
-    cupboard = fixtures["カップボード"]
-    aisle = cupboard[1] - kitchen[3]
+    from .house_redesign_plan import plan_measurements
+    facts = plan_measurements(p)
+    aisle = facts["rear_aisle"]
     wc_door = next(door for door in floor.doors if "wc" in (door.a, door.b))
-    projection = E.porch_depth - p.balcony_depth
+    projection = facts["porch_exposed"]
     porch = f"ポーチ先端{projection:g}露出" if projection > 0 else "ポーチ先端まで覆う"
     supports = "柱あり" if p.balcony_supports else "柱なし"
     notes = [

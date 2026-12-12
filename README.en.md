@@ -174,6 +174,10 @@ The entry handle moves to the left as seen from outside. The enclosed first-floo
 
 Web downloads transport the complete STEP losslessly with gzip and restore a standard .step in supported browsers. Other browsers can extract the compressed download. Local STEP and appearance metadata remain complete.
 
+The web build compresses the six Tokyo Tower and Tokyo Skytree SVG sheets. The viewer verifies the original bytes after decompression. Opening a tower directly on Downloads skips the 3D scene and drawings until a visual tab opens. Large STEP files are verified incrementally during decompression.
+
+To update only the apartment drawing, run `.venv/bin/python src/cad_pipeline.py --regenerate --drawings-only --model apartment` from the repository root. The pipeline checks the saved STEP, GLB, metadata and native inputs before reuse. Geometry changes require a full model export.
+
 Earlier revisions below are historical.
 
 Three south living/main-bedroom/bedroom-2 windows now extend from FL+0 to FL+2200, retaining widths of 2100/1600/1800 mm. The main bed rotates and bedroom-2 bed moves north to retain a 650 mm demonstration approach. Safety glass, sash specifications, waterproofing, headers and thermal performance remain undesigned.

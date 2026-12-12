@@ -1,4 +1,4 @@
-import { houseAssumptions } from './house-assumptions.ts';
+import { houseAssumptions, houseFacts } from './house-assumptions.ts';
 import type { GroupId, ModelPartId, PartGroupId, PartKind } from './model-state';
 
 export type Locale = 'zh' | 'ja' | 'en';
@@ -14,6 +14,7 @@ export function format(template: string, values: Record<string, string | number>
     Object.hasOwn(values, name) ? String(values[name]) : placeholder);
 }
 
+const outline = `${houseFacts.width} × ${houseFacts.depth}`;
 const zh = {
   models: { label: '户型方案', house: '日本两层一户建', apartment: '日本公寓 2LDK · 约 65㎡', note: '所有方案尺寸均为演示假设' },
   sceneLighting: { label: '模型昼夜', day: '白天', night: '夜晚', indoor: '室内灯光', indoorHelp: '一键开关所有可见房间的灯；隐藏或剖切掉的灯不再照明，独立于家具与室外灯。亮度仅为演示。', outdoor: '室外灯光', help: '模型昼夜独立于页面颜色模式。', fixtureHelp: '夜晚时为可见的室外灯具点灯；在部件树中可分别隐藏灯具。' },
@@ -47,12 +48,12 @@ const zh = {
     areaTitle: '房间净面积', room: '房间', areaNote: '墙内净面积，含家具占地。楼梯项为梯间预留面积。',
     range: '图纸显示范围', planOnly: '只看平面', fullSheet: '完整图框', zoomOut: '缩小平面图', zoom: '平面图缩放比例',
     zoomIn: '放大平面图', fit: '适合页面', error: '矢量图纸预览无法加载，请下载 DXF 或打开 PDF。', loading: '正在加载矢量图纸…',
-    previewPlan: '{floor}层平面图，日文矢量预览；包含房间名、净尺寸、面积、门号和8190 × 7280毫米外轮廓尺寸。可切换完整图框查看面积表和假设说明。',
-    previewSheet: '{floor}层完整 A3 日文矢量图纸；包含房间名、净尺寸、面积、门号、8190 × 7280毫米外轮廓尺寸、图框、表题栏、面积表和假设说明。' },
+    previewPlan: `{floor}层平面图，日文矢量预览；包含房间名、净尺寸、面积、门号和${outline}毫米外轮廓尺寸。可切换完整图框查看面积表和假设说明。`,
+    previewSheet: `{floor}层完整 A3 日文矢量图纸；包含房间名、净尺寸、面积、门号、${outline}毫米外轮廓尺寸、图框、表题栏、面积表和假设说明。` },
   downloads: { title: '文件下载', revision: '当前图纸 {drawing} · 三维模型 {model}', download: '下载', stepError: '下载失败，请重试或下载压缩包', sourceParameters: '阁楼与结构参数源码', source: '参数化 Python 源码',
     notes: '方案说明', assumptionsTitle: '全部方案假设',
     originalNote: '原始 CAD、PDF 和矢量图纸保留日文标注；查看器界面和房间表支持中文、日文、英文。',
-    summary: '8190 × 7280 mm 外轮廓及 2800 mm 层高是演示假设。当前模型用于方案查看，结构、墙体层次、设备管线及实际楼梯净空尚待深化。',
+    summary: `${outline} mm 外轮廓及 ${houseFacts.storeyHeight} mm 层高是演示假设。当前模型用于方案查看，结构、墙体层次、设备管线及实际楼梯净空尚待深化。`,
     drafting: '平面图采用東京都建設局 CAD 製图基准的共通项目用于住宅方案，保留可编辑标注；本次输出包含 DXF、STEP、GLB、PDF，未包含 SXF 电子纳品。',
     files: {
       engineeringSource: { title: '结构与法规输入 Python 源码', detail: '可编辑的演示设计任务书；待核定输入保留为空值。' },
@@ -111,12 +112,12 @@ const ja: Messages = {
     areaTitle: '室内の有効面積', room: '室名', areaNote: '壁内側の有効面積で、家具の占有面積を含みます。階段の数値は階段室の確保面積です。',
     range: '図面の表示範囲', planOnly: '平面図のみ', fullSheet: '図面全体', zoomOut: '平面図を縮小', zoom: '平面図の表示倍率',
     zoomIn: '平面図を拡大', fit: '画面に合わせる', error: 'ベクトル図面を読み込めません。DXFをダウンロードするか、PDFを開いてください。', loading: 'ベクトル図面を読み込み中…',
-    previewPlan: '{floor}階平面図の日本語ベクトルプレビュー。室名、有効寸法、面積、建具番号、8190 × 7280ミリメートルの外形寸法を含みます。図面全体に切り替えると面積表と仮定条件を確認できます。',
-    previewSheet: '{floor}階のA3日本語ベクトル図面全体。室名、有効寸法、面積、建具番号、8190 × 7280ミリメートルの外形寸法、図枠、表題欄、面積表、仮定条件を含みます。' },
+    previewPlan: `{floor}階平面図の日本語ベクトルプレビュー。室名、有効寸法、面積、建具番号、${outline}ミリメートルの外形寸法を含みます。図面全体に切り替えると面積表と仮定条件を確認できます。`,
+    previewSheet: `{floor}階のA3日本語ベクトル図面全体。室名、有効寸法、面積、建具番号、${outline}ミリメートルの外形寸法、図枠、表題欄、面積表、仮定条件を含みます。` },
   downloads: { title: 'ファイルのダウンロード', revision: '図面 {drawing} · 3Dモデル {model}', download: 'ダウンロード', stepError: '再試行するか圧縮ファイルをダウンロード', sourceParameters: '小屋裏・構造パラメータのソース', source: 'パラメトリックPythonソース',
     notes: '計画の説明', assumptionsTitle: 'すべての仮定条件',
     originalNote: '元のCAD・PDF・ベクトル図面は日本語表記のままです。ビューアの操作画面と室名一覧は中国語・日本語・英語に対応しています。',
-    summary: '外形8190 × 7280 mm、階高2800 mmはデモ用の仮定です。モデルは計画の閲覧用であり、構造、壁の層構成、設備配管、階段の実際の頭上空間は今後の詳細検討が必要です。',
+    summary: `外形${outline} mm、階高${houseFacts.storeyHeight} mmはデモ用の仮定です。モデルは計画の閲覧用であり、構造、壁の層構成、設備配管、階段の実際の頭上空間は今後の詳細検討が必要です。`,
     drafting: '住宅計画に東京都建設局CAD製図基準の共通項目を適用し、編集可能な注記を保持しています。出力はDXF・STEP・GLB・PDFで、SXFによる電子納品は含みません。',
     files: {
       engineeringSource: { title: '構造・法規入力の Python ソース', detail: '編集可能なデモ設計要件。未確定入力は空値のまま保持します。' },
@@ -172,12 +173,12 @@ const en: Messages = {
     areaTitle: 'Net room areas', room: 'Room', areaNote: 'Net areas inside walls, including furniture footprints. The stairs entry is the reserved stairwell area.',
     range: 'Drawing view', planOnly: 'Plan only', fullSheet: 'Full sheet', zoomOut: 'Zoom out of plan', zoom: 'Plan zoom level',
     zoomIn: 'Zoom into plan', fit: 'Fit to page', error: 'The vector preview could not be loaded. Download the DXF or open the PDF.', loading: 'Loading vector drawing…',
-    previewPlan: 'Floor {floor} plan, a Japanese vector preview with room names, clear dimensions, areas, door numbers and an 8190 × 7280-millimetre outline. Switch to the full sheet for the area schedule and assumptions.',
-    previewSheet: 'Floor {floor} full A3 Japanese vector drawing with room names, clear dimensions, areas, door numbers, an 8190 × 7280-millimetre outline, drawing frame, title block, area schedule and assumptions.' },
+    previewPlan: `Floor {floor} plan, a Japanese vector preview with room names, clear dimensions, areas, door numbers and an ${outline}-millimetre outline. Switch to the full sheet for the area schedule and assumptions.`,
+    previewSheet: `Floor {floor} full A3 Japanese vector drawing with room names, clear dimensions, areas, door numbers, an ${outline}-millimetre outline, drawing frame, title block, area schedule and assumptions.` },
   downloads: { title: 'File downloads', revision: 'Drawings {drawing} · 3D model {model}', download: 'Download', stepError: 'Retry or download the compressed file', sourceParameters: 'Attic and structural parameter source', source: 'Parametric Python source',
     notes: 'Concept notes', assumptionsTitle: 'All design assumptions',
     originalNote: 'The original CAD, PDF and vector drawings retain Japanese annotations. Viewer controls and room tables support Chinese, Japanese and English.',
-    summary: 'The 8190 × 7280 mm outline and 2800 mm storey height are demonstration assumptions. This model is for concept review; structure, wall layers, building services and actual stair headroom need further design.',
+    summary: `The ${outline} mm outline and ${houseFacts.storeyHeight} mm storey height are demonstration assumptions. This model is for concept review; structure, wall layers, building services and actual stair headroom need further design.`,
     drafting: 'The residential concept uses the common provisions of the Tokyo Metropolitan Government Bureau of Construction CAD drafting standard and retains editable annotations. Outputs include DXF, STEP, GLB and PDF; SXF electronic submission is not included.',
     files: {
       engineeringSource: { title: 'Structural and regulatory input Python source', detail: 'Editable demonstration design brief. Pending inputs remain null.' },

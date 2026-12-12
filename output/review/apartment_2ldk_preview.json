@@ -6,7 +6,7 @@
     "pages": 1
   },
   "generator": {
-    "script": "src/apartment_2ldk.py",
+    "script": "src/generate_apartment_plan.py",
     "engine": "PyMuPDF",
     "version": "1.26.7",
     "textAsPath": true

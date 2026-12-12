@@ -1,4 +1,6 @@
-import { decodeGzipBlob, hasDecodedIntegrity, isArtifactMetadata, selectDownloadTransport } from './download-transport.ts';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
+import { hasDecodedIntegrity, isArtifactMetadata, selectDownloadTransport } from './download-transport.ts';
 import type { ArtifactMetadata, ArtifactManifest, DownloadTransport } from './download-transport.ts';
 export type { ArtifactMetadata, ArtifactManifest } from './download-transport.ts';
 export interface DownloadProgress { loaded: number; total: number | null }
@@ -15,15 +17,40 @@ export class DownloadError extends Error {
 
 // A host can transparently decode Content-Encoding: gzip. Check the resulting
 // document, not the compressed transfer hash, in that case.
-export async function verifyDownload(blob: Blob, metadata?: ArtifactMetadata, decoded = false): Promise<void> {
+export async function verifyDownload(blob: Blob, metadata?: ArtifactMetadata, decoded = false, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   const bytes = decoded ? metadata?.decodedBytes : metadata?.bytes;
   const hash = decoded ? metadata?.decodedSha256 : metadata?.sha256;
   if (bytes !== undefined && bytes !== blob.size) throw new DownloadError('integrity');
-  if (hash && globalThis.crypto?.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
-    const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-    if (actual !== hash) throw new DownloadError('integrity');
+  if (!hash) return;
+  const digest = sha256.create();
+  // Keep JS allocations bounded even when a host sends an already decoded STEP.
+  const block = 1024 * 1024;
+  for (let start = 0; start < blob.size; start += block) {
+    const chunk = await blob.slice(start, start + block).arrayBuffer();
+    signal?.throwIfAborted();
+    digest.update(new Uint8Array(chunk));
   }
+  if (bytesToHex(digest.digest()) !== hash) throw new DownloadError('integrity');
+}
+
+// Validate the inflated bytes in flight, before handing the finished Blob to the caller.
+async function inflate(input: Blob, metadata: ArtifactMetadata | undefined, signal: AbortSignal) {
+  const digest = metadata?.decodedSha256 ? sha256.create() : null;
+  let size = 0;
+  const check = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, output) {
+      size += chunk.byteLength;
+      if (metadata?.decodedBytes !== undefined && size > metadata.decodedBytes) throw new DownloadError('integrity');
+      digest?.update(chunk);
+      output.enqueue(chunk);
+    },
+  });
+  const data = input.stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(check, { signal });
+  const blob = await new Response(data).blob();
+  if ((metadata?.decodedBytes !== undefined && size !== metadata.decodedBytes)
+    || (digest && bytesToHex(digest.digest()) !== metadata?.decodedSha256)) throw new DownloadError('integrity');
+  return blob;
 }
 
 export async function downloadResource(options: {
@@ -78,30 +105,27 @@ export async function downloadResource(options: {
         options.onProgress?.({ loaded: offset + result.size, total: total ?? result.size });
         return result;
       }
-      const reader = response.body.getReader();
-      const cancelReader = () => { void reader.cancel().catch(() => {}); };
-      controller.signal.addEventListener('abort', cancelReader, { once: true });
-      const chunks: Uint8Array<ArrayBuffer>[] = []; let loaded = 0;
-      try {
-        while (true) {
-          throwIfCancelled();
-          const { value, done } = await reader.read();
-          throwIfCancelled();
-          if (done) break;
-          chunks.push(new Uint8Array(value)); loaded += value.byteLength;
+      let loaded = 0;
+      const progress = new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, output) {
+          loaded += chunk.byteLength;
           options.onProgress?.({ loaded: offset + loaded, total });
-        }
-      } catch (error) { await reader.cancel().catch(() => {}); throw error; }
-      finally { controller.signal.removeEventListener('abort', cancelReader); reader.releaseLock(); }
+          output.enqueue(chunk);
+        },
+      });
+      const stream = response.body.pipeThrough(progress, { signal: controller.signal });
+      const result = await new Response(stream, {
+        headers: { 'Content-Type': response.headers.get('content-type') ?? 'application/octet-stream' },
+      }).blob();
       options.onProgress?.({ loaded: offset + loaded, total: total ?? loaded });
-      return new Blob(chunks, { type: response.headers.get('content-type') ?? 'application/octet-stream' });
+      return result;
     }
     let blob: Blob;
     if (chunked) {
       const received: Blob[] = []; let loaded = 0;
       for (const part of options.parts!) {
         const result = await receive(part.url, part.metadata, loaded);
-        throwIfCancelled(); await verifyDownload(result, part.metadata); throwIfCancelled();
+        throwIfCancelled(); await verifyDownload(result, part.metadata, false, controller.signal); throwIfCancelled();
         received.push(result); loaded += result.size;
       }
       blob = new Blob(received);
@@ -113,14 +137,23 @@ export async function downloadResource(options: {
       const prefix = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
       const compressed = prefix[0] === 0x1f && prefix[1] === 0x8b;
       // Only the raw gzip payload can be compared with its transfer hash.
-      if (compressed) await verifyDownload(blob, options.metadata);
+      if (compressed) await verifyDownload(blob, options.metadata, false, controller.signal);
       if (compressed && options.decompress === false) retainedGzip = true;
-      else {
-        try { blob = await decodeGzipBlob(blob); }
-        catch { throw new DownloadError('format'); }
-        await verifyDownload(blob, options.metadata, true);
-      }
-    } else await verifyDownload(blob, options.metadata);
+      else if (compressed) {
+        try {
+          if (options.type === 'SVG' && typeof DecompressionStream === 'undefined') {
+            const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js');
+            const data = gunzipSync(new Uint8Array(await blob.arrayBuffer()));
+            blob = new Blob([new Uint8Array(data)]);
+            await verifyDownload(blob, options.metadata, true, controller.signal);
+          } else blob = await inflate(blob, options.metadata, controller.signal);
+        }
+        catch (error) {
+          if (error instanceof DownloadError) throw error;
+          throw new DownloadError('format');
+        }
+      } else await verifyDownload(blob, options.metadata, true, controller.signal);
+    } else await verifyDownload(blob, options.metadata, false, controller.signal);
     const prefix = await blob.slice(0, 256).text();
     let valid = retainedGzip || (options.type === 'STEP' ? prefix.startsWith('ISO-10303-21;')
       : options.type === 'PDF' ? prefix.startsWith('%PDF-')

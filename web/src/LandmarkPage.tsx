@@ -15,7 +15,8 @@ import type { LandmarkSteelNode, SteelMicroMode } from './landmark-steel-nodes';
 import type { ModelProgress } from './model-resource';
 import { loadFailureMessage } from './model-load-error';
 import { formatDownloadBytes } from './download-copy';
-import { loadDownloadManifest } from './download-resource';
+import { artifactDownloadRequests } from './asset-url';
+import { downloadResource, requireDownloadTransport, loadDownloadManifest } from './download-resource';
 import type { ArtifactManifest } from './download-resource';
 import DownloadFile from './DownloadFile';
 import ReferenceCompare from './ReferenceCompare';
@@ -26,8 +27,32 @@ function LandmarkDrawing({ model, kind, active }: { model: LandmarkId; kind: 'pl
   const { locale } = useLanguage(); const copy = landmarkCopy[locale];
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0); const [zoom, setZoom] = useState(1);
-  const url = asset(`output/svg/${landmarkModels[model].stem}_${kind}.svg`);
-  const source = attempt ? `${url}${url.includes('?') ? '&' : '?'}retry=${attempt}` : url;
+  const path = `output/svg/${landmarkModels[model].stem}_${kind}.svg`;
+  const [source, setSource] = useState<string>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let url: string | undefined;
+    setPhase('loading');
+    setSource(undefined);
+    async function load() {
+      const transfer = await requireDownloadTransport(asset('manifest.json'), path);
+      const requests = artifactDownloadRequests(transfer, (name, hash) => {
+        const target = asset(name, hash);
+        return attempt ? `${target}&retry=${attempt}` : target;
+      });
+      const blob = await downloadResource({ ...requests, type: 'SVG', signal,
+        compression: transfer.compression, metadata: transfer.metadata });
+      if (signal.aborted) return;
+      url = URL.createObjectURL(blob.slice(0, blob.size, 'image/svg+xml'));
+      setSource(url);
+    }
+    void load().catch(() => { if (!signal.aborted) setPhase('error'); });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [path, attempt]);
   return <section className="landmark-drawing" hidden={!active} aria-label={copy.tabs[kind]}>
     <div className="viewer-toolbar"><h1>{landmarkModels[model].names[locale]} · {copy.tabs[kind]}</h1>
       <div className="toolbar-actions" aria-label={copy.zoom}>
@@ -39,8 +64,8 @@ function LandmarkDrawing({ model, kind, active }: { model: LandmarkId; kind: 'pl
     </div>
     <p className="landmark-drawing-note">{copy.drawingNote}</p>
     <div className="landmark-paper-scroll" aria-busy={phase === 'loading'}>
-      <img key={attempt} src={source} alt={`${landmarkModels[model].names[locale]} · ${copy.tabs[kind]}`} className="landmark-paper" style={{ width: `${zoom * 100}%` }}
-        onLoad={() => setPhase('ready')} onError={() => setPhase('error')} />
+      {source && <img key={source} src={source} alt={`${landmarkModels[model].names[locale]} · ${copy.tabs[kind]}`} className="landmark-paper" style={{ width: `${zoom * 100}%` }}
+        onLoad={() => setPhase('ready')} onError={() => setPhase('error')} />}
       {phase === 'loading' ? <p className="landmark-drawing-status" role="status">{copy.planLoading}</p> : null}
       {phase === 'error' ? <div className="landmark-drawing-status" role="alert"><p>{copy.planError}</p>
         <button className="outline-button" onClick={() => { setPhase('loading'); setAttempt(value => value + 1); }}>{copy.retry}</button></div> : null}
@@ -52,6 +77,9 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
   const { locale, setLocale, copy: base } = useLanguage(); const { preference, setPreference, theme } = useTheme();
   const copy = landmarkCopy[locale]; const metadata = landmarkModels[model]; const name = metadata.names[locale];
   const [page, setPage] = useState<LandmarkView>(() => initialLandmarkView(location.search));
+  // Direct download links need only the catalog. Keep both drawings and the
+  // scene warm once the user has visited a visual tab.
+  const [preload, setPreload] = useState(page !== 'files');
   const [visibility, setVisibility] = useState(allVisible);
   const [selection, setSelection] = useState<LandmarkGroupId | null>(null);
   const [camera, setCamera] = useState<LandmarkCamera>('iso');
@@ -77,6 +105,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
     history.replaceState(null, '', sceneLightingUrl(location.href, lighting));
   }, [lighting]);
   useEffect(() => {
+    if (!preload) return;
     let active = true; setPhase('loading'); setProgress(null); setModelError(null); setSteelNodes([]);
     void import('./landmark-viewer').then(({ createLandmarkViewer }) => {
       if (!active || !host.current) return;
@@ -92,7 +121,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
       viewer.current = instance; instance.visibility(current.visibility); instance.steelMicro(current.steelMicro);
     }).catch(() => { if (active) setPhase('error'); });
     return () => { active = false; viewer.current?.dispose(); viewer.current = null; };
-  }, [model, attempt]);
+  }, [model, attempt, preload]);
   useEffect(() => { viewer.current?.visibility(visibility); }, [visibility]);
   useEffect(() => { viewer.current?.appearance(theme, lighting.environment === 'night'); viewer.current?.label(name); }, [theme, lighting.environment, name]);
   useEffect(() => {
@@ -100,7 +129,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
     void loadDownloadManifest(asset('manifest.json')).then(value => { if (active) setManifest(value); });
     return () => { active = false; };
   }, []);
-  function navigate(next: LandmarkView) { setPage(next); history.replaceState(null, '', landmarkUrl(location.href, model, next)); }
+  function navigate(next: LandmarkView) { if (next !== 'files') setPreload(true); setPage(next); history.replaceState(null, '', landmarkUrl(location.href, model, next)); }
   function changeModel(id: string) {
     if (id === 'seto-ohashi') location.assign(bridgeUrl(location.href, '3d'));
     else if (isLandmarkId(id)) location.assign(landmarkUrl(location.href, id, '3d'));
@@ -184,7 +213,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
           <div className="canvas-footer landmark-viewer-footer"><span>{copy.gesture}</span><button className="landmark-download-link" onClick={() => navigate('files')}>{copy.download}</button></div>
         </section>
       </div></div>
-      <LandmarkDrawing model={model} kind="plan" active={page === 'plan'} /><LandmarkDrawing model={model} kind="elevation" active={page === 'elevation'} />
+      {preload && <><LandmarkDrawing model={model} kind="plan" active={page === 'plan'} /><LandmarkDrawing model={model} kind="elevation" active={page === 'elevation'} /></>}
       {page === 'files' ? <div className="downloads-page"><header><h1>{name} · {copy.downloads}</h1><p>{metadata.revision} · {copy.original}</p></header>
         <div className="download-list">{landmarkDownloadFiles(model).map(file => <DownloadFile key={file.path} path={file.path} type={file.type}
           title={copy.fileNames[file.id]} detail={copy.fileDetails[file.id]} locale={locale} revision={metadata.revision} download={copy.download}

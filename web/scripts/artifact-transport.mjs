@@ -14,15 +14,17 @@ const valid = entry => entry && Number.isSafeInteger(entry.bytes) && entry.bytes
 /** Logical original names remain in the catalog even when only gzip is hosted. */
 export function artifactTransport(source, bytes, limit = STATIC_FILE_LIMIT) {
   if (!bytes.length) throw new Error(`Empty artifact: ${source}`);
-  const native = /\.(?:step|glb|dxf)$/i.test(source);
-  if (bytes.length > limit && !native) {
+  // Only the tower viewer resolves its drawings via the verified transport catalog.
+  const towerDrawing = /^output\/svg\/tokyo_(?:tower_(?:plan|elevation|steel_nodes)|skytree_(?:plan|elevation|structure_zones))\.svg$/.test(source);
+  const gzipCapable = towerDrawing || /\.(?:step|glb|dxf)$/i.test(source);
+  if (bytes.length > limit && !gzipCapable) {
     throw new Error(`Oversized artifact has no gzip-capable reader: ${source}`);
   }
   const gzipRequired = bytes.length > limit || source === 'STEP/house_3d.step'
     || /^STEP\/tokyo_(tower|skytree)\.step$/.test(source);
   const original = metadata(bytes);
   const raw = () => ({ files: [[source, bytes]], records: { [source]: original } });
-  if (!native) return raw();
+  if (!gzipCapable) return raw();
   const compressed = gzipSync(bytes, { level: 9 });
   if (!gzipRequired && compressed.length >= bytes.length) return raw();
   if (!gunzipSync(compressed).equals(bytes)) throw new Error(`Artifact transport round-trip failed: ${source}`);

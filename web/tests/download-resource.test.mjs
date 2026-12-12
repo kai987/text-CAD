@@ -282,3 +282,43 @@ test('download refuses an unavailable manifest or missing file entry, and a late
     async () => { fetched = true; return Response.json({}); }), entry);
   assert.equal(fetched, false);
 });
+
+test('large transparent STEP verification uses bounded reads, checks each byte and honours cancellation', async () => {
+  const source = Buffer.alloc(3 * 1024 * 1024 + 7, 42);
+  const meta = metadata(source);
+  let reads = 0;
+  let cancel;
+  class BoundedBlob extends Blob {
+    arrayBuffer() { throw new Error('whole file read'); }
+    slice(start, end) {
+      reads++;
+      assert.ok(end - start <= 1024 * 1024);
+      cancel?.abort();
+      return super.slice(start, end);
+    }
+  }
+  await verifyDownload(new BoundedBlob([source]), meta);
+  assert.equal(reads, 4);
+  reads = 0;
+  cancel = new AbortController();
+  await assert.rejects(verifyDownload(new BoundedBlob([source]), meta, false, cancel.signal), { name: 'AbortError' });
+  cancel = undefined;
+  assert.equal(reads, 1);
+  source[source.length - 1]++;
+  await assert.rejects(verifyDownload(new BoundedBlob([source]), meta), code('integrity'));
+});
+
+test('tower SVGs remain usable without native gzip streams and retain decoded integrity checks', async () => {
+  const source = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">' + '<path/>'.repeat(200) + '</svg>');
+  const payload = gzipSync(source);
+  const options = { type: 'SVG', url: '/drawing.svg.gz', compression: 'gzip',
+    metadata: { ...metadata(payload), decodedBytes: source.length, decodedSha256: sha(source) },
+    fetcher: async () => new Response(payload) };
+  const original = globalThis.DecompressionStream;
+  try {
+    globalThis.DecompressionStream = undefined;
+    assert.equal(await (await downloadResource(options)).text(), source.toString());
+    options.metadata.decodedSha256 = '0'.repeat(64);
+    await assert.rejects(downloadResource(options), code('integrity'));
+  } finally { globalThis.DecompressionStream = original; }
+});

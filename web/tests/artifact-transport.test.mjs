@@ -129,3 +129,17 @@ test('larger native CAD uses a bounded ordered chunk set and rejects damage in a
   await assert.rejects(verifyArtifactTransports(root, result.records, 800), /Published asset differs/);
   assert.throws(() => artifactTransport('too-large.step', randomBytes(4096), 100), /chunked static transport limit/);
 });
+
+test('only the six tower drawings opt in to lossless SVG transport', () => {
+  const bytes = Buffer.from('<svg>' + '<path d="M0 1L1 2"/>'.repeat(200) + '</svg>');
+  for (const drawing of ['tower_plan', 'tower_elevation', 'tower_steel_nodes',
+    'skytree_plan', 'skytree_elevation', 'skytree_structure_zones']) {
+    const path = 'output/svg/tokyo_' + drawing + '.svg';
+    const { records, files } = artifactTransport(path, bytes);
+    assert.equal(records[path].transport, 'gzip');
+    assert.deepEqual(files.map(([name]) => name), [path + '.gz']);
+    assert.deepEqual(gunzipSync(files[0][1]), bytes);
+  }
+  const path = 'output/svg/river_demo_plan.svg';
+  assert.deepEqual(artifactTransport(path, bytes).files, [[path, bytes]]);
+});

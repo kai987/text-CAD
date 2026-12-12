@@ -1,5 +1,6 @@
 interface FactSource {
   plan_parameters: Record<string, number | boolean>;
+  plan_measurements: Record<string, number>;
   geometry_parameters: Record<string, number>;
 }
 export type HouseFacts = Record<string, number | string>;
@@ -16,13 +17,24 @@ export function createHouseFacts(source: FactSource): HouseFacts {
   const balconyDepth = number(p, 'balcony_depth'), rail = number(p, 'balcony_rail_thickness');
   const balconyClearWidth = number(p, 'balcony_width') - 2 * rail;
   const balconyClearDepth = balconyDepth - rail;
+  const m = source.plan_measurements;
+  const porchDepth = number(m, 'porch_depth');
+  const stairWidth = number(p, 'stair_width'), stairLanding = number(p, 'stair_landing');
+  const flightRisers = Math.floor(risers / 2), flightTreads = flightRisers - 1;
   return {
+    porchDepth, porchExposed: Math.max(0, porchDepth - balconyDepth),
+    kitchenWidth: number(p, 'kitchen_width'), kitchenDepth: number(p, 'kitchen_depth'),
+    kitchenAisle: number(m, 'rear_aisle'),
+    storageWidth: number(m, 'storage_width'), storageDepth: number(m, 'storage_depth'), storageDoor: number(m, 'storage_door'),
+    stairWidth, stairLanding, flightRisers, flightTreads,
+    stairwellWidth: 2 * stairWidth + number(p, 'internal_wall'),
+    stairwellDepth: flightTreads * number(p, 'tread') + stairLanding,
     width, depth, storeyHeight, balconyWidth: number(p, 'balcony_width'), balconyDepth, balconyClearWidth, balconyClearDepth,
     balconyClearArea: balconyClearWidth * balconyClearDepth / 1e6,
     externalWall: number(p, 'external_wall'), internalWall: number(p, 'internal_wall'),
     southWindowSill: number(p, 'south_window_sill'), southWindowHeight: number(p, 'south_window_height'), southWindowWidths: ['south_living_window_width', 'south_master_window_width', 'south_bedroom_window_width'].map(key => number(p, key)).join('/'),
     toiletWidth: number(p, 'toilet_width'), toiletDepth: number(p, 'toilet_depth'),
-    risers, rise: storeyHeight / risers, tread: number(p, 'tread'), stairWidth: number(p, 'stair_width'),
+    risers, rise: storeyHeight / risers, tread: number(p, 'tread'),
     slabThickness: number(g, 'slab_thickness'), clearHeight: storeyHeight - number(g, 'slab_thickness'),
     doorHeight: number(g, 'door_height'), doorLeafThickness: number(g, 'door_leaf_thickness'),
     largeWindowSill: number(g, 'large_window_sill'), largeWindowHeight: number(g, 'large_window_height'),

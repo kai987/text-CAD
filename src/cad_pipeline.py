@@ -88,6 +88,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 TOWER_MODELS = ('tokyo-tower', 'tokyo-skytree')
 DRAWING_SCRIPTS = {
     'house': (*GENERATORS[:4], GENERATORS[-1]),
+    'apartment': ('src/generate_apartment_plan.py',),
     'river': ('src/generate_river_plans.py',),
     'seto-ohashi': ('src/generate_seto_bridge_plans.py',),
 }
@@ -288,8 +289,13 @@ def generation_commands(models: tuple[str, ...], *, drawings_only: bool = False)
         if not selected or not selected.issubset(DRAWING_MODELS):
             raise ValueError('--drawings-only requires a nonempty selection of supported drawing models.')
         scripts = {path for model in selected for path in DRAWING_SCRIPTS.get(model, ())}
-        return [cmd for cmd in generation_commands(models)
-                if cmd in scripts or cmd.split()[0] == 'src/generate_tower_plans.py']
+        commands = []
+        for cmd in generation_commands(models):
+            if cmd == 'src/apartment_2ldk.py':
+                commands.extend(DRAWING_SCRIPTS['apartment'])
+            elif cmd in scripts or cmd.split()[0] == 'src/generate_tower_plans.py':
+                commands.append(cmd)
+        return commands
     commands = []
     for path in GENERATORS:
         if path in GENERATORS[:7] or path == 'web/scripts/generate-plan-svg.py':
@@ -369,6 +375,9 @@ def dependency_sources(root: Path, model: str, *, commands=None) -> set[str]:
     excluded = ({'src/lib/skytree_detail.py', 'src/lib/skytree_outline.py', 'src/lib/skytree_parameters.py'} if model == 'tokyo-tower'
                 else {'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_parameters.py'} if model == 'tokyo-skytree'
                 else set())
+    if model == 'apartment' and commands is not None:
+        # The full apartment CLI delegates only its 2D outputs to this module.
+        excluded.add('src/generate_apartment_plan.py')
     result = set()
     while pending:
         path, primitives_only = pending.pop()
@@ -443,6 +452,9 @@ def verify_reusable_native_inputs(root: Path, previous: dict, models: tuple[str,
                             'structural_variants_R07', 'structural_cases_R07']
                 metadata += [f'cases/{city}_{system}_R07' for city in ('tokyo','osaka','kyoto','nagoya')
                              for system in ('W','S','RC')]
+            elif model == 'apartment':
+                stems = ['apartment_2ldk']
+                metadata = ['apartment_2ldk_manifest']
             else:
                 stems = ['river_demo' if model == 'river' else 'seto_ohashi']
                 metadata = [stems[0] + '_manifest']
@@ -756,11 +768,11 @@ def regenerate(models: tuple[str, ...], *, refresh: bool = False, drawings_only:
         raise ValueError('--drawings-only applies only to --regenerate.')
     previous = json.loads((root/RELEASE).read_text()) if (root/RELEASE).is_file() else None
     reused_native = verify_reusable_native_inputs(root, previous or {}, models) if drawings_only else None
-    if refresh or set(models) != set(MODELS):
+    if refresh or drawings_only or set(models) != set(MODELS):
         check_scope(root, previous or {}, models, refresh=refresh)
     source_snapshot = _hashes(root, source_paths(root))
     output_snapshot = _hashes(root, _output_paths(root))
-    reports_before = _hashes(root, _validation_reports(root)) if drawings_only else {}
+    reports_before = _hashes(root, _validation_reports(root)) if not refresh else {}
     gate_snapshot = (root/RELEASE).read_bytes() if (root/RELEASE).is_file() else None
     commands = [] if refresh else generation_commands(models, drawings_only=drawings_only)
     with staged_tree(root, keep_failed=True) as stage:
@@ -815,7 +827,7 @@ def regenerate(models: tuple[str, ...], *, refresh: bool = False, drawings_only:
             for path in changed:
                 if artifact_model(path) not in models:
                     raise ValueError(f'Scoped generation changed an unselected output: {path}')
-        if drawings_only:
+        if not refresh:
             # Reports with embedded DXF/PDF hashes must travel with the drawings.
             # They remain outside the release hash catalog (some record run times).
             for path in _validation_reports(stage):
@@ -838,7 +850,7 @@ def main() -> None:
                         help='Run one read-only CI group from the complete validation catalog.')
     parser.add_argument('--refresh-validation', action='store_true', help='Revalidate unchanged saved CAD after pipeline/check-only changes; generation and analysis changes are rejected.')
     parser.add_argument('--model', choices=['all', *MODELS], action='append', help='Model to regenerate or development-validate; repeat for shared dependencies. Regeneration defaults to all.')
-    parser.add_argument('--drawings-only', action='store_true', help='Regenerate selected house, river, bridge or Tokyo landmark drawings, reusing strictly verified unchanged native artifacts.')
+    parser.add_argument('--drawings-only', action='store_true', help='Regenerate selected drawings, reusing strictly verified unchanged native artifacts.')
     parser.add_argument('--dry-run', action='store_true', help='Print selected generation commands without changing any files.')
     args = parser.parse_args()
     if sum((args.regenerate, args.validate, args.validate_model, args.refresh_validation)) != 1:
@@ -852,8 +864,8 @@ def main() -> None:
     if args.drawings_only and not args.regenerate:
         parser.error('--drawings-only applies only to --regenerate.')
     models = tuple(MODELS if not args.model or 'all' in args.model else [model for model in MODELS if model in args.model])
-    if args.drawings_only and (not models or not set(models).issubset(DRAWING_MODELS)):
-        parser.error('--drawings-only requires explicit house, river, seto-ohashi or Tokyo landmark models.')
+    if args.drawings_only and not args.model:
+        parser.error('--drawings-only requires --model with a model name or all.')
     if args.dry_run:
         if args.validate_model:
             validators, tests = development_commands(models)

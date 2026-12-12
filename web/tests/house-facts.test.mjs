@@ -30,3 +30,20 @@ test('missing or invalid CAD facts cannot silently substitute stale constants', 
   assert.throws(() => createHouseFacts(invalid), /Missing CAD fact/);
   assert.throws(() => renderFacts('{unknown}', {}), /Unknown CAD fact/);
 });
+
+test('translated dimensions follow the 1200 mm balcony and 700 mm kitchen variant independently of sill height', () => {
+  const variant = structuredClone(model);
+  Object.assign(variant.plan_parameters, { balcony_depth: 1200, kitchen_depth: 700, south_window_sill: 75, stair_landing: 950 });
+  Object.assign(variant.plan_measurements, { rear_aisle: 850, porch_exposed: 100, balcony_clear_depth: 1100 });
+  const notes = houseAssumptionsForFacts(createHouseFacts(variant));
+  for (const locale of ['zh', 'ja', 'en']) {
+    const lines = notes[locale];
+    assert.ok(lines.some(line => line.includes('7990 × 1100 mm')));
+    assert.ok(lines.some(line => /1300 mm.*100 mm/.test(line)));
+    assert.ok(lines.some(line => /2550×700 mm.*850 mm/.test(line)));
+    assert.ok(lines.some(line => line.includes('1900 × 2770 mm')));
+    assert.ok(lines.every(line => !/9075 mm|13075 mm|3075 mm|2550×650/.test(line)));
+  }
+  variant.plan_parameters.balcony_depth = 1500;
+  assert.equal(createHouseFacts(variant).porchExposed, 0);
+});

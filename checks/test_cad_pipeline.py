@@ -322,7 +322,12 @@ class ScopedCadPipelineTests(unittest.TestCase):
         commands = pipeline.generation_commands(('house','river','seto-ohashi'), drawings_only=True)
         self.assertEqual(commands, [*pipeline.GENERATORS[:4], 'src/generate_river_plans.py',
                                     'src/generate_seto_bridge_plans.py', 'web/scripts/generate-plan-svg.py'])
-        for models in ((), ('apartment',), tuple(pipeline.MODELS)):
+        self.assertEqual(pipeline.generation_commands(('apartment',), drawings_only=True),
+                         ['src/generate_apartment_plan.py'])
+        all_drawings = pipeline.generation_commands(pipeline.MODELS, drawings_only=True)
+        self.assertIn('src/generate_apartment_plan.py', all_drawings)
+        self.assertNotIn('src/apartment_2ldk.py', all_drawings)
+        for models in ((), ('unknown',)):
             with self.subTest(models=models), self.assertRaisesRegex(ValueError, 'nonempty selection'):
                 pipeline.generation_commands(models, drawings_only=True)
 
@@ -337,6 +342,26 @@ class ScopedCadPipelineTests(unittest.TestCase):
         self.assertNotIn('src/lib/sheet.py', deps)
         self.write('src/apartment_2ldk.py', 'from generate_plans import generate')
         self.assertIn('src/lib/sheet.py', pipeline.dependency_sources(self.root, 'apartment'))
+
+    def test_apartment_redraw_allows_plan_edits_but_checks_model_and_manifest(self):
+        self.write('src/apartment_2ldk.py', 'from generate_apartment_plan import plan\nfrom lib.apartment_geometry import assembly')
+        self.write('src/lib/apartment_geometry.py', 'assembly = 1')
+        self.write('src/generate_apartment_plan.py', 'plan = 1')
+        for path in ('STEP/apartment_2ldk.step', 'STEP/apartment_2ldk.step.json',
+                     'GLB/apartment_2ldk.glb', 'output/review/apartment_2ldk_manifest.json'):
+            self.write(path, 'retained')
+        self.baseline['sources'] = pipeline._hashes(self.root, release.source_paths(self.root))
+        self.prepare_native_baseline()
+        self.write('src/generate_apartment_plan.py', 'plan = 2')
+        snapshot = pipeline.verify_reusable_native_inputs(self.root, self.baseline, ('apartment',))
+        self.assertIn('src/lib/apartment_geometry.py', snapshot['sources'])
+        self.assertEqual(len(snapshot['artifacts']), 4)
+        for path in [*snapshot['sources'], *snapshot['artifacts']]:
+            original = (self.root/path).read_bytes()
+            self.write(path, 'changed')
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                pipeline.verify_reusable_native_inputs(self.root, self.baseline, ('apartment',))
+            (self.root/path).write_bytes(original)
 
     def test_river_drawings_require_unchanged_exporter_geometry_and_native_files(self):
         self.write('src/river_3d.py', 'from lib.river_geometry import build')
@@ -513,10 +538,9 @@ class ScopedCadPipelineTests(unittest.TestCase):
         self.assert_unchanged()
         self.assertFalse((self.root/'STEP/tokyo_tower_extra.step').exists())
 
-    def test_drawings_only_cli_rejects_other_operations_and_nonlandmark_selections(self):
+    def test_drawings_only_cli_requires_regeneration_and_selection(self):
         for args in (['--validate', '--drawings-only'], ['--refresh-validation', '--drawings-only'],
-                     ['--regenerate', '--drawings-only'], ['--regenerate', '--drawings-only', '--model', 'all'],
-                     ['--regenerate', '--drawings-only', '--model', 'apartment']):
+                     ['--regenerate', '--drawings-only']):
             with self.subTest(args=args), patch.object(sys, 'argv', ['cad_pipeline.py', *args]), \
                  patch('sys.stderr', new=io.StringIO()), self.assertRaises(SystemExit) as raised:
                 pipeline.main()

@@ -232,23 +232,48 @@ def floor_plan(number, p=P):
     return f
 
 
+def plan_measurements(p=P):
+    """Derive clearances from the actual footprint used by the drawing and 3D model."""
+    from .exterior_geometry import E
+    first = floor_plan(1, p)
+    fixtures = dict(first.fixtures)
+    cupboard = fixtures['カップボード']
+    storage = next(room.shape for room in first.rooms if room.id == 'under_stairs')
+    x1, y1, x2, y2 = storage.bounds
+    return {
+        'rear_aisle': cupboard[1] - fixtures['対面キッチン'][3],
+        'cupboard_width': cupboard[2] - cupboard[0],
+        'cupboard_depth': cupboard[3] - cupboard[1],
+        'storage_width': x2 - x1,
+        'storage_depth': y2 - y1,
+        'storage_door': next(door.width for door in first.doors if door.b == 'under_stairs'),
+        'porch_depth': E.porch_depth,
+        'porch_exposed': max(0, E.porch_depth - p.balcony_depth),
+        'balcony_clear_width': p.balcony_width - 2 * p.balcony_rail_thickness,
+        'balcony_clear_depth': p.balcony_depth - p.balcony_rail_thickness,
+    }
+
+
 def manifest(p=P):
+    from .house_geometry import G
+    m = plan_measurements(p)
+    flight = f"{p.stair_width:g}" if p.stair_width == p.stair_landing else f"{p.stair_width:g}/{p.stair_landing:g}"
     return {'revision':REVISION,'stage':'closed_sliders_matching_vanities_full_width_bath_east_shower','requested_on':'2026-10-07','units':'mm',
             'parameters':asdict(p),'sources':SOURCES,
             'assumptions':[
                 'R22 retains two 200 x 450 mm north attic vents beside one central ridge post. Window opening rules, structural capacity and approval remain pending.',
                 'R22 centres the 600 x 450 mm F2 basin along its 800 mm niche wall, with 100 mm at either end; D21/D23 are face-mounted sliders shown closed with tracks and pulls; F1 uses the same 600 x 450 mm vanity assembly against its north wall.',
                 'R22 moves the 1200 x 650 mm attic hatch 535 mm west, 100 mm from the storage deck west edge; deck/ceiling openings and access assembly move together. The F2 hall pendant shifts 500 mm west and a vanity wall light joins the indoor switch; F1 tub spans both clear east/west wall faces with the shower on its east wall near the south-east tub corner.',
-                'R22 aligns the two WC south walls with the first-floor washroom, using 900 x 1820 mm clear WC rooms; all dimensions are demonstration assumptions.',
+                f'R22 aligns the two WC south walls with the first-floor washroom, using {p.toilet_width:g} x {p.toilet_depth:g} mm clear WC rooms; all dimensions are demonstration assumptions.',
                 'R22 removes the enclosed F2 closet, incorporates open clothes storage into the master and moves D21/D23 to the annotated corner partitions; the north/south bedroom separation remains.',
                 'User permits footprint adjustment and requires three bedrooms and a drying balcony.',
-                '8190 x 7280 mm replaces the earlier 7280 x 7280 demo outline; heights remain 2800 mm.',
+                f'{p.width:g} x {p.depth:g} mm replaces the earlier 7280 x 7280 demo outline; heights remain {p.storey_height:g} mm.',
                 'South entrance / south balcony / north direction are assumptions without site survey.',
-                '8190 x 1000 balcony is outside the main outline; net space excludes 100 mm railing footprint; both ends align with the external walls and retain no separate entry canopy; the 1300 mm porch projects 300 mm beyond the balcony.',
-                'Walls 180/100 mm and all doors, windows and furniture are demonstration placeholders.',
-                'South living window is 2100 x 2200 mm, sill zero; bedroom balcony sliders are 1600/1800 mm wide and 2100 mm high; glazing, opening mechanism, waterproofing and structural headers remain pending.',
-                'Toilets are 900 x 1820 mm, now vertically aligned beside stairs; not wheelchair adapted.',
-                '16 risers x 175, tread 260, clear flights/landing 900 mm; slab and headroom not evaluated.',
+                f'{p.balcony_width:g} x {p.balcony_depth:g} balcony is outside the main outline; net space excludes {p.balcony_rail_thickness:g} mm railing footprint; both ends align with the external walls and retain no separate entry canopy; the {m["porch_depth"]:g} mm porch projects {m["porch_exposed"]:g} mm beyond the balcony.',
+                f'Walls {p.external_wall:g}/{p.internal_wall:g} mm and all doors, windows and furniture are demonstration placeholders.',
+                f'South living window is {p.south_living_window_width:g} x {p.south_window_height:g} mm, sill {p.south_window_sill:g} mm; bedroom balcony sliders are {p.south_master_window_width:g}/{p.south_bedroom_window_width:g} mm wide and {G.door_height:g} mm high; glazing, opening mechanism, waterproofing and structural headers remain pending.',
+                f'Toilets are {p.toilet_width:g} x {p.toilet_depth:g} mm, now vertically aligned beside stairs; not wheelchair adapted.',
+                f'{p.risers} risers x {p.storey_height/p.risers:g}, tread {p.tread:g}, clear flights/landing {flight} mm; slab and headroom not evaluated.',
                 'Room areas include fixtures/storage within each room. Stairwell is an opening reservation.',
                 'Areas are geometric comparison only, not legal floor/building area measurements.',
                 'R10 attic, site, foundation, facade and W/S/RC geometry are coordinated to the approved layout; engineering is pending.',
@@ -258,9 +283,9 @@ def manifest(p=P):
                 'R22 merges the F2 south corridor into the two bedrooms; each bedroom has a two-leaf glazed balcony slider. Balcony access now passes through bedrooms.',
                 'R22 merges the F2 WC forecourt into the hall and adds a 600 x 450 mm recessed wash basin and mirror; WC doors open inward, toilets remain vertically aligned.',
                 'R22 north bedroom has a 600 mm north window and 1800 mm east window; desks, chairs and bedside tables are conceptual furniture.',
-                'R15 adds an 800 x 1760 mm stair-under storage room with a 700 mm door, sloping low ceiling, and shelves. Stair treads use a 60 mm illustrative thickness with side stringers; load capacity, connections and fire separation remain uncalculated.',
+                f'R15 adds an {m["storage_width"]:g} x {m["storage_depth"]:g} mm stair-under storage room with a {m["storage_door"]:g} mm door, sloping low ceiling, and shelves. Stair treads use a 60 mm illustrative thickness with side stringers; load capacity, connections and fire separation remain uncalculated.',
                 'R15 uses a four-seat 2600 x 1550 mm L sofa, opposing south-wall TV, coffee table, 1600 x 850 mm dining table with four chairs, and 900 x 750 mm side-by-side refrigerator. Furniture clearances are demo design targets.',
-                '2550 x 650 mm island facing kitchen, 850 mm worktop, main rear aisle 900 mm and 1750 x 450 mm cupboard are demonstration assumptions; actual products, exhaust duct, services and fire clearances remain pending.'],
+                f'{p.kitchen_width:g} x {p.kitchen_depth:g} mm island facing kitchen, 850 mm worktop, main rear aisle {m["rear_aisle"]:g} mm and {m["cupboard_width"]:g} x {m["cupboard_depth"]:g} mm cupboard are demonstration assumptions; actual products, exhaust duct, services and fire clearances remain pending.'],
             'floors':[{'floor':n,'outline_area_m2':p.width*p.depth/1e6,
                        'rooms':[{'id':r.id,'name':r.name,'area_m2':round(r.area,4),
                                  'polygon_mm':list(r.shape.exterior.coords),'size_note':r.size_note}

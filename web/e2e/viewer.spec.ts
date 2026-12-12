@@ -282,6 +282,14 @@ test('chunked STEP download reconstructs the exact native CAD bytes', async ({ p
   expect(transport.transport).toBe('chunks');
   expect(transport.parts?.length).toBeGreaterThan(0);
   const parts: string[] = []; page.on('request', r => { if (r.url().includes('tokyo_tower.step.gz.part-')) parts.push(r.url()); });
+  // Fail if verification starts materialising a complete part or the decoded file in JS again.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      if (this.size > 1024 * 1024) throw new Error('Unbounded Blob read during STEP download');
+      return read.call(this);
+    };
+  });
   const pending = page.waitForEvent('download'); await page.locator('[data-file="STEP/tokyo_tower.step"] .download-row').click();
   const download = await pending; expect(download.suggestedFilename()).toBe('tokyo_tower.step');
   const path = await download.path(); expect(path).not.toBeNull();
@@ -293,4 +301,42 @@ test('chunked STEP download reconstructs the exact native CAD bytes', async ({ p
   })).toEqual(transport.parts!.map(part => ({
     pathname: new URL(`artifacts/${part.path}`, page.url()).pathname, sha256: part.sha256,
   })));
+});
+
+test('direct tower downloads skip the scene until a drawing opens, then preload both verified sheets', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (/tokyo_tower.*\.(glb|svg)/.test(path)) requested.push(path.split('/').at(-1)!);
+  });
+  await page.goto('?model=tokyo-tower&view=files');
+  await expect(page.locator('.downloads-page h1')).toContainText('Tokyo Tower');
+  await expect(page.locator('.download-row').first()).toBeVisible();
+  await expect(page.locator('.landmark-canvas canvas')).toHaveCount(0);
+  expect(requested).toEqual([]);
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await expect.poll(() => page.locator('img.landmark-paper').evaluateAll(images =>
+    images.filter(image => (image as HTMLImageElement).naturalWidth > 0).length)).toBe(2);
+  expect(requested.filter(name => name.includes('.svg')).sort()).toEqual(['tokyo_tower_elevation.svg.gz', 'tokyo_tower_plan.svg.gz']);
+  await page.getByRole('button', { name: 'Elevation', exact: true }).click();
+  await expect(page.locator('.landmark-drawing:visible img')).toBeVisible();
+  await page.getByRole('button', { name: '3D model', exact: true }).click();
+  await expect(page.locator('.landmark-canvas canvas')).toHaveAttribute('data-model-ready', 'true');
+});
+
+test('tower drawing retries a damaged transfer without reloading the other sheet', async ({ page }) => {
+  let count = 0, elevations = 0;
+  page.on('request', request => { if (request.url().includes('tokyo_tower_elevation.svg.gz')) elevations++; });
+  await page.route('**/tokyo_tower_plan.svg.gz*', route => {
+    if (++count === 1) return route.fulfill({ status: 200, body: 'truncated' });
+    return route.continue();
+  });
+  await page.goto('?model=tokyo-tower&view=plan');
+  const drawing = page.locator('.landmark-drawing:visible');
+  await expect(drawing.getByRole('alert')).toBeVisible();
+  await drawing.getByRole('button', { name: 'Retry' }).click();
+  await expect(drawing.locator('img')).toBeVisible();
+  await expect.poll(() => drawing.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(count).toBe(2);
+  expect(elevations).toBe(1);
 });

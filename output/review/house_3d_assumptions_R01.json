@@ -3,6 +3,18 @@
   "stage": "demonstration_structural_layout_pending_engineering",
   "source_plan": "src/lib/house_plan.py",
   "units": "mm",
+  "plan_measurements": {
+    "rear_aisle": 900,
+    "cupboard_width": 1750,
+    "cupboard_depth": 450,
+    "storage_width": 800.0,
+    "storage_depth": 1760.0,
+    "storage_door": 700,
+    "porch_depth": 1300,
+    "porch_exposed": 300,
+    "balcony_clear_width": 7990,
+    "balcony_clear_depth": 900
+  },
   "plan_parameters": {
     "mirror_layout": true,
     "kitchen_width": 2550,

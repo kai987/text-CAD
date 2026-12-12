@@ -416,6 +416,10 @@ def geometry_manifest(p=P, g=G):
     from .site_geometry import site_manifest
     from .structure_geometry import structure_manifest
     from .outdoor_lighting import outdoor_lighting_manifest
+    from .house_redesign_plan import plan_measurements
+    facts = plan_measurements(p)
+    clear_width = facts['balcony_clear_width']
+    clear_depth = facts['balcony_clear_depth']
     exterior = exterior_manifest(p=p)
     attic = attic_manifest(p, g)
     site = site_manifest(p, g)
@@ -426,6 +430,7 @@ def geometry_manifest(p=P, g=G):
     return {
         "revision": "R22-3D", "stage": "demonstration_structural_layout_pending_engineering",
         "source_plan": "src/lib/house_plan.py", "units": "mm",
+        "plan_measurements": facts,
         "plan_parameters": asdict(p), "geometry_parameters": asdict(g),
         "floor_datums_mm": [0, p.storey_height], "roof_base_mm": 2*p.storey_height,
         "axis_convention": "X east, Y north, Z up; GLB is metre-scaled Y-up",
@@ -443,20 +448,20 @@ def geometry_manifest(p=P, g=G):
             "input_sheet": "output/review/engineering_inputs_R06.json",
         },
         "assumptions": [
-            "R22玄关把手移到室外正视左侧；一层取消独立厕所前厅并入LDK，增加800×1760 mm斜顶楼梯下储物间、700 mm门和搁板；净高随上跑踏步变化，结构与防火尚未计算。",
+            f"R22玄关把手移到室外正视左侧；一层取消独立厕所前厅并入LDK，增加{facts['storage_width']:g}×{facts['storage_depth']:g} mm斜顶楼梯下储物间、{facts['storage_door']:g} mm门和搁板；净高随上跑踏步变化，结构与防火尚未计算。",
             "R22四人转角沙发2600×1550 mm与南墙电视相对，茶几950×550 mm，餐桌1600×850 mm配四椅；双开门冰箱900×750 mm。家具尺寸与动线均为演示方案。",
             "R22按用户要求镜像一二层：西南玄关、西北楼梯，东侧客厅及两个临东卧室设窗，西侧仅楼梯窗。",
-            "対面式厨房2550×650 mm，主要后方通道900 mm，新增冰箱、微波炉、电器柜和吸油烟机；阁楼北侧两扇换气窗各200×450 mm、窗台距阁楼底板650 mm，均为演示假设，排烟、通风和承载未设计。",
-            "8190 × 7280 mm 外轮廓、2800 mm 层高及北向/南入口是演示假设。",
+            f"対面式厨房{p.kitchen_width:g}×{p.kitchen_depth:g} mm，主要后方通道{facts['rear_aisle']:g} mm，新增冰箱、微波炉、电器柜和吸油烟机；阁楼北侧两扇换气窗各200×450 mm、窗台距阁楼底板650 mm，均为演示假设，排烟、通风和承载未设计。",
+            f"{p.width:g} × {p.depth:g} mm 外轮廓、{p.storey_height:g} mm 层高及北向/南入口是演示假设。",
             "R22左右镜像原房间净边界并调整厨房和侧窗；入口及楼梯转到西侧，南侧全宽阳台和取消独立玄关雨棚的设置保留。",
-            "R13南侧阳台外形8190 × 1000 mm，净空间7990 × 900 mm、净几何面积7.191㎡；由两间南侧卧室进入，两端与东西外墙齐平；南侧客厅落地窗高2200，卧室阳台推拉门高2100（宽2100/1600/1800），三根支柱及独立基础已移除；1300 mm玄关平台外沿300 mm露出，独立雨棚保持取消；悬挑承载、连接、栏杆、防水和排水未计算。",
-            "楼层完成面基准 Z=0、2800 mm；楼板暂定厚200 mm并位于完成面以下，墙净高2600 mm。",
-            "二层楼板保留整个1900 × 2720 mm梯间净边界开洞；阁楼改为24 mm示意底板、18 mm饰面及独立梁/搁栅结构草案。",
-            "门洞高2100 mm；门扇厚36 mm；二层D21/D23以墙面外挂式推拉门关闭位置表达，其余门采用关闭示意，五金与承载未选型；一楼洗面台与二楼同为600×450 mm盆柜/镜子；浴缸东西端抵内墙、喷头在东墙浴缸东南角，防水与给排水未设计。",
-            "南侧客厅落地窗窗台0/高2200 mm，二层两扇阳台双扇推拉门高2100 mm、宽1600/1800 mm；其他大窗窗台900/高1300 mm，小窗窗台1500/高600 mm。",
+            f"R13南侧阳台外形{p.balcony_width:g} × {p.balcony_depth:g} mm，净空间{clear_width:g} × {clear_depth:g} mm、净几何面积{clear_width*clear_depth/1e6:g}㎡；由两间南侧卧室进入，两端与东西外墙齐平；南侧客厅落地窗高{p.south_window_height:g}，卧室阳台推拉门高{g.door_height:g}（宽{p.south_living_window_width:g}/{p.south_master_window_width:g}/{p.south_bedroom_window_width:g}），三根支柱及独立基础已移除；{facts['porch_depth']:g} mm玄关平台外沿{facts['porch_exposed']:g} mm露出，独立雨棚保持取消；悬挑承载、连接、栏杆、防水和排水未计算。",
+            f"楼层完成面基准 Z=0、{p.storey_height:g} mm；楼板暂定厚{g.slab_thickness:g} mm并位于完成面以下，墙净高{p.storey_height-g.slab_thickness:g} mm。",
+            f"二层楼板保留整个{2*p.stair_width+p.internal_wall:g} × {(p.risers//2-1)*p.tread+p.stair_landing:g} mm梯间净边界开洞；阁楼改为24 mm示意底板、18 mm饰面及独立梁/搁栅结构草案。",
+            f"门洞高{g.door_height:g} mm；门扇厚{g.door_leaf_thickness:g} mm；二层D21/D23以墙面外挂式推拉门关闭位置表达，其余门采用关闭示意，五金与承载未选型；一楼洗面台与二楼同为600×450 mm盆柜/镜子；浴缸东西端抵内墙、喷头在东墙浴缸东南角，防水与给排水未设计。",
+            f"南侧客厅落地窗窗台{p.south_window_sill:g}/高{p.south_window_height:g} mm，二层两扇阳台双扇推拉门高{g.door_height:g} mm、宽{p.south_master_window_width:g}/{p.south_bedroom_window_width:g} mm；其他大窗窗台900/高1300 mm，小窗窗台1500/高600 mm。",
             "窗框面宽45 mm、进深70 mm，玻璃厚10 mm；窗框位于外侧墙带；门窗尚未选型，洞口为毛洞尺寸。",
             "切妻屋根屋脊沿南北方向，坡度30度、四周屋檐450 mm、竖向厚度150 mm均可改参数。",
-            "U型楼梯16踢面×175 mm，踏面260 mm，梯宽900 mm，中间平台900 mm深；各半梯7踏步加平台/二层地坪为第8级。开放踢面栏护及防跌落构造尚未深化。",
+            f"U型楼梯{p.risers}踢面×{p.storey_height/p.risers:g} mm，踏面{p.tread:g} mm，梯宽{p.stair_width:g} mm，中间平台{p.stair_landing:g} mm深；各半梯{p.risers//2-1}踏步加平台/二层地坪为第{p.risers//2}级。开放踢面栏护及防跌落构造尚未深化。",
             "两跑踏步采用60 mm概念厚度、115 mm开口及40×200 mm侧梁，储物间斜顶低于侧梁；侧梁与踏步、平台及楼板接触，二层楼板洞口南缘为末级踢面。连接和承载未计算。",
             "鞋柜高1800 mm、其余收纳柜2000 mm，位置沿用确认平面；家具与卫浴根据公开尺寸参考进行原创参数化建模，未选实际产品。",
             "移门门袋、楼梯扶手、结构连接、实际屋面/墙体层次及设备系统留待深化。",

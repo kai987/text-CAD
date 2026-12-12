@@ -54,6 +54,20 @@ class UpperLayoutTests(unittest.TestCase):
                         self.assertTrue(any(e.dxf.start.y == e.dxf.end.y == -1200
                                             for e in sheet.modelspace().query('LINE')))
 
+    def test_manifest_dimensions_match_variant_geometry(self):
+        from dataclasses import replace
+        from lib.house_redesign_plan import manifest, plan_measurements
+        from lib.exterior_geometry import exterior_manifest
+        variant = replace(P, balcony_depth=1200, kitchen_depth=700, toilet_width=950)
+        notes = ' '.join(manifest(variant)['assumptions'])
+        for text in ('8190 x 1200', 'projects 100 mm', '2550 x 700', 'aisle 850 mm', '950 x 1820'):
+            self.assertIn(text, notes)
+        facts = plan_measurements(variant)
+        self.assertEqual(facts['balcony_clear_depth'], 1100)
+        self.assertEqual(facts['rear_aisle'], 850)
+        self.assertIn('outer 100 mm', exterior_manifest(p=variant)['entrance_shelter'])
+        self.assertEqual(plan_measurements(replace(P, balcony_depth=1500))['porch_exposed'], 0)
+
     def test_stair_labels_follow_variant_geometry(self):
         from dataclasses import replace
         from unittest.mock import Mock

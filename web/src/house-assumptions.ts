@@ -5,13 +5,13 @@ import type { HouseFacts } from './house-facts.ts';
 const planTemplates = {
   "zh": [
     "用户允许调整主体尺寸，保留三个卧室，并新增晾衣阳台。",
-    "R22外轮廓8190 × 7280 mm替代旧7280 × 7280 mm，层高仍为2800 mm；均为演示假设。",
+    "R22外轮廓{width} × {depth} mm替代旧7280 × 7280 mm，层高仍为{storeyHeight} mm；均为演示假设。",
     "南侧玄关、南侧阳台与北方向均未依据场地测量。",
-    "阳台{balconyWidth} × {balconyDepth} mm位于主体外，净空间{balconyClearWidth} × {balconyClearDepth} mm；南侧客厅窗为FL+{southWindowSill}起、高{southWindowHeight} mm，卧室阳台推拉门高2100 mm。",
+    "阳台{balconyWidth} × {balconyDepth} mm位于主体外，净空间{balconyClearWidth} × {balconyClearDepth} mm；南侧客厅窗为FL+{southWindowSill}起、高{southWindowHeight} mm，卧室阳台推拉门高{doorHeight} mm。",
     "外墙{externalWall} mm、内墙{internalWall} mm，以及门窗和家具尺寸均为示意。",
-    "南侧客厅窗及两卧室阳台门宽{southWindowWidths} mm；客厅窗底{southWindowSill}、高{southWindowHeight} mm，阳台门高2100 mm；玻璃、开启方式、防水及过梁未设计。",
+    "南侧客厅窗及两卧室阳台门宽{southWindowWidths} mm；客厅窗底{southWindowSill}、高{southWindowHeight} mm，阳台门高{doorHeight} mm；玻璃、开启方式、防水及过梁未设计。",
     "两层厕所{toiletWidth} × {toiletDepth} mm在楼梯旁上下对齐；未按轮椅使用设计。",
-    "楼梯{risers}踢面×{rise} mm，踏面{tread} mm，梯宽与平台{stairWidth} mm；实际净空尚待核定。",
+    "楼梯{risers}踢面×{rise} mm，踏面{tread} mm，梯宽{stairWidth} mm、平台深{stairLanding} mm；实际净空尚待核定。",
     "房间面积包含室内设备与收纳占地；梯间为预留开洞区域。",
     "面积仅作几何比较，不是法定建筑面积或占地面积。",
     "阁楼、场地、基础、外立面及W/S/RC几何按R22重新协调；工程设计未完成。",
@@ -22,13 +22,13 @@ const planTemplates = {
   ],
   "ja": [
     "ユーザーは本体寸法の調整を認め、3室の寝室と物干しバルコニーを希望しています。",
-    "R22外形8190 × 7280 mmは旧7280 × 7280 mmに代わるデモ仮定です。階高2800 mmを保持します。",
+    "R22外形{width} × {depth} mmは旧7280 × 7280 mmに代わるデモ仮定です。階高{storeyHeight} mmを保持します。",
     "南側玄関・南側バルコニー・北方向は、現地測量に基づかない仮定です。",
-    "{balconyWidth} × {balconyDepth} mmのバルコニーは本体外、内法{balconyClearWidth} × {balconyClearDepth} mm。南側LDK窓FL+{southWindowSill}/H{southWindowHeight}、2寝室のバルコニー戸H2100。",
+    "{balconyWidth} × {balconyDepth} mmのバルコニーは本体外、内法{balconyClearWidth} × {balconyClearDepth} mm。南側LDK窓FL+{southWindowSill}/H{southWindowHeight}、2寝室のバルコニー戸H{doorHeight}。",
     "外壁{externalWall} mm・内壁{internalWall} mm、建具・窓・家具は仮寸法です。",
-    "南側LDK窓・2寝室のバルコニー戸は幅{southWindowWidths}。LDK窓台{southWindowSill}・高さ{southWindowHeight} mm、引違い戸H2100 mm。ガラス・開閉・防水・まぐさは未設計。",
+    "南側LDK窓・2寝室のバルコニー戸は幅{southWindowWidths}。LDK窓台{southWindowSill}・高さ{southWindowHeight} mm、引違い戸H{doorHeight} mm。ガラス・開閉・防水・まぐさは未設計。",
     "両階の{toiletWidth} × {toiletDepth} mmトイレは階段横で上下を揃えます。車いす対応ではありません。",
-    "{risers}段×{rise} mm、踏面{tread} mm、階段・踊り場幅{stairWidth} mm。実際の頭上空間は要確認です。",
+    "{risers}段×{rise} mm、踏面{tread} mm、階段幅{stairWidth} mm、踊り場奥行{stairLanding} mm。実際の頭上空間は要確認です。",
     "室面積は設備・収納の占有を含みます。階段室は床開口の確保区域です。",
     "面積は幾何比較のみで、法定床面積・建築面積ではありません。",
     "小屋裏・外構・基礎・外装・W/S/RCの形状をR22に合わせます。構造計算は未実施です。",
@@ -39,13 +39,13 @@ const planTemplates = {
   ],
   "en": [
     "The user permits footprint adjustment, retaining three bedrooms and adding a drying balcony.",
-    "The R22 8190 × 7280 mm outline replaces the earlier 7280 × 7280 mm demonstration outline. Storeys remain 2800 mm.",
+    "The R22 {width} × {depth} mm outline replaces the earlier 7280 × 7280 mm demonstration outline. Storeys remain {storeyHeight} mm.",
     "South entry, south balcony and north direction are assumptions without a site survey.",
-    "The full-width {balconyWidth} × {balconyDepth} mm balcony has {balconyClearWidth} × {balconyClearDepth} mm clear space. South living/two-bedroom glazing starts at FL+{southWindowSill} with {southWindowHeight} mm height.",
+    "The full-width {balconyWidth} × {balconyDepth} mm balcony has {balconyClearWidth} × {balconyClearDepth} mm clear space. South living glazing starts at FL+{southWindowSill} with {southWindowHeight} mm height. The two bedroom sliders are {doorHeight} mm high.",
     "{externalWall}/{internalWall} mm walls, doors, windows and furniture dimensions are demonstration placeholders.",
-    "South living glazing and bedroom doors retain widths {southWindowWidths} mm; living glazing has sill {southWindowSill} mm / height {southWindowHeight} mm and balcony doors are 2100 mm high. Glazing, opening mechanism, waterproofing and headers remain unengineered.",
+    "South living glazing and bedroom doors retain widths {southWindowWidths} mm; living glazing has sill {southWindowSill} mm / height {southWindowHeight} mm and balcony doors are {doorHeight} mm high. Glazing, opening mechanism, waterproofing and headers remain unengineered.",
     "The {toiletWidth} × {toiletDepth} mm toilets align vertically beside the stairs and are not wheelchair adapted.",
-    "{risers} risers × {rise} mm, {tread} mm treads, {stairWidth} mm flights and landing; actual headroom needs verification.",
+    "{risers} risers × {rise} mm, {tread} mm treads, {stairWidth} mm flights and a {stairLanding} mm landing. Actual headroom needs verification.",
     "Room areas include fixtures and storage. The stairwell is a reserved slab opening.",
     "Areas are geometric comparisons, not statutory floor or building areas.",
     "Attic, site, foundation, facade and W/S/RC geometry follow R22; engineering remains pending.",
@@ -59,20 +59,20 @@ const modelTemplates = {
   "ja": [
     "外形{width} × {depth} mm、階高{storeyHeight} mm、北方向・南側玄関はデモ用の仮定です。",
     "R22の左右反転後の室内境界と建具・窓の位置を利用。1・2階トイレは上下で一致します。",
-    "南側LDK窓FL+{southWindowSill}/H{southWindowHeight}、寝室戸H2100。バルコニー外形{balconyWidth} × {balconyDepth} mm、内法幾何面積{balconyClearArea}㎡。南側の2寝室からアクセスできます。東西外壁まで延長し玄関の独立庇を省きます。支持柱3本と独立基礎は撤去。奥行130{southWindowSill} mmの玄関ポーチは先端30{southWindowSill} mmが露出し、独立庇は設けません。持出しの耐力・接合・防水・手すり・排水は未計算です。",
+    "南側LDK窓FL+{southWindowSill}/H{southWindowHeight}、寝室戸H{doorHeight}。バルコニー外形{balconyWidth} × {balconyDepth} mm、内法幾何面積{balconyClearArea}㎡。南側の2寝室からアクセスできます。東西外壁まで延長し玄関の独立庇を省きます。支持柱3本と独立基礎は撤去。奥行{porchDepth} mmの玄関ポーチは先端{porchExposed} mmが露出し、独立庇は設けません。持出しの耐力・接合・防水・手すり・排水は未計算です。",
     "床仕上げ基準はZ=0・{storeyHeight} mm。仮の床スラブ厚{slabThickness} mmは仕上げ面下に配置し、壁の有効高さは{clearHeight} mmです。",
-    "2階床は1900 × 2720 mmの階段室全体に開口を保持します。小屋裏は厚24 mmの仮下地と18 mmの仕上げ、独立した梁・根太の構造案に変更します。",
+    "2階床は{stairwellWidth} × {stairwellDepth} mmの階段室全体に開口を保持します。小屋裏は厚24 mmの仮下地と18 mmの仕上げ、独立した梁・根太の構造案に変更します。",
     "建具開口高さ{doorHeight} mm、扉厚{doorLeafThickness} mm。通常は閉位置、2階の2寝室引き戸は閉位置と上部レールを表示します。隙間は仮定です。",
-    "南側LDK窓は窓台{southWindowSill}・高さ{southWindowHeight} mm、寝室のバルコニー引違い戸はH2100 mm。その他の大窓は窓台{largeWindowSill}・高さ{largeWindowHeight}、小窓は窓台{smallWindowSill}・高さ{smallWindowHeight} mm。",
+    "南側LDK窓は窓台{southWindowSill}・高さ{southWindowHeight} mm、寝室のバルコニー引違い戸はH{doorHeight} mm。その他の大窓は窓台{largeWindowSill}・高さ{largeWindowHeight}、小窓は窓台{smallWindowSill}・高さ{smallWindowHeight} mm。",
     "窓枠見付{windowFrameWidth} mm・奥行{windowFrameDepth} mm、ガラス厚{glassThickness} mm。建具・窓は未選定で、開口は下地開口寸法です。",
     "切妻屋根の棟は南北方向。勾配{roofPitch}度、全周軒{roofOverhang} mm、鉛直厚{roofThickness} mmは変更可能なパラメータです。",
-    "折り返し階段は{risers}段の蹴上げ×{rise} mm、踏面{tread} mm、幅{stairWidth} mm、中間踊り場奥行{stairWidth} mm。各半階は7踏面と踊り場・2階床を8段目とします。",
+    "折り返し階段は{risers}段の蹴上げ×{rise} mm、踏面{tread} mm、幅{stairWidth} mm、中間踊り場奥行{stairLanding} mm。各半階は{flightTreads}踏面と踊り場・2階床を{flightRisers}段目とします。",
     "オープン蹴込み階段は踏板60 mm、ささら桁40×200 mm、踊場厚{landingThickness} mm。収納の斜め天井は桁の下。手すり・接合・耐力は未設計。",
     "下駄箱高さ{shoeCabinetHeight} mm、その他の収納家具{storageCabinetHeight} mm。配置は確認済み平面に従い、家具・住宅設備は公開寸法を参考にした独自のパラメトリック形状です。実製品は未選定です。",
     "引き戸の戸袋・階段手すり・構造接合・屋根と壁の層構成・設備システムは今後の詳細検討事項です。",
     "構造・防火・建築法規・階段の実際の頭上空間・建築確認申請要件は未検証です。",
     "暖白色外壁、木目の玄関扉、濃灰色の立ちはぜ金属切妻屋根と黒い窓枠は意匠の参考表現であり、製品は未選定です。",
-    "外装厚20 mmと背後の仮の隙間2 mmは既存180 mm壁厚内に組み込み、本体の仕上げ外形{width} × {depth} mmを保持しています。",
+    "外装厚20 mmと背後の仮の隙間2 mmは既存{externalWall} mm壁厚内に組み込み、本体の仕上げ外形{width} × {depth} mmを保持しています。",
     "連続外装で200 mm床・天井スラブ端を覆い、外側22 mmの壁厚帯のみを後退させています。ユーザー確認済み有効境界と階段開口は変わりません。",
     "窓枠を外側70 mmの壁厚帯へ移動し、平面の下地開口・窓幅・窓台・窓高さを保持しています。外側額縁と窓台水切りは個別の編集可能なソリッドです。",
     "木目の玄関扉・ハンドル・枠・ポーチと1段の踏み段はデモ用付属部品です。玄関の開口幅・高さと平面位置を保持しています。",
@@ -112,20 +112,20 @@ const modelTemplates = {
   "en": [
     "The {width} × {depth} mm outline, {storeyHeight} mm storey height, north direction and south entrance are demonstration assumptions.",
     "R22 mirrored clear room boundaries and door/window plan positions are reused directly. Toilets align between the two floors.",
-    "South living glazing uses FL+{southWindowSill}/H{southWindowHeight}; bedroom doors are H2100. South balcony: {balconyWidth} × {balconyDepth} mm overall, {balconyClearArea} m² clear geometric area, reached separately through the two south bedrooms. Both ends align with the east/west walls; no separate entry canopy is fitted. Three support posts and their separate footings are removed. The 130{southWindowSill} mm entrance porch projects 30{southWindowSill} mm beyond the balcony, with no separate canopy. Cantilever capacity, connections, waterproofing, guards and drainage remain unengineered.",
+    "South living glazing uses FL+{southWindowSill}/H{southWindowHeight}; bedroom doors are H{doorHeight}. South balcony: {balconyWidth} × {balconyDepth} mm overall, {balconyClearArea} m² clear geometric area, reached separately through the two south bedrooms. Both ends align with the east/west walls; no separate entry canopy is fitted. Three support posts and their separate footings are removed. The {porchDepth} mm entrance porch projects {porchExposed} mm beyond the balcony, with no separate canopy. Cantilever capacity, connections, waterproofing, guards and drainage remain unengineered.",
     "Finished-floor datums are Z=0 and {storeyHeight} mm. The provisional {slabThickness} mm slabs sit below the finished floors; clear wall height is {clearHeight} mm.",
-    "The second-floor slab retains an opening across the full 1900 × 2720 mm stairwell. The attic uses an assumed 24 mm subfloor, 18 mm finish and a separate beam/joist structural proposal.",
+    "The second-floor slab retains an opening across the full {stairwellWidth} × {stairwellDepth} mm stairwell. The attic uses an assumed 24 mm subfloor, 18 mm finish and a separate beam/joist structural proposal.",
     "Door openings are {doorHeight} mm high with {doorLeafThickness} mm leaves, generally shown closed; the two F2 bedroom sliders are shown closed with tracks. Gaps are illustrative.",
-    "South living glazing has sill {southWindowSill} mm / height {southWindowHeight} mm; bedroom balcony doors are 2100 mm high. Other large windows retain {largeWindowSill}/{largeWindowHeight} mm sill/height; small windows retain {smallWindowSill}/{smallWindowHeight} mm.",
+    "South living glazing has sill {southWindowSill} mm / height {southWindowHeight} mm; bedroom balcony doors are {doorHeight} mm high. Other large windows retain {largeWindowSill}/{largeWindowHeight} mm sill/height; small windows retain {smallWindowSill}/{smallWindowHeight} mm.",
     "Window frames are {windowFrameWidth} mm wide and {windowFrameDepth} mm deep, with {glassThickness} mm glass. Door/window products are unselected; dimensions describe rough openings.",
     "The gable roof ridge runs north–south. Its {roofPitch}-degree pitch, {roofOverhang} mm eaves on all sides and {roofThickness} mm vertical thickness are editable parameters.",
-    "The U-shaped stair has {risers} risers × {rise} mm, {tread} mm treads, {stairWidth} mm width and a {stairWidth} mm-deep landing. Each half flight has seven treads, with the landing or second-floor surface forming the eighth level.",
+    "The U-shaped stair has {risers} risers × {rise} mm, {tread} mm treads, {stairWidth} mm width and a {stairLanding} mm-deep landing. Each half flight has {flightTreads} treads and ends at the landing or second floor on riser {flightRisers}.",
     "Open-riser stairs use 60 mm treads, 40×200 mm side stringers and a {landingThickness} mm landing. Sloping storage ceilings remain below the stringers; guards, connections and capacity require design.",
     "The shoe cabinet is {shoeCabinetHeight} mm high and other storage cabinets are {storageCabinetHeight} mm high. Positions follow the user-confirmed plan; furniture and fixtures are original parametric shapes informed by public dimensions, not selected manufacturer products.",
     "Sliding-door pockets, stair handrails, structural joints, roof/wall layers and service systems need further design.",
     "Structure, fire safety, building regulations, actual stair headroom and building-confirmation application requirements have not been verified.",
     "Warm-white walls, a timber-tone entry door, a charcoal standing-seam metal gable roof and black window frames are an illustrative style; no products have been selected.",
-    "The 20 mm exterior finish and illustrative 2 mm backing gap replace the outer part of the existing 180 mm wall, retaining the {width} × {depth} mm finished building body.",
+    "The 20 mm exterior finish and illustrative 2 mm backing gap replace the outer part of the existing {externalWall} mm wall, retaining the {width} × {depth} mm finished building body.",
     "Continuous siding wraps the 200 mm floor and ceiling slab edges, setting back only the outer 22 mm wall-depth strip. Approved clear room boundaries and the stair opening are retained.",
     "Window frames move into the outer 70 mm wall-depth strip; rough-opening positions, widths, sills and heights remain unchanged. Exterior trims and sill flashings are separate editable solids.",
     "The timber entry leaf, handle, frame, porch and single step are demonstration accessories. Entry opening width, height and plan position remain unchanged.",
@@ -165,20 +165,20 @@ const modelTemplates = {
   "zh": [
     "{width} × {depth} mm 外轮廓、{storeyHeight} mm 层高及北向/南入口是演示假设。",
     "R22按用户要求镜像室内布局；南侧全宽阳台与取消独立雨棚的设置保留。",
-    "R22南侧阳台外形{balconyWidth} × {balconyDepth} mm，净空间{balconyClearWidth} × 90{southWindowSill} mm、净几何面积{balconyClearArea}㎡；由两间南向卧室进入，两端与东西外墙齐平；南侧客厅落地窗H{southWindowHeight}/FL+{southWindowSill}，卧室阳台推拉门H2100（宽2100/1600/1800），三根支柱及独立基础已移除；130{southWindowSill} mm玄关平台外沿30{southWindowSill} mm露出，独立雨棚保持取消；悬挑承载、连接、栏杆、防水和排水未计算。",
+    "R22南侧阳台外形{balconyWidth} × {balconyDepth} mm，净空间{balconyClearWidth} × {balconyClearDepth} mm、净几何面积{balconyClearArea}㎡；由两间南向卧室进入，两端与东西外墙齐平；南侧客厅落地窗H{southWindowHeight}/FL+{southWindowSill}，卧室阳台推拉门H{doorHeight}（宽{southWindowWidths}），三根支柱及独立基础已移除；{porchDepth} mm玄关平台外沿{porchExposed} mm露出，独立雨棚保持取消；悬挑承载、连接、栏杆、防水和排水未计算。",
     "楼层完成面基准 Z=0、{storeyHeight} mm；楼板暂定厚{slabThickness} mm并位于完成面以下，墙净高{clearHeight} mm。",
-    "二层楼板保留整个1900 × 2720 mm梯间净边界开洞；阁楼改为24 mm示意底板、18 mm饰面及独立梁/搁栅结构草案。",
+    "二层楼板保留整个{stairwellWidth} × {stairwellDepth} mm梯间净边界开洞；阁楼改为24 mm示意底板、18 mm饰面及独立梁/搁栅结构草案。",
     "门洞高{doorHeight} mm；门扇厚{doorLeafThickness} mm，通常显示关闭位置，二楼两间卧室推拉门显示关闭的门扇与轨道；间隙为示意。",
-    "南侧客厅窗台{southWindowSill}/高{southWindowHeight} mm；两卧室阳台推拉门高2100 mm；其他大窗窗台{largeWindowSill}/高{largeWindowHeight} mm，小窗窗台{smallWindowSill}/高{smallWindowHeight} mm。",
+    "南侧客厅窗台{southWindowSill}/高{southWindowHeight} mm；两卧室阳台推拉门高{doorHeight} mm；其他大窗窗台{largeWindowSill}/高{largeWindowHeight} mm，小窗窗台{smallWindowSill}/高{smallWindowHeight} mm。",
     "窗框面宽{windowFrameWidth} mm、进深{windowFrameDepth} mm，玻璃厚{glassThickness} mm；窗框位于外侧墙带；门窗尚未选型，洞口为毛洞尺寸。",
     "切妻屋根屋脊沿南北方向，坡度{roofPitch}度、四周屋檐{roofOverhang} mm、竖向厚度{roofThickness} mm均可改参数。",
-    "U型楼梯{risers}踢面×{rise} mm，踏面{tread} mm，梯宽{stairWidth} mm，中间平台{stairWidth} mm深；各半梯7踏步加平台/二层地坪为第8级。",
+    "U型楼梯{risers}踢面×{rise} mm，踏面{tread} mm，梯宽{stairWidth} mm，中间平台{stairLanding} mm深；各半梯{flightTreads}踏步加平台/二层地坪为第{flightRisers}级。",
     "开放踢面楼梯踏板厚60 mm、侧梁40×200 mm，平台厚{landingThickness} mm；储物間斜顶位于侧梁下，栏护、连接及承载待设计。",
     "鞋柜高{shoeCabinetHeight} mm、其余收纳柜{storageCabinetHeight} mm，位置沿用确认平面；家具与卫浴根据公开尺寸参考进行原创参数化建模，未选实际产品。",
     "移门门袋、楼梯扶手、结构连接、实际屋面/墙体层次及设备系统留待深化。",
     "未验证结构、消防、建筑法规、实际楼梯头部净空或建筑确认申报要求。",
     "暖白外壁、木色入户门、深灰立缝金属切妻屋顶及黑色窗框为风格示意，不对应已选定产品。",
-    "外饰面厚20 mm和背后2 mm示意间隙均在180 mm墙厚范围内置换，R22主体完成外轮廓为{width} × {depth} mm。",
+    "外饰面厚20 mm和背后2 mm示意间隙均在{externalWall} mm墙厚范围内置换，R22主体完成外轮廓为{width} × {depth} mm。",
     "外饰面连续包住200 mm楼板与顶板外缘；仅退让外侧22 mm墙厚带，确认后的室内净边界和梯间洞口不变。",
     "窗框向外调整到70 mm厚外側墙带，原平面洞口、窗宽、窗台及窗高不变；外框和窗台为独立可编辑实体。",
     "玄关木色外扇、拉手、门框、平台及单级踏步为演示附件；R22保留无独立挑檐，1000 mm阳台覆盖入口但1300 mm平台外沿300 mm露出；门洞宽高和玄关位置不变。",
@@ -218,15 +218,15 @@ const modelTemplates = {
 };
 
 const r14Notes = {
-  zh: ['R22按用户要求镜像两层：玄关位于西南、楼梯位于西北；东侧客厅及两个临东卧室设窗，西侧仅保留楼梯窗。', '対面式厨房工作台2550×650 mm、主要后方通道900 mm；新增冰箱、微波炉、电器柜及吸油烟机；排烟与设备选型待设计。', '阁楼北侧200×450 mm固定铝百叶换气口两扇（洞口合计0.18㎡）、窗台FL+650 mm均为演示假设，排烟、通风及承载尚未设计。'],
-  ja: ['R22は両階を左右反転。玄関は南西、階段は北西。東側LDKと東側2寝室に窓を設け、西側は階段窓のみ。', '対面式キッチン2550×650 mm、主要背面通路900 mm。冷蔵庫・電子レンジ・カップボード・レンジフードを追加。排気と製品選定は未設計。', '小屋裏北側に200×450 mm固定アルミガラリ2箇所（洞口合計0.18 m²）、窓台FL+650 mm。全寸法はデモ仮定で、排気・換気・耐力は未設計。'],
-  en: ['R22 reflects both floors: southwest entrance, northwest stairs, east windows for the LDK and both east bedrooms, and stair windows only on the west.', 'Facing kitchen 2550×650 mm with a 900 mm main rear aisle; refrigerator, microwave, appliance cupboard and extractor hood added; exhaust and products remain undesigned.', 'North attic fixed aluminium louvers 200×450 mm ×2 (total gross aperture 0.18 m²), sill FL+650 mm. All dimensions are demonstration assumptions; exhaust, ventilation and capacity remain undesigned.'],
+  zh: ['R22按用户要求镜像两层：玄关位于西南、楼梯位于西北；东侧客厅及两个临东卧室设窗，西侧仅保留楼梯窗。', '対面式厨房工作台{kitchenWidth}×{kitchenDepth} mm、主要后方通道{kitchenAisle} mm；新增冰箱、微波炉、电器柜及吸油烟机；排烟与设备选型待设计。', '阁楼北侧200×450 mm固定铝百叶换气口两扇（洞口合计0.18㎡）、窗台FL+650 mm均为演示假设，排烟、通风及承载尚未设计。'],
+  ja: ['R22は両階を左右反転。玄関は南西、階段は北西。東側LDKと東側2寝室に窓を設け、西側は階段窓のみ。', '対面式キッチン{kitchenWidth}×{kitchenDepth} mm、主要背面通路{kitchenAisle} mm。冷蔵庫・電子レンジ・カップボード・レンジフードを追加。排気と製品選定は未設計。', '小屋裏北側に200×450 mm固定アルミガラリ2箇所（洞口合計0.18 m²）、窓台FL+650 mm。全寸法はデモ仮定で、排気・換気・耐力は未設計。'],
+  en: ['R22 reflects both floors: southwest entrance, northwest stairs, east windows for the LDK and both east bedrooms, and stair windows only on the west.', 'Facing kitchen {kitchenWidth}×{kitchenDepth} mm with a {kitchenAisle} mm main rear aisle; refrigerator, microwave, appliance cupboard and extractor hood added; exhaust and products remain undesigned.', 'North attic fixed aluminium louvers 200×450 mm ×2 (total gross aperture 0.18 m²), sill FL+650 mm. All dimensions are demonstration assumptions; exhaust, ventilation and capacity remain undesigned.'],
 };
 
 const r15InteriorNotes = {
-  zh: ['入户门把手位于室外正视左侧。', '一层取消独立厕所前厅并入LDK，厕所仍为900×1820 mm。', '楼梯下储物间净尺寸800×1760 mm，门宽700 mm，斜顶局部低净高；承载及防火未设计。', '四人转角沙发2600×1550 mm正对南侧电视；茶几950×550 mm，餐桌1600×850 mm配四椅。', '双开门冰箱900×750 mm，厨房后方工作通道900 mm。所有尺寸均为演示假设。'],
-  ja: ['玄関ドアのハンドルは屋外正面から見て左側。', '1階トイレ前の独立ホールをLDKに統合。トイレ900×1820 mmは保持。', '階段下収納の内法800×1760 mm、扉幅700 mm。斜めの低天井で耐力・防火は未設計。', '4人用L型ソファ2600×1550 mmは南側テレビと対向。ローテーブル950×550 mm、食卓1600×850 mmと椅子4脚。', '観音開き冷蔵庫900×750 mm、キッチン背面通路900 mm。寸法はすべてデモ仮定。'],
-  en: ['The entry handle is on the left when viewed from outside.', 'The separate first-floor WC lobby is integrated into the LDK; the WC stays 900×1820 mm.', 'Under-stair storage has 800×1760 mm clear dimensions, a 700 mm door and a sloping low ceiling; capacity and fire separation are unengineered.', 'Four-seat L sofa 2600×1550 mm faces the south-wall TV; coffee table 950×550 mm and dining table 1600×850 mm with four chairs.', 'Side-by-side refrigerator 900×750 mm and 900 mm kitchen rear aisle. All dimensions are demonstration assumptions.'],
+  zh: ['入户门把手位于室外正视左侧。', '一层取消独立厕所前厅并入LDK，厕所仍为{toiletWidth}×{toiletDepth} mm。', '楼梯下储物间净尺寸{storageWidth}×{storageDepth} mm，门宽{storageDoor} mm，斜顶局部低净高；承载及防火未设计。', '四人转角沙发2600×1550 mm正对南侧电视；茶几950×550 mm，餐桌1600×850 mm配四椅。', '双开门冰箱900×750 mm，厨房后方工作通道{kitchenAisle} mm。所有尺寸均为演示假设。'],
+  ja: ['玄関ドアのハンドルは屋外正面から見て左側。', '1階トイレ前の独立ホールをLDKに統合。トイレ{toiletWidth}×{toiletDepth} mmは保持。', '階段下収納の内法{storageWidth}×{storageDepth} mm、扉幅{storageDoor} mm。斜めの低天井で耐力・防火は未設計。', '4人用L型ソファ2600×1550 mmは南側テレビと対向。ローテーブル950×550 mm、食卓1600×850 mmと椅子4脚。', '観音開き冷蔵庫900×750 mm、キッチン背面通路{kitchenAisle} mm。寸法はすべてデモ仮定。'],
+  en: ['The entry handle is on the left when viewed from outside.', 'The separate first-floor WC lobby is integrated into the LDK; the WC stays {toiletWidth}×{toiletDepth} mm.', 'Under-stair storage has {storageWidth}×{storageDepth} mm clear dimensions, a {storageDoor} mm door and a sloping low ceiling; capacity and fire separation are unengineered.', 'Four-seat L sofa 2600×1550 mm faces the south-wall TV; coffee table 950×550 mm and dining table 1600×850 mm with four chairs.', 'Side-by-side refrigerator 900×750 mm and {kitchenAisle} mm kitchen rear aisle. All dimensions are demonstration assumptions.'],
 };
 
 const r19Notes = {
@@ -242,9 +242,9 @@ const r18Notes = {
 } as const;
 
 const r17Notes = {
- zh: ['R22两层厕所南墙与一层洗面区齐平，厕所净尺寸900×1820 mm；尺寸均为演示假设。', '二层衣柜隔墙取消，开放衣类收纳并入主卧（净几何面积14.760㎡）；主卧和北卧室在公共厅转角各设750 mm推拉门，卧室之间的分隔墙保留。'],
- ja: ['R22は両階トイレの南壁を1階洗面室に揃え、内法900×1820 mm。寸法はデモ仮定です。', '2階収納の囲い壁を撤去し、オープン収納を主寝室（内法幾何面積14.760㎡）へ統合。共用ホールの角に主寝室・北寝室それぞれ750 mmの引戸を設け、寝室間の間仕切りは保持。'],
- en: ['R22 aligns both WC south walls with the first-floor washroom; clear WC size 900×1820 mm. Dimensions are demonstration assumptions.', 'The enclosed F2 wardrobe becomes open storage within the 14.760 m² master bedroom. Separate 750 mm sliders enter the master and north bedroom at the hall corner; the bedroom separation wall remains.'],
+ zh: ['R22两层厕所南墙与一层洗面区齐平，厕所净尺寸{toiletWidth}×{toiletDepth} mm；尺寸均为演示假设。', '二层衣柜隔墙取消，开放衣类收纳并入主卧（净几何面积14.760㎡）；主卧和北卧室在公共厅转角各设750 mm推拉门，卧室之间的分隔墙保留。'],
+ ja: ['R22は両階トイレの南壁を1階洗面室に揃え、内法{toiletWidth}×{toiletDepth} mm。寸法はデモ仮定です。', '2階収納の囲い壁を撤去し、オープン収納を主寝室（内法幾何面積14.760㎡）へ統合。共用ホールの角に主寝室・北寝室それぞれ750 mmの引戸を設け、寝室間の間仕切りは保持。'],
+ en: ['R22 aligns both WC south walls with the first-floor washroom; clear WC size {toiletWidth}×{toiletDepth} mm. Dimensions are demonstration assumptions.', 'The enclosed F2 wardrobe becomes open storage within the 14.760 m² master bedroom. Separate 750 mm sliders enter the master and north bedroom at the hall corner; the bedroom separation wall remains.'],
 } as const;
 
 const r16Notes = {
@@ -264,4 +264,5 @@ export function houseAssumptionsForFacts(facts: HouseFacts) {
     [...r22Notes[locale], ...r19Notes[locale], ...r18Notes[locale], ...r17Notes[locale], ...r16Notes[locale], ...r15InteriorNotes[locale], ...r14Notes[locale], ...planTemplates[locale], ...modelTemplates[locale]].map(text => renderFacts(text, facts)),
   ])) as Record<'zh' | 'ja' | 'en', string[]>;
 }
-export const houseAssumptions = houseAssumptionsForFacts(createHouseFacts(model));
+export const houseFacts = createHouseFacts(model);
+export const houseAssumptions = houseAssumptionsForFacts(houseFacts);

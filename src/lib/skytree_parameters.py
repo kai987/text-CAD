@@ -6,7 +6,48 @@ default object; callers can safely copy or adjust a returned parameter set.
 
 
 def parameters():
-    """Return an independent copy of the recorded parameter values."""
+    """R06 exterior study. All unlisted dimensions below are visual fits in mm."""
+    p = r05_parameters()
+    p['revision'] = 'LANDMARK-R06'
+    detail = p['detail']
+    deck = detail['tembo_deck']
+    deck.update(
+        bottom_radius_mm=17800.,
+        facade_glass_zones_mm=[[340000., 342600.], [345000., 347600.], [350000., 355000.]],
+        opaque_stations_mm=[[355000., 25222.], [365500., 28800.], [366200., 28400.],
+                            [368000., 28400.], [368200., 27700.], [369200., 27700.],
+                            [369400., 28900.], [371000., 28900.]],
+        appearance_scope='Three public window courses at 71 degrees. The service skirt, '
+                         'folded eaves, reveal and panel divisions are fitted from photos.',
+    )
+    p['deck_specs'][0]['glass_bottom_mm'] = deck['facade_glass_zones_mm'][0][0]
+    detail['deck_appearance'].update(glass_alpha=.82, glass_color='#254356')
+    detail['exterior'] = {
+        'fins_per_bay': 3, 'fin_width_mm': 105., 'fin_depth_mm': 175.,
+        'cladding_joints_mm': [358500., 362000.],
+        'machine_levels_mm': [150000., 250000., 315000.],
+        'machine_height_mm': 6200.,
+        'relay_axes': [2, 6, 10, 14, 18, 22],
+        'relay_levels_mm': [400000., 405000., 410000., 415000., 420000., 425000.],
+        'tray_projection_mm': 2300., 'tray_width_mm': 3500.,
+        'radome_radius_mm': 1340.,
+        'scope': 'Machine-room datum references from Kikukawa. Equipment banks, '
+                 'platforms, radomes, riser casing, ribs and supports are illustrative.',
+    }
+    p['source_references'].extend([
+        {'title': 'Kikukawa Kogyo | Tokyo Skytree, aluminium soffits and Galleria panels',
+         'url': 'https://www.kikukawa.com/en/product/tokyo-skytree/',
+         'confirmed_values_mm': {'machine_room_levels': [150000, 250000, 315000]},
+         'reference_notes': 'Installed soffit panels and radial frames. The number of bays is a visual fit.'},
+        {'title': 'Tembo Deck exterior photograph | Wikimedia Commons',
+         'url': 'https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_(1).JPG',
+         'reference_notes': 'Three window courses, narrow ribs, recessed roof belt and splayed supports.'},
+    ])
+    return p
+
+
+def r05_parameters():
+    """Original R05 controls for the independent Tokyo Tower regression fixtures."""
     return {
         'file_stem': 'tokyo_skytree',
         'revision': 'LANDMARK-R05',

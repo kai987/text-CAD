@@ -109,10 +109,24 @@ test('Tokyo Tower R12 80 m grid transition stays continuous in front close-up', 
   expect(errors).toEqual([]);
 });
 
-test('Skytree starts on the same revision and keeps drawings preloaded', async ({ page }) => {
+test('Skytree R06 facade, relay shelves, gallery lighting and preloaded drawings', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   const canvas = await landmark(page, 'tokyo-skytree');
-  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R05');
+  await expect(canvas).toHaveAttribute('data-model-revision', 'LANDMARK-R06');
+  for (const [label, preset] of [['Tembo Deck', 'tembo-deck'], ['Upper platforms', 'upper-shaft'],
+    ['Tembo Galleria', 'tembo-galleria']]) {
+    const before = Number(await canvas.getAttribute('data-rendered-frames'));
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await expect(canvas).toHaveAttribute('data-camera-view', preset);
+    await expect.poll(async () => Number(await canvas.getAttribute('data-rendered-frames'))).toBeGreaterThan(before);
+    await expect(canvas).toHaveScreenshot(`skytree-${preset}.png`);
+  }
+  await page.getByRole('button', { name: 'Night', exact: true }).click();
+  await expect(canvas).toHaveAttribute('data-environment', 'night');
+  await expect(canvas).toHaveAttribute('data-active-local-lights', '6');
+  await expect(canvas).toHaveScreenshot('skytree-gallery-night.png');
+  await page.getByRole('button', { name: 'Day', exact: true }).click();
+  await expect(canvas).toHaveAttribute('data-active-local-lights', '0');
   await page.getByRole('button', { name: 'Elevation', exact: true }).click();
   await expect(page.locator('.landmark-drawing:not([hidden]) img')).toBeVisible();
   await expect.poll(() => page.locator('.landmark-drawing:not([hidden]) img').evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);

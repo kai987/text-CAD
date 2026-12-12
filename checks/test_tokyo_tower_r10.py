@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
+from checks.skytree_r05_baseline import replay_skytree_r05
 from checks.tokyo_tower_r09_baseline import R09_BASELINE, TOKYO_R09_SPEC_SHA256_BY_NAME
 from checks.tokyo_tower_r10_baseline import R10_BASELINE, R10_INTEGRATED_LOWER
 from checks.test_tokyo_tower_r09 import r09_reference_specs, r09_reference_parameters, piece_vertices, dot, sub
@@ -290,10 +291,10 @@ class TokyoTowerR10Tests(unittest.TestCase):
         self.assertEqual({part['steel_node_id'] for part in nodes}, {f'TT-N{i:02d}' for i in range(1,21)})
         for part in nodes:
             self.assertEqual(part, remap_references(self.old_by[part['name']]))
-        sky = component_specs('tokyo-skytree')
+        controls, sky = replay_skytree_r05()
         self.assertEqual(len(sky), 7649)
         self.assertEqual(geometry_fingerprint(sky), R09_BASELINE['skytree_specs_sha256'])
-        self.assertEqual(geometry_fingerprint(TOWERS['tokyo-skytree']), R09_BASELINE['skytree_parameters_sha256'])
+        self.assertEqual(geometry_fingerprint(controls), R09_BASELINE['skytree_parameters_sha256'])
 
     def test_node_catalog_preserves_all_real_feature_dimensions_and_resolves_material_aliases(self):
         from lib.tokyo_tower_steel import node_catalog

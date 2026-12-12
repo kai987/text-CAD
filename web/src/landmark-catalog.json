@@ -74,7 +74,7 @@
     },
     "tokyo-skytree": {
       "stem": "tokyo_skytree",
-      "revision": "LANDMARK-R05",
+      "revision": "LANDMARK-R06",
       "height": 634000,
       "levels": [
         350000,
@@ -87,9 +87,9 @@
       },
       "reference": "https://www.tokyo-skytree.jp/about/outline/",
       "loadingPreview": {
-        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-55109.818 -649850 110219.637 665700\" data-model-id=\"tokyo-skytree\" data-revision=\"LANDMARK-R05\" data-source-sha256=\"8fa3a57f9420206ad931ba290eb968b58ebf4574b7b10c60861cd571ad150efe\" data-units=\"mm\" data-preview-scope=\"manifest-control-schematic\"><g fill=\"#91a4b4\" fill-opacity=\".18\" stroke=\"#68849a\" stroke-width=\"1141.2\" stroke-linejoin=\"round\"><polygon points=\"-39259.818,0 -16000,-315000 -9000,-495000 -8922.222,-497000 8922.222,-497000 9000,-495000 16000,-315000 39259.818,0\"/><rect data-kind=\"deck-control\" x=\"-23500\" y=\"-375000\" width=\"47000\" height=\"42000\"/><rect data-kind=\"deck-control\" x=\"-20000\" y=\"-460000\" width=\"40000\" height=\"22000\"/><path fill=\"none\" d=\"M0 -497000 V-634000\"/></g></svg>",
-        "revision": "LANDMARK-R05",
-        "sourceSha256": "8fa3a57f9420206ad931ba290eb968b58ebf4574b7b10c60861cd571ad150efe",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-55109.818 -649850 110219.637 665700\" data-model-id=\"tokyo-skytree\" data-revision=\"LANDMARK-R06\" data-source-sha256=\"b3bd56d37679ebfe440c64704d79322f0d778ad3d0695b62c65867cb110453bf\" data-units=\"mm\" data-preview-scope=\"manifest-control-schematic\"><g fill=\"#91a4b4\" fill-opacity=\".18\" stroke=\"#68849a\" stroke-width=\"1141.2\" stroke-linejoin=\"round\"><polygon points=\"-39259.818,0 -16000,-315000 -9000,-495000 -8922.222,-497000 8922.222,-497000 9000,-495000 16000,-315000 39259.818,0\"/><rect data-kind=\"deck-control\" x=\"-23500\" y=\"-375000\" width=\"47000\" height=\"42000\"/><rect data-kind=\"deck-control\" x=\"-20000\" y=\"-460000\" width=\"40000\" height=\"22000\"/><path fill=\"none\" d=\"M0 -497000 V-634000\"/></g></svg>",
+        "revision": "LANDMARK-R06",
+        "sourceSha256": "b3bd56d37679ebfe440c64704d79322f0d778ad3d0695b62c65867cb110453bf",
         "sourceDigestScope": "selected-manifest-controls-json-v1",
         "scope": "manifest-control-schematic",
         "boundsMm": {

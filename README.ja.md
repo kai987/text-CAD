@@ -14,7 +14,7 @@
 | 2LDK住戸 · A01 | 外形7,800 × 8,400 mm。2寝室、LDK、水回り、バルコニー | [DXF](DXF/apartment_2ldk_plan.dxf) · [STEP](STEP/apartment_2ldk.step) · [GLB](GLB/apartment_2ldk.glb) |
 | 近郊河川 · RIVER-R01 | 南北投影延長180,000 mm、幅80,000 mm。護岸、歩道、人道橋、樹木、ベンチ、照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 瀬戸大橋の連続2橋 · BRIDGE-R05 | 北・南備讃瀬戸大橋。吊橋区間1,538/1,648 m、中央支間990/1,100 m。実景を参考にした道路・鉄道併用の2層構造と4主塔。車両24台・橋下を横断する船4隻・4両編成2列車・波紋海面。通廊と実景に合わせた主塔横構・3セル塔柱、共用アンカレイジの収束部・端面くぼみ・打継ぎを修正 | [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [断面DXF](DXF/seto_ohashi_section.dxf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [出典と仮定](docs/seto_ohashi_R05.md) |
-| 東京のランドマーク · 東京タワー R12 / スカイツリー R05 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR05・出典](docs/tokyo_skytree_R05.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
+| 東京のランドマーク · 東京タワー R12 / スカイツリー R06 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR06・出典](docs/tokyo_skytree_R06.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
 
 ビューアーは日本語・中国語・英語に対応し、部材の選択・表示切替、水平断面、家具、昼夜・照明、ライト／ダークテーマを操作できます。住宅では東京・大阪・京都・名古屋とW造・軽量S造・RC造の概念案も比較できます。CADの単位はmm、GLBはm・Y-upです。DXFの文字と寸法は編集可能で、閲覧・印刷用にSVGとPDFも用意しています。
 
@@ -89,7 +89,7 @@ CADGEN_DAEMON=0 .venv/bin/python src/cad_pipeline.py --regenerate
 
 履歴：東京タワーの [R07 主脚・アーチ・塔体輪郭修正](docs/tokyo_tower_R07.md) は、4組の主脚を地上からメインデッキ下まで連続させて緩やかに細くし、太い主材と細い腹材を区別します。4面のアーチを立面内の上下弦材・三角腹材・局部接合として表し、フットタウンの壁・開口・屋根を修正します。モデルGL130–223.55mの塔体は滑らかな収束形に近似し、関連部材と特別展望台下面の支持材を追従させます。R06の展望施設の外殻・床・ガラス・屋根、48面円形特別展望台と主台27/28mの二層外形、H24環状保守床、二組300枚の環状アンテナ、外階段600段と20箇所の鋼接合部を保持します。局部輪郭・アーチせい・断面・建物細部は写真近似で、歴史的H23屋根GL223.55m・仮定内部床220.55m・公式案内250mは別記。部品数とハッシュは[マニフェスト](output/review/tokyo_tower_manifest.json)を参照してください。DXF三枚・A3三頁を提供し、[R06](docs/tokyo_tower_R06.md)は履歴として残します。
 
-スカイツリーの [R05 円管外周・塔脚格構修正](docs/tokyo_skytree_R05.md) は外周水平材を中空円管として独立させ、内側リングトラスと放射方向の連結に角管（RHS）を残します。三面に幅広い格構翼を補い、中央の尖頭アーチ開口を保持します。部材の円形断面と塔体平面は別に扱い、約68mの基部三角形から315mの直径約32mの円形、上部の直線テーパーを継承します。R04の展望施設・分節アンテナ・TMD外形を保ち、翼の割付・接合・非公開寸法は写真に基づく近似です。構造計算は実施していません。部品数・保存物の改訂・ハッシュは[マニフェスト](output/review/tokyo_skytree_manifest.json)を参照し、[R04](docs/tokyo_skytree_R04.md)は履歴として残します。
+[スカイツリー R06](docs/tokyo_skytree_R06.md) は3段の窓、銀色のリブ、屋上直下の帯、設備架台、らせん状の天望回廊の端部ガラスを細かく表現しました。**塔体の設備架台**を選ぶと、展望施設間の機器を確認できます。[R05の塔脚格構](docs/tokyo_skytree_R05.md) と全高634 mを維持し、細部の寸法と機器の配置は写真を基に推定しています。
 
 東京タワー [R12 外観の詳細](docs/tokyo_tower_R12.md) では入口、昇降路、赤い設備層、屋上機器と窓枠を精細化し、冬の暖色照明を表現しました。「フットタウン」「メインデッキ」「トップデッキ」で確認できます。追加した細部の寸法は写真に基づく推定です。
 

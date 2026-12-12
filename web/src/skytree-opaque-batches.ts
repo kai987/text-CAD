@@ -21,9 +21,9 @@ function visible(node: Object3D): boolean {
 }
 function groupFor(node: Mesh, id: string): LandmarkGroupId | null {
   const group = node.userData.landmarkGroup ?? String(node.userData.cadName ?? node.name).split(':')[0];
-  // Keep the densely repeated R12 trim within its own selectable parent.
+  // Keep repeated deck ribs and spire panels within their selectable parents.
   // Glass, individual fixtures and detail picks remain separate below.
-  if (id === 'tokyo-tower' && (group === 'base' || group === 'decks' || group === 'antenna')) return group;
+  if (group === 'decks' || group === 'antenna' || (id === 'tokyo-tower' && group === 'base')) return group;
   return group === 'structure' || group === 'core' ? group : null;
 }
 function eligibleMaterial(node: Mesh): MeshStandardMaterial | null {

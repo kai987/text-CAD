@@ -16,6 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+from checks.skytree_r05_baseline import replay_skytree_r05
 from checks.tokyo_tower_r08_baseline import (
     R08_BASELINE, TOKYO_R08_PARAMETERS, TOKYO_R08_PART_NAMES,
     TOKYO_R08_SPEC_SHA256_BY_NAME,
@@ -258,10 +259,10 @@ class TokyoTowerR09Tests(unittest.TestCase):
         self.assertEqual(self.p['detail']['upper_shaft_outline'], TOKYO_R08_PARAMETERS['detail']['upper_shaft_outline'])
 
     def test_skytree_parameters_and_every_spec_remain_the_same_control(self):
-        sky = component_specs('tokyo-skytree')
+        controls, sky = replay_skytree_r05()
         self.assertEqual(len(sky), 7649)
         self.assertEqual(geometry_fingerprint(sky), R08_BASELINE['skytree_specs_sha256'])
-        self.assertEqual(geometry_fingerprint(TOWERS['tokyo-skytree']), R08_BASELINE['skytree_parameters_sha256'])
+        self.assertEqual(geometry_fingerprint(controls), R08_BASELINE['skytree_parameters_sha256'])
 
 
 class TokyoTowerR09NativeTests(unittest.TestCase):

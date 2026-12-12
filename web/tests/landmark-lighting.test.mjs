@@ -60,6 +60,16 @@ test('day mode restores original emission while preserving glass transparency an
   assert.equal(f.lit.material.emissive.getHex(), 0); assert.equal(f.lit.material.emissiveIntensity, 1);
   assert.equal(f.lit.material.transparent, true); assert.equal(f.lit.material.opacity, .28); assert.equal(f.lit.material.roughness, .15);
 });
+test('Skytree gallery facets light together and interior lights stay off the glass', () => {
+  for (let i = 0; i < 44; i++) for (let panel = 0; panel < 4; panel++) {
+    const name = `decks:tembo_galleria_arch_glazing_${String(i).padStart(2, '0')}_${panel}`;
+    assert.equal(landmarkLightRole(name, 'glazing'), 'lit-window');
+  }
+  const lights = landmarkLocalLightLayout('tokyo-skytree').filter(light => light.channel === 'decks');
+  assert.equal(lights.length, 2);
+  for (const light of lights) assert.equal(Math.hypot(light.position[0], light.position[2]), 0);
+});
+
 test('Skytree uses blue-white local lenses and sparse windows without making its frame emissive', t => {
   const f = fixture(t), controller = bindLandmarkMaterialLighting(f.root, 'tokyo-skytree');
   t.after(() => controller.dispose());

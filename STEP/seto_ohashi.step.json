@@ -1,1 +1,1 @@
-{"animation":{"language":"javascript","source":"export const clips = { named_parts: {label: \"Static named Seto Ohashi assembly\", duration: 1, loop: false, update(t,m) {}} };"},"documentHash":"d34d4e68485e4bf020d67d7ef229fc7b513b315f6d9debfb955859aa23383ecc","schemaVersion":9}
+{"animation":{"language":"javascript","source":"export const clips = { named_parts: {label: \"Static named Seto Ohashi assembly\", duration: 1, loop: false, update(t,m) {}} };"},"documentHash":"ef397195d2bb7c9f988a4c1ffe962eb485c259777b510bfcd1d6966a13c97a05","schemaVersion":9}

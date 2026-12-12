@@ -18,7 +18,7 @@ async function fixture(t) {
     'web/src/static-outline-cache.ts': 'cache format',
     'web/public/artifacts/manifest.json': '{}',
     'web/public/artifacts/GLB/model.glb.gz': 'compressed model',
-    'web/public/artifacts/output/review/seto_ohashi_summary.json': '{"revision":"BRIDGE-R05"}',
+    'web/public/artifacts/output/review/seto_ohashi_summary.json': '{"revision":"BRIDGE-R06"}',
     'web/src/model-data.json': '{"revision":"1"}',
   };
   async function write(path, value) {

@@ -10,7 +10,7 @@ from math import cos, sin, pi, ceil, sqrt
 from .seto_bridge_activity import activity_manifest, activity_specs, rail_height_mm, road_height_mm
 
 MODEL_ID = 'seto-ohashi'
-REVISION = 'BRIDGE-R05'
+REVISION = 'BRIDGE-R06'
 GROUPS = ('environment', 'foundations', 'towers', 'cables', 'hangers', 'truss', 'road', 'railway', 'traffic', 'vessels', 'trains')
 GROUP_NAMES = {
     'environment': {'zh': '海面与岛屿示意', 'ja': '海面・島の概形', 'en': 'Sea and island context'},
@@ -39,6 +39,9 @@ REFERENCES = [
     {'title':'本四公団・北備讃瀬戸大橋塔架設工事（建設の機械化1986年5月）','url':'https://jcmanet.or.jp/bunken/wp-content/uploads/1986/jcma-1986_05.pdf','notes':'印刷34頁Fig.3：十字形3セル塔柱、塔頂7.1×4.8m・基部約10.7×4.8m、ケーブル間35m、上部2X・下部Xと山形の横構。個別塔の厳密標高・内部板厚は復元しない。'},
     {'title':'駒井鉄工・南備讃瀬戸大橋の概要と施工試験','url':'https://www.komaihaltec.co.jp/tec/komai/1986/vol5-12.pdf','notes':'印刷124頁Fig.1の塔正面図と実景を参照。上部2X、長い空腹区間、橋面下のXと山形。部材の取り合い・南橋断面の北橋準用は外観近似。'},
     {'title':'JB本四高速・長大橋の維持管理（2025年度講習資料）','url':'https://www.j-cma.jp/jcma-pics/10022220_HjZm38.pdf','notes':'PDF11頁の共用アンカレイジ実景。下部の絞り、橋軸端面の中央くぼみ、水平打継ぎ、下部の濃色保護面を参考。くぼみ深さ・仕上げ寸法は写真合わせの仮定。'},
+    {'title':'本四技報143号・瀬戸大橋ハンガーロープ定着構造', 'url':'https://www.jb-honshi.co.jp/corp_index/technology/technical_report/pdf/143.pdf#page=12', 'notes':'印刷3頁図1・写真1の上弦材、張出しブラケット、リブ、ソケット。南橋の解析図の4本配置とφ68・74を参考に、両橋をφ74の代表断面で表示。'},
+    {'title':'JB本四高速・瀬戸大橋のライトアップ', 'url':'https://www.jb-honshi.co.jp/customer_index/guide/faq/qa_bridge.html', 'notes':'主ケーブルの点光源と主塔投光の参考。橋群全体の灯数をこの2橋に割り当てていない。'},
+    {'title':'本四公団・南北備讃瀬戸大橋のアンカレイジ基礎（1986）', 'url':'https://www.jstage.jst.go.jp/article/coj1975/24/6/24_21/_pdf#page=2', 'notes':'印刷22頁図2・3。1Aは幅54m、長さ71m、頂部T.P.+76m。7Aは幅55m、長さ76m、頂部T.P.+75m。海側勾配・段差・張出しの外形を参照。'},
 ]
 P = {
     'north_length_mm': 1538000, 'south_length_mm': 1648000,
@@ -56,6 +59,8 @@ P = {
     'rail_deck_width_mm': 30000, 'width_mm': 37000,
     'north_cable_mid_z_mm': 91500, 'south_cable_mid_z_mm': 91500,
     'anchor_cable_z_mm': 83000,
+    'hanger_leg_mm': 74, 'hanger_loop_pitch_mm': 800,
+    'hanger_shoe_depth_mm': 1250, 'cable_light_interval_panels': 2,
     'sea_z_mm': 0, 'context_width_mm': 760000,
 }
 
@@ -237,6 +242,187 @@ def shared_anchor_details():
     return result
 
 
+def _suspension_fittings(b, p, beam, box, prism):
+    """Visible locations of loops, notches and plates on the graded span.
+
+    Each band is fitted to the two cable segments meeting at its panel.
+    Two loops straddle the cable. Their four vertical legs land in a
+    flanged shoe on a tapered bracket outside the upper chord.
+    """
+    xs = stations(b, p)
+    radius = b['cable_diameter']/2
+    half_pitch = p['hanger_loop_pitch_mm']/2
+    for j, x in enumerate(xs[1:-1]):
+        road, z = road_height_mm(x, p), cable_z(x, b, p)
+        if z-road <= 1200 or min(abs(x-b[k]) for k in ('tower_a','tower_b')) < 6000:
+            continue  # no rope through the saddle or the tower column
+        slope = (cable_z(xs[j+2], b, p)-cable_z(xs[j], b, p))/(xs[j+2]-xs[j])
+        for side in (-1, 1):
+            name = f"{b['id']}:r06:{side}:{j}"
+            y = side*p['cable_centres_mm']/2
+            half = half_pitch+320
+            beam('cables', name+':band', (x-half,y,z-half*slope), (x+half,y,z+half*slope),
+                 2*(radius+145), color='#87999E', kind='cable')
+            if j % p['cable_light_interval_panels'] == 0:
+                box('cables', name+':lantern', (x-220,y-220,z+radius+80,
+                    x+220,y+220,z+radius+460), '#FFF1C6')
+            # A transverse, ribbed hanger bracket. The end profile shows two
+            # socket seats below the flange, as in the operator's detail.
+            foot = road-p['hanger_shoe_depth_mm']
+            profile = [(-790,500),(790,500),(790,320),(625,320),(625,-620),
+                       (790,-620),(790,-800),(545,-800),(545,foot-road),(255,foot-road),
+                       (255,-800),(-255,-800),(-255,foot-road),(-545,foot-road),
+                       (-545,-800),(-790,-800),(-790,-620),(-625,-620),(-625,320),(-790,320)]
+            prism('truss', name+':shoe', [[x+u,y-side*850,road+v] for u,v in profile],
+                  [0,side*1700,0], '#B6C6C9')
+            rib = [(15000,410),(16800,410),(16800,-675),(15700,-1740),(15300,-2700),(15000,-2700)]
+            prism('truss', name+':rib', [[x-410,side*u,road+v] for u,v in rib],
+                  [820,0,0], '#A0B5BE')
+            for loop in (-1, 1):
+                dx = loop*half_pitch
+                for leg in (-1, 1):
+                    yy = y+leg*(radius+p['hanger_leg_mm']/2)
+                    beam('hangers', name+f':rope:{loop}:{leg}', (x+dx,yy,foot+30),
+                         (x+dx,yy,z+slope*dx), p['hanger_leg_mm'], kind='cable')
+
+    for side in (-1, 1):
+        name = f"{b['id']}:r06:{side}"
+        for j, x in enumerate(xs[1:-1],1):
+            # A Warren panel alternates between a high and low convergence.
+            level = road_height_mm(x,p) if j%2 else rail_height_mm(x,p)-420
+            sense = -1 if j%2 else 1
+            plate = [(-2080,-560),(2080,-560),(2080,440),(740,1890),(-740,1890),(-2080,440)]
+            prism('truss', name+f':gusset:{j}',
+                  [[x+u,side*15300,level+sense*v] for u,v in plate], [0,side*360,0], '#BACCD2')
+        for part, distance, height, width, depth, colour in [
+                ('edge_line',11250,22,175,30,'#F7F3E5'), ('kerb',12750,100,480,230,'#A6B7BC'),
+                ('rail_cap',12800,1680,420,110,'#EDF2EF'), ('lower_fascia',14820,-13950,500,530,'#859CA7')]:
+            a,c = b['start'],b['end']
+            beam('truss' if part=='lower_fascia' else 'road', name+':'+part,
+                 (a,side*distance,road_height_mm(a,p)+height),
+                 (c,side*distance,road_height_mm(c,p)+height), width,depth,colour)
+
+
+def _pier_and_portal(tower, x, profile, top, box, prism):
+    """Photo-fit haunches, stepped tower shoes and the exposed caisson rim."""
+    key = tower+':r06:'
+    # Vertical wear strips and the dark tidal zone stop at the pale coping.
+    box('foundations',key+'tidal_skirt',(x-12600,-30100,-450,x+12600,30100,2850),'#784C44')
+    box('foundations',key+'coping',(x-12700,-30200,2840,x+12700,30200,3570),'#CFD4CB')
+    for side in (-1,1):
+        for axis,extent,count,limit in [('x',12600,13,28700),('y',30100,6,11400)]:
+            def edge(name, along, along_half, across, across_half, z0, z1, colour):
+                u,v = (side*across,along) if axis=='x' else (along,side*across)
+                a,b = (across_half,along_half) if axis=='x' else (along_half,across_half)
+                box('foundations',key+f'{axis}_{side}:'+name,(x+u-a,v-b,z0,x+u+a,v+b,z1),colour)
+            for i in range(count):
+                position = -limit+2*limit*i/(count-1)
+                edge(f'fender_{i}',position,240,extent,160,-350,2840,'#473F40')
+                edge(f'post_{i}',position,72,extent-550,72,3570,4700,'#E1E7E4')
+            edge('guard',0,29550 if axis=='x' else 12050,extent-550,85,4630,4790,'#E1E7E4')
+        y = side*profile['half_base_span_mm']
+        base = profile['column_bottom_mm']
+        box('towers',key+f'boot_{side}',(x-5675,y-2650,base,x+5675,y+2650,base+1230),'#C0CDD0')
+        box('towers',key+f'cap_{side}',(x-3230,side*17500-2360,top-460,
+            x+3230,side*17500+2360,top),'#F0F3ED')
+        # Round the re-entrant corners into the X nodes. A short faceted
+        # transition maintains the open diamond between consecutive stages.
+        low,mid,_ = profile['lower_nodes_mm']
+        for i,z in enumerate([low,mid,*profile['upper_nodes_mm']]):
+            t = (z-base)/(profile['column_top_mm']-base)
+            inner = profile['half_base_span_mm']*(1-t)+17500*t-2400
+            up = i != 4
+            down = i not in (0,2)
+            def curve(direction):
+                reach = up if direction==1 else down
+                return [(0,direction*3720),(140,direction*3040),(490,direction*2450),
+                        (1050,direction*(2060 if reach else 1520)),
+                        (2270,direction*(2610 if reach else 510))]
+            outline = [(-270,-3720),*curve(-1),*reversed(curve(1)),(-270,3720)]
+            prism('towers',key+f'fillet_{side}_{i}',[[x-1030,side*(inner-d),z+v] for d,v in outline],
+                  [2060,0,0],'#E0E8E5')
+
+
+def _terminal_anchorage(label, p, box):
+    """Figures 2–3, Concrete Journal 24(6), p.22. Local U points inland
+    from the span-facing toe. The end faces and troughs are simplified.
+    """
+    south = label == 'BB7A'
+    length, half, bottom = (76000,27500,7000) if south else (71000,27000,20500)
+    end = p['south_outer_end_mm' if south else 'north_outer_end_mm']
+    direction = 1 if south else -1
+    def station(u):
+        return end + direction*(u-length)
+    low, high = sorted((station(0),end))
+    key = label+':r06:'
+    box('foundations',label+':base',(low-1500,-half-1400,-14000,high+1500,half+1400,bottom),'#ADB2AC')
+    if south:
+        # BB7A stands in water. Preserve the visible toe and the battered
+        # landward heel above the plinth rather than burying it in terrain.
+        box('foundations',key+'tide_mark',(low-1640,-half-1540,-500,high+1640,half+1540,1930),'#816258')
+        profile = [(0,bottom),(10600,75000),(17400,75000),(22700,72800),
+                   (27800,67400),(32000,55200),(37000,44200),(39700,44200),
+                   (52000,58300),(52000,68410),(76000,68170),(76000,25000),(67000,bottom)]
+    else:
+        profile = [(0,bottom),(7900,76000),(20500,76000),(30500,66700),
+                   (37700,47600),(41700,47600),(50500,60200),(50500,68520),
+                   (71000,68520),(71000,bottom)]
+    # Blind central reveal on the outer end, below the through transport slot.
+    recess=[[station(u),-7200,z] for u,z in [(length-4600,34300),(length+400,34300),
+                                            (length+400,71000),(length-4600,71000)]]
+    for level in range(bottom+1700,74000,3000):
+        # Intersect a horizontal course with both lobes of the open top.
+        cuts=sorted(u+(v-u)*(level-a)/(c-a) for (u,a),(v,c) in zip(profile,profile[1:])
+                    if min(a,c)<=level<max(a,c))
+        for index,(left,right) in enumerate(zip(cuts[::2],cuts[1::2])):
+            a,c=sorted((station(left),station(right)))
+            for side in (-1,1):
+                y=side*half
+                box('foundations',key+f'course_{side}_{level}_{index}',
+                    (a,y-60,level-65,c,y+60,level+65),'#939B99')
+        if 25000<level<68000:
+            gap = 16500 if level>=60000 else 7200 if level>=34300 else 0
+            for side in (-1,1):
+                a,c=sorted((side*gap,side*half))
+                box('foundations',key+f'joint_{side}_{level}',
+                    (end-60,a,level-65,end+60,c,level+65),'#939B99')
+    # Seats carry the final panel of the approach above the cleared bore.
+    for side in (-1,1):
+        y=side*15000
+        for i,u in enumerate((14800,length-6600)):
+            x=station(u)
+            box('foundations',key+f'bearing_{side}_{i}',
+                (x-1300,y-1050,rail_height_mm(end,p)-2720,x+1300,y+1050,rail_height_mm(x,p)-1120),'#586E76')
+    return {'name':'foundations:'+label+':anchor_block','group':'foundations','kind':'anchorage',
+            'outline_xz':[[station(u),z] for u,z in profile],'width_mm':2*half,'color':'#C7C6BC',
+            'surface_recesses':[{'outline':recess,'extrusion':[0,14400,0],
+                                 'purpose':'illustrative_external_end_recess'}]}
+
+
+def _connection_panels(label, start, end, p, beam):
+    """Carry the two visible chord lines through the short deck connections."""
+    xs=[start+(end-start)*i/4 for i in range(5)]
+    def point(x,y,level):
+        return (x,y,road_height_mm(x,p)+level)
+    for side in (-1,1):
+        key=f'{label}:r06:{side}:'
+        y=side*15000
+        for level,role in [(0,'top'),(-13000,'bottom')]:
+            beam('truss',key+role,point(start,y,level),point(end,y,level),1150,1450)
+        for i,(a,c) in enumerate(zip(xs,xs[1:])):
+            z=-13000 if i%2 else 0
+            beam('truss',key+f'web_{i}',point(a,y,z),point(c,y,-13000-z),650,800)
+        for i,x in enumerate(xs):
+            if x in (p['north_start_mm'],p['south_end_mm'],-24500,24500):
+                continue
+            beam('truss',key+f'post_{i}',point(x,y,-13000),point(x,y,0),650,750)
+            if side==1:
+                beam('truss',key+f'transverse_{i}',point(x,-y,-1200),point(x,y,-1200),820,1020,color='#B6C6C9')
+        beam('road',key+'parapet',point(start,side*12800,830),point(end,side*12800,830),380,1660,color='#B7C4C4')
+        beam('road',key+'stripe',point(start,side*11250,22),point(end,side*11250,22),175,30,color='#F7F3E5')
+    beam('road',label+':r06:divider',point(start,0,600),point(end,0,600),650,1000,color='#B6C2BE')
+
+
 @lru_cache(maxsize=1)
 def _specs():
     p = parameters(); result = []
@@ -246,6 +432,9 @@ def _specs():
     def beam(group, name, a, b, width, depth=None, color=steel, kind='member'):
         result.append({'name': f'{group}:{name}', 'group': group, 'kind': 'beam', 'start': list(a), 'end': list(b),
                        'width_mm': width, 'depth_mm': depth or width, 'profile': kind, 'color': color})
+    def prism(group, name, outline, extrusion, color):
+        result.append({'name':f'{group}:{name}', 'group':group, 'kind':'prism',
+                       'outline':outline, 'extrusion':extrusion, 'color':color})
     def ellipse(name, x, y, rx, ry, height, color):
         result.append({'name': f'environment:{name}', 'group': 'environment', 'kind': 'island',
                        'centre': [x,y], 'radii': [rx,ry], 'height_mm': height, 'color': color})
@@ -253,9 +442,8 @@ def _specs():
         p['south_end_mm']+110000,p['context_width_mm']/2,0), '#4D879F')
     ellipse('Yoshima_context_not_surveyed', p['north_start_mm']-25000,20000,115000,155000,23000,'#6B8C6F')
     ellipse('Mitsugojima_context_not_surveyed', -15000,15000,65000,50000,15000,'#718E6C')
-    ellipse('Ban_no_su_context_not_surveyed', p['south_end_mm']+70000,0,155000,155000,12000,'#8B9981')
     # Single common 4A, not two separated island anchorages.
-    for label,x,length,width in [('BB1A',p['north_start_mm']-24000,71000,50000),('BB4A_shared',0,79000,62000),('BB7A',p['south_end_mm']+30000,75000,52000)]:
+    for label in ('BB1A','BB4A_shared','BB7A'):
         if label == 'BB4A_shared':
             profile=shared_anchor_profile()
             box('foundations',label+':base',(-28500,-31000,-14000,28500,31000,5000),concrete)
@@ -263,13 +451,13 @@ def _specs():
                 'outline_xz':profile['outline_xz'],'width_mm':profile['body_width_mm'],
                 'surface_recesses':shared_anchor_recesses(profile),'color':'#BFC3BA'})
         else:
-            box('foundations',label+':base',(x-length/2,-width/2,-14000,x+length/2,width/2,18000),concrete)
-            box('foundations',label+':anchor_block',(x-length*.34,-width*.45,18000,x+length*.34,width*.45,67000),'#C1C5BC')
+            result.append(_terminal_anchorage(label,p,box))
         # Keep the concrete silhouette and cable anchoring sides, while opening
         # the actual named CAD solid around both transport decks. The opening
         # dimensions are illustrative clearance envelopes, not an as-built bore.
         body=result[-1]
-        xmin,xmax = (-39500,39500) if label=='BB4A_shared' else (x-length*.34,x+length*.34)
+        xs=[x for x,z in body['outline_xz']]
+        xmin,xmax = min(xs),max(xs)
         lower=min(rail_height_mm(xx,p)-420 for xx in (xmin,xmax))-1800
         upper=max(road_height_mm(xx,p) for xx in (xmin,xmax,0) if xmin<=xx<=xmax)+2000
         body['clearance_cuts']=[{'bounds':[xmin-1000,-16500,lower,xmax+1000,16500,upper],
@@ -335,13 +523,10 @@ def _specs():
             cx = sorted(set([*xs,b['tower_a'],b['tower_b']]))
             for j,(a,c) in enumerate(zip(cx,cx[1:])):
                 beam('cables',f'{ident}:main:{sign}:{j}',(a,sign*17500,cable_z(a,b,p)),(c,sign*17500,cable_z(c,b,p)),b['cable_diameter'],kind='cable')
-            for j,x in enumerate(xs[1:-1]):
-                z = cable_z(x,b,p)
-                if z-(zhi-.01*abs(x)) > 1200:
-                    beam('hangers',f'{ident}:hanger:{sign}:{j}',(x,sign*17500,zhi),(x,sign*17500,z),160,kind='cable')
-                    beam('truss',f'{ident}:hanger_bracket:{sign}:{j}',(x,y,zhi),(x,sign*17500,zhi),500,650)
             beam('road',f'{ident}:outer_barrier:{sign}',(b['start'],sign*12800,zhi+900),(b['end'],sign*12800,zhi+900),350,1500,color='#B7C4C4')
         for j,x in enumerate(xs):
+            beam('truss',f'{ident}:r06:upper_transom:{j}',(x,-15000,zhi-1200),
+                 (x,15000,zhi-1200),820,1020,color='#B6C6C9')
             if j%2==0:
                 beam('truss',f'{ident}:floorbeam:{j}',(x,-15000,zlo-1200),(x,15000,zlo-1200),800,1000)
         beam('road',f'{ident}:median',(b['start'],0,zhi+600),(b['end'],0,zhi+600),650,1000,color='#B6C2BE')
@@ -368,6 +553,11 @@ def _specs():
         for track,y in enumerate((-10500,-5500)):
             for sign in (-1,1):
                 box('railway',f'{ident}:track_{track}:rail_{sign}',(a,y+sign*533.5-65,80200,b,y+sign*533.5+65,80420),rail)
+    for track,y in enumerate((-10500,-5500)):
+        for ident,a,c in [('north',p['north_outer_end_mm'],-24500),('BB4A',-24500,24500),
+                         ('south',24500,p['south_outer_end_mm'])]:
+            z=p['rail_deck_z_mm']
+            box('railway',f'{ident}:r06:track_bed:{track}',(a,y-1210,z,c,y+1210,z+200),'#626F77')
     # The two bridge halves fall 1% away from the BB4A high point. South
     # follows the published longitudinal drawing; the North mirror is assumed.
     for part in result:
@@ -375,12 +565,15 @@ def _specs():
             part['longitudinal_gradient'] = .01
         if part['kind']=='beam' and part['group'] in ('road','railway','truss'):
             for key in ('start','end'): part[key][2] -= .01*abs(part[key][0])
-        if part['kind']=='beam' and part['group']=='hangers':
-            part['start'][2] -= .01*abs(part['start'][0])
+    for label,a,c in [('BB1A',p['north_outer_end_mm'],p['north_start_mm']),('BB4A',-24500,24500),
+                      ('BB7A',p['south_end_mm'],p['south_outer_end_mm'])]:
+        _connection_panels(label,a,c,p,beam)
     # Appearance accessories follow the graded bridge specification. The only
     # R01 edits are the four crossbeam_2 heights, raised for vehicle clearance.
     for b in bridges(p):
+        _suspension_fittings(b,p,beam,box,prism)
         for index,x in enumerate((b['tower_a'],b['tower_b'])):
+            _pier_and_portal(f"{b['id']}:tower_{index+1}",x,tower_portal_profile(b,x,p),b['tower_top'],box,prism)
             name=f"detail:{b['id']}:tower_{index+1}"
             for level,z in enumerate((p['road_deck_z_mm']-.01*abs(x)+4500,148000)):
                 for sign in (-1,1):
@@ -484,6 +677,14 @@ def geometry_manifest():
         'zh':'R05按共用BB4A原施工总图与运营方维修近照重塑锚碇：TP+5m处53m纵长，经下部收腰至TP+33m处最大79m；上部缓收至TP+75.190m约73m，顶部86m、V底52.5m。62m横向外包包含基础边沿，墩身58m；57×62m基础仍保留假设水下深度。顶部折线、12m宽/4.5m深端面盲凹槽、3m分层接缝与下部保护面为照片近似，非实测或内部构造复原。通行开口沿用演示净空包络。',
         'ja':'R05はBB4A原施工一般図と管理者の維持管理写真から修正。TP+5mの縦53mからTP+33mの最大79mへ広がり、TP+75.190m付近73mへ緩く絞る。頂部86m、V底52.5m、横62m外包は基礎縁を含み躯体58m。57×62m基礎の海中深さは仮定を保持。頂部折線、幅12m・深さ4.5mの端面盲くぼみ、3m打継ぎ・下部保護面は写真合わせで、実測・内部設計の復元ではない。通行開口は既存の表示用包絡。',
         'en':'R05 follows the original shared-BB4A general drawing and owner maintenance photo: 53m longitudinal body at TP+5m widens to79m at TP+33m, then batters to about73m at TP+75.190m; top86m and V floor52.5m. The62m transverse footprint includes footing lips around a58m body. The57×62m footing retains an assumed submerged depth. Upper knots,12m-wide/4.5m-deep blind face recesses,3m course bands and lower protective faces are appearance fits, not surveyed or internal construction data. Existing demonstration transport clearances remain.'})
+    assumptions.append({
+        'zh':'R06参考本四技报的南桥吊索节点。每个节点分两组四肢，φ68与φ74统一示意为φ74，北桥沿用。索夹、支架、节点板、塔柱圆角、墩脚防护与灯距按照片近似。灯光仅为夜景效果，未还原实际灯数或运行安排。',
+        'ja':'R06は本四技報の南橋ハンガー定着図を参考に、各格点を2組4本で表現。φ68・74を代表径φ74に統一し北橋にも準用。バンド、張出し部、格点板、主塔隅角、橋脚防護と灯間隔は外観上の仮定です。実際の灯数・点灯時刻は再現していません。',
+        'en':'R06 represents two loops with four rope legs per hanger using the South detail for both bridges. One representative 74 mm diameter stands in for the 68 and 74 mm ropes. Bands, brackets, gussets, tower haunches, pier protection and lamp spacing are visual approximations. Lighting is illustrative.'})
+    assumptions.append({
+        'zh':'BB1A与BB7A的外轮廓参考1986年施工资料图2、图3，恢复BB7A的水中基础。锚碇与模型端部的相对位置、槽口、接缝、支座和三段连接桁架均为外观假设。未建模桥端外的高架桥。',
+        'ja':'BB1A・BB7Aは1986年施工報告の図2・3を参照し、BB7Aを海上に表示。橋端との位置関係、切欠き、目地、支承、3区間の接続トラスは外観上の仮定です。範囲外の高架橋は含みません。',
+        'en':'BB1A and BB7A follow the outer profiles in Figures 2 and 3 of the 1986 report. BB7A stands in water. Offsets from model ends, cutouts, joints, bearings and the three connecting truss runs are illustrative. Approach viaducts beyond the pair are omitted.'})
     return {'schema_version':1,'id':MODEL_ID,'model_id':MODEL_ID,'revision':REVISION,'units':'mm',
             'glb_units':'m','glb_up_axis':'Y','status':'reference_concept_only','names':deepcopy(NAMES),
             'coordinate_system':{'CAD':'X southward, Y transverse, Z up; datum T.P.; shared BB4A at X=0','GLB':'(X,Z,-Y)/1000'},

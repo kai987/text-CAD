@@ -1,4 +1,4 @@
-import { Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { Box3, Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { BufferGeometry, Material, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bridgeGroupForName, bridgeGroups } from './bridge-copy.ts';
@@ -23,7 +23,9 @@ export function applyBridgeVisibility(groups: ReadonlyMap<BridgeGroupId, readonl
 export function bridgeDisplay(root: Object3D, activity: BridgeActivity) {
   root.updateWorldMatrix(true, true);
   const display = new Group(), groups = new Map<BridgeGroupId, Object3D[]>();
-  const buckets = new Map<string, { group: BridgeGroupId; actor?: BridgeActor; material: Material; geometry: BufferGeometry[]; water?: boolean }>();
+  const buckets = new Map<string, { group: BridgeGroupId; actor?: BridgeActor; material: Material; geometry: BufferGeometry[]; water?: boolean; lamp: boolean }>();
+  const lampPositions = { cables: [] as number[], road: [] as number[] };
+  const bundles = new Map<string, Box3>();
   const actors = new Map<string, BridgeActorDisplay>(), byPart = new Map<string, BridgeActor>(), seen = new Set<string>();
   const actorInverse = new Map<string, Matrix4>(), pendingGeometry = new Set<BufferGeometry>(), ownedMaterials = new Set<Material>();
   for (const actor of activity.actors) {
@@ -51,12 +53,25 @@ export function bridgeDisplay(root: Object3D, activity: BridgeActivity) {
       const transform = new Matrix4().multiplyMatrices(inverse, node.matrixWorld);
       if (actor) transform.premultiply(actorInverse.get(actor.id)!);
       geometry.applyMatrix4(transform);
+      if (group === 'hangers' && name.includes(':rope:')) {
+        const key = name.split(':rope:')[0];
+        const box = bundles.get(key) ?? new Box3();
+        geometry.computeBoundingBox();
+        box.union(geometry.boundingBox!);
+        bundles.set(key, box);
+      }
       const material = node.material;
       const plainFinish = material.constructor === MeshStandardMaterial && material instanceof MeshStandardMaterial && !material.map && !material.normalMap && !material.roughnessMap && !material.metalnessMap && !material.emissiveMap && !material.alphaMap && !material.aoMap && !material.lightMap && !material.vertexColors
         && material.onBeforeCompile === MeshStandardMaterial.prototype.onBeforeCompile && material.customProgramCacheKey === MeshStandardMaterial.prototype.customProgramCacheKey;
-      // CAD actors use the same untextured PBR finish. Bake only its base colour
-      // into vertex colours, preserving the finish while drawing each actor once.
-      const bakeColour = !!actor && plainFinish;
+      // Preserve each CAD colour in the vertex stream. Keep luminous parts
+      // separate so toggling night never changes other meshes of the same tint.
+      const lamp = (group === 'cables' && name.endsWith(':lantern'))
+        || (group === 'road' && name.includes(':road_lamp_') && name.endsWith(':head'));
+      if (lamp && (group === 'cables' || group === 'road')) {
+        geometry.computeBoundingBox();
+        lampPositions[group].push(...geometry.boundingBox!.getCenter(new Vector3()).toArray());
+      }
+      const bakeColour = plainFinish;
       if (bakeColour) {
         const colours = new Float32Array(geometry.getAttribute('position').count * 3), rgb = material.color.toArray();
         for (let index = 0; index < colours.length; index += 3) colours.set(rgb, index);
@@ -66,23 +81,24 @@ export function bridgeDisplay(root: Object3D, activity: BridgeActivity) {
         ? [...(bakeColour ? [] : material.color.toArray()), material.roughness, material.metalness, ...material.emissive.toArray(), material.emissiveIntensity, material.opacity, material.transparent, material.side, material.flatShading, material.depthWrite, material.alphaTest].join('/')
         : material.uuid;
       const waterSource = name.startsWith('environment:sea:');
-      const key = group + ':' + (actor?.id ?? 'static') + ':' + finish + (waterSource ? ':mean-water' : '');
+      const key = group + ':' + (actor?.id ?? 'static') + ':' + finish + (waterSource ? ':mean-water' : lamp ? ':lamp' : '');
       if (!buckets.has(key)) {
         const batchMaterial = bakeColour ? material.clone() : material;
         if (bakeColour && batchMaterial instanceof MeshStandardMaterial) {
           batchMaterial.color.setRGB(1, 1, 1); batchMaterial.vertexColors = true; ownedMaterials.add(batchMaterial);
         }
-        buckets.set(key, { group, actor, material: batchMaterial, geometry: [], water: waterSource });
+        buckets.set(key, { group, actor, material: batchMaterial, geometry: [], water: waterSource, lamp });
       }
       buckets.get(key)!.geometry.push(geometry);
     });
     if (!buckets.size || seen.size !== byPart.size) throw new Error('Incomplete bridge release or activity assembly.');
-    for (const { group, actor, material, geometry, water } of buckets.values()) {
+    for (const { group, actor, material, geometry, water, lamp } of buckets.values()) {
       const merged = mergeGeometries(geometry, false);
       geometry.forEach(item => { item.dispose(); pendingGeometry.delete(item); });
       if (!merged) throw new Error('Bridge display batch could not be built.');
       merged.computeBoundingSphere();
       const mesh = new Mesh(merged, material); mesh.userData.bridgeGroup = group;
+      if (lamp) mesh.userData.bridgeLamp = true;
       if (group === 'environment') mesh.userData.bridgeEnvironmentPart = water ? 'sea' : 'terrain';
       if (water) mesh.userData.bridgeWaterSource = true;
       if (actor) {
@@ -101,7 +117,7 @@ export function bridgeDisplay(root: Object3D, activity: BridgeActivity) {
       batchCount++;
     }
     for (const group of bridgeGroups) if (!groups.has(group)) throw new Error('Missing bridge release group: ' + group);
-    return { display, groups, actors, batchCount, ownedMaterials };
+    return { display, groups, actors, batchCount, ownedMaterials, lampPositions, bundles };
   } catch (error) {
     pendingGeometry.forEach(geometry => geometry.dispose()); ownedMaterials.forEach(material => material.dispose());
     display.traverse(node => { if (node instanceof Mesh) node.geometry.dispose(); });

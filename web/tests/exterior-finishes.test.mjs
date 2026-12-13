@@ -23,7 +23,7 @@ test('interior and exterior PNG finishes are valid, self-contained and original 
   assert.deepEqual(source.sidingTileMetres, [1.82, .455]);
   assert.deepEqual(source.timberTileMetres, [.15, 2.8]);
   assert.deepEqual(document.images.map(image=>image.name).sort(),
-    ['oak','siding','tile','wood'].map(kind=>'Original procedural '+kind));
+    ['limestone','linen','oak','plaster','siding','tile','veneer','washi','wood'].map(kind=>'Original procedural '+kind));
   for (const image of document.images) {
     assert.equal(image.uri, undefined, 'no external texture URL');
     assert.equal(image.mimeType, 'image/png');
@@ -48,6 +48,47 @@ test('interior and exterior PNG finishes are valid, self-contained and original 
     assert.equal(header.readUInt32BE(4), 256);
     assert.equal(header[8], 8); assert.equal(header[9], 2, 'RGB8 texture');
     assert.equal(inflateSync(Buffer.concat(compressed)).length, 256 * (1 + 256 * 3));
+  }
+});
+
+test('house surfaces keep their physical materials across floors and room types', () => {
+  const repeats = document.asset.extras.interiorFinishes.repeatMetres;
+  for (const [name,kind] of [
+    ['F1:wall_external_south','plaster'],['F1:finishes:living:tv_stone_0_0','limestone'],
+    ['F1:fixture_02_kitchen:counter_stone','limestone'], ['F1:finishes:kitchen:overhead_0','veneer'],
+    ['F1:furniture:ldk:sofa:seat_1','linen'], ['F1:indoor_light:dining:diffuser','washi'],
+    ['F2:furniture:master:bed:blanket','linen'], ['F2:furniture:decor:bed3:lamp_shade','washi'],
+    ['F2:finishes:bed2:accent_panel','plaster'],
+  ]) {
+    const node = document.nodes.find(n => n.name===name);
+    assert.ok(node,name);
+    for (const primitive of document.meshes[node.mesh].primitives) {
+      const pbr=document.materials[primitive.material].pbrMetallicRoughness;
+      const texture=document.textures[pbr.baseColorTexture.index];
+      assert.equal(document.images[texture.source].name,'Original procedural '+kind);
+      assert.ok(repeats[kind].every(value=>value>0));
+      assert.equal(pbr.metallicFactor,0);
+      const uv=document.accessors[primitive.attributes.TEXCOORD_0];
+      assert.equal(uv.count,document.accessors[primitive.attributes.POSITION].count);
+    }
+  }
+});
+
+test('interior panels clear the tub hardware and the two freestanding plants', () => {
+  function bounds(name) {
+    const node = document.nodes.find(n => n.name===name);
+    const primitive = document.meshes[node.mesh].primitives[0];
+    return document.accessors[primitive.attributes.POSITION];
+  }
+  const panel = bounds('F1:finishes:bath:stone_panel');
+  const tap = bounds('F1:fixture_09_bath:faucet_base_chrome');
+  assert.ok(panel.min[1]>tap.max[1]);
+  // GLB uses Y up and negative Z for north.
+  const splash = bounds('F1:finishes:wash:splash');
+  const batten = bounds('F1:finishes:living:tv_slats_0');
+  for (const node of document.nodes) {
+    if (node.name.includes('wash:foliage:leaf_')) assert.ok(bounds(node.name).min[2]>splash.max[2]);
+    if (node.name.includes('living:fern:leaf_')) assert.ok(bounds(node.name).max[2]<batten.min[2]);
   }
 });
 

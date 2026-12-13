@@ -24,6 +24,8 @@ The viewer supports Chinese, Japanese and English, component selection and visib
 
 ### Explore the detached house
 
+The R22 interior pairs pale oak and warm gray cabinets with linen upholstery, a stone-effect TV wall and timber blinds. A ribbed paper pendant hangs over the dining table. Try **Living room** at night and switch **Indoor lights** off and on to see the wall lighting. Upstairs, each bedroom has its own accent color. The finishes take cues from [Sumitomo Forestry’s oak and gray interior](https://sfc.jp/ie/style/detail/4345) and [Architec Planning’s dining area](https://www.architec-net.jp/works/article.html?id=12181). The STEP contains the colored parts. The GLB also embeds the original material textures.
+
 Choose **Walk through** in the 3D model. Click the scene once, then move the mouse to look around without holding a button. **WASD** moves relative to where you’re looking. Press **Esc** to release the mouse and stay in the room. Press **Esc** again or choose **Exit walk** to restore the model view.
 
 If the browser blocks mouse capture, the camera follows the cursor within the scene. You can also drag to look, turn with **Q/E**, or hold the on-screen arrows to move. On touchscreens, swipe to look around.

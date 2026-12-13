@@ -2,22 +2,22 @@
   "revision": "R22-3D",
   "units": "STEP mm; GLB metres / Y-up",
   "summary": {
-    "checks": 5693,
-    "passed": 5693,
+    "checks": 6011,
+    "passed": 6011,
     "failed": 0,
-    "STEP_leaf_occurrences": 1661,
-    "native_solids": 1676,
-    "GLB_mesh_nodes": 1661,
-    "GLB_all_nodes": 1807
+    "STEP_leaf_occurrences": 1767,
+    "native_solids": 1782,
+    "GLB_mesh_nodes": 1767,
+    "GLB_all_nodes": 1914
   },
   "artifacts": {
     "house_3d.step": {
-      "bytes": 42026161,
-      "sha256": "b37d3bdce8de0110599da26d6fdfaa0f951acf6132fa7de174a25c576e279b75"
+      "bytes": 48219403,
+      "sha256": "34d72442b60c65af09d83a8eef59fe07f94b4977b71950d181ab1847db992064"
     },
     "house_3d.glb": {
-      "bytes": 16641000,
-      "sha256": "2d682da5f9d76cf6bf3238e98cb506f20adbaf2b2e4b0cfe72867ebb57e7f924"
+      "bytes": 20407972,
+      "sha256": "00967c3fac1400f4adcc24baa882473e34b76441fae2f1c8c94111da0b3baa9d"
     }
   },
   "thresholds": {
@@ -57,19 +57,19 @@
     {
       "check": "saved_STEP_is_nonempty",
       "pass": true,
-      "actual": 42026161,
+      "actual": 48219403,
       "expected": null
     },
     {
       "check": "saved_GLB_is_nonempty",
       "pass": true,
-      "actual": 16641000,
+      "actual": 20407972,
       "expected": null
     },
     {
       "check": "all_STEP_leaf_labels_unique",
       "pass": true,
-      "actual": 1661,
+      "actual": 1767,
       "expected": null
     },
     {
@@ -3627,7 +3627,7 @@
     {
       "check": "F1:finishes:foyer:shoe:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 13629333.333,
+      "actual": 12481600.0,
       "expected": null
     },
     {
@@ -3663,7 +3663,7 @@
     {
       "check": "F1:finishes:foyer:shoe:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 13629333.333,
+      "actual": 12481600.0,
       "expected": null
     },
     {
@@ -3699,7 +3699,7 @@
     {
       "check": "F1:finishes:foyer:shoe:front_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 13629333.333,
+      "actual": 12481600.0,
       "expected": null
     },
     {
@@ -3718,6 +3718,132 @@
       "check": "F1:finishes:foyer:shoe:pull_2:solid_1_positive_volume",
       "pass": true,
       "actual": 117170.809,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:cap:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:cap:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:cap:solid_1_positive_volume",
+      "pass": true,
+      "actual": 13995632.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:light_strip:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:light_strip:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:shoe:light_strip:solid_1_positive_volume",
+      "pass": true,
+      "actual": 104860.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:frame:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:frame:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:frame:solid_1_positive_volume",
+      "pass": true,
+      "actual": 11777472.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:mat:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:mat:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:mat:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1113600.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 274807.68,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:ridge_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 166847.52,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:sun:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:sun:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:foyer:art:sun:solid_1_positive_volume",
+      "pass": true,
+      "actual": 26814.96,
       "expected": null
     },
     {
@@ -3775,6 +3901,222 @@
       "expected": null
     },
     {
+      "check": "F1:finishes:living:tv_backing:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_backing:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_backing:solid_1_positive_volume",
+      "pass": true,
+      "actual": 44928000.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_0_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_1_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_2_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_3_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7859712.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_left:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_left:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_left:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2512908.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_right:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_right:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:tv_stone_return_right:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1503708.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:lattice_back:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:lattice_back:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:living:lattice_back:solid_1_positive_volume",
+      "pass": true,
+      "actual": 19420560.0,
+      "expected": null
+    },
+    {
       "check": "F1:finishes:living:tv_slats_0:contains_solid",
       "pass": true,
       "actual": 1,
@@ -3789,7 +4131,7 @@
     {
       "check": "F1:finishes:living:tv_slats_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3807,7 +4149,7 @@
     {
       "check": "F1:finishes:living:tv_slats_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3825,7 +4167,7 @@
     {
       "check": "F1:finishes:living:tv_slats_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3843,7 +4185,7 @@
     {
       "check": "F1:finishes:living:tv_slats_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3861,7 +4203,7 @@
     {
       "check": "F1:finishes:living:tv_slats_4:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3879,7 +4221,7 @@
     {
       "check": "F1:finishes:living:tv_slats_5:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3897,7 +4239,7 @@
     {
       "check": "F1:finishes:living:tv_slats_6:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3915,7 +4257,7 @@
     {
       "check": "F1:finishes:living:tv_slats_7:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3933,7 +4275,7 @@
     {
       "check": "F1:finishes:living:tv_slats_8:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3951,7 +4293,7 @@
     {
       "check": "F1:finishes:living:tv_slats_9:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3969,7 +4311,7 @@
     {
       "check": "F1:finishes:living:tv_slats_10:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -3987,7 +4329,7 @@
     {
       "check": "F1:finishes:living:tv_slats_11:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
@@ -4005,169 +4347,43 @@
     {
       "check": "F1:finishes:living:tv_slats_12:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 3032640.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_13:contains_solid",
+      "check": "F1:finishes:living:valance:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_13:solid_1_valid",
+      "check": "F1:finishes:living:valance:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_13:solid_1_positive_volume",
+      "check": "F1:finishes:living:valance:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
+      "actual": 44928000.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_14:contains_solid",
+      "check": "F1:finishes:living:light_strip:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_14:solid_1_valid",
+      "check": "F1:finishes:living:light_strip:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:tv_slats_14:solid_1_positive_volume",
+      "check": "F1:finishes:living:light_strip:solid_1_positive_volume",
       "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_15:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_15:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_15:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_16:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_16:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_16:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_17:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_17:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_17:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_18:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_18:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_18:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_19:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_19:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_19:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_20:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_20:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:tv_slats_20:solid_1_positive_volume",
-      "pass": true,
-      "actual": 1585080.0,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:picture_ledge:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:picture_ledge:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F1:finishes:living:picture_ledge:solid_1_positive_volume",
-      "pass": true,
-      "actual": 8742000.0,
+      "actual": 591840.0,
       "expected": null
     },
     {
@@ -4185,187 +4401,277 @@
     {
       "check": "F1:finishes:living:linen:rail:solid_1_positive_volume",
       "pass": true,
-      "actual": 4417920.0,
+      "actual": 7596960.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_0:contains_solid",
+      "check": "F1:finishes:living:linen:pleat_sheer_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_0:solid_1_valid",
+      "check": "F1:finishes:living:linen:pleat_sheer_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_0:solid_1_positive_volume",
+      "check": "F1:finishes:living:linen:pleat_sheer_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 4537440.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_1:contains_solid",
+      "check": "F1:finishes:living:linen:pleat_drape_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_1:solid_1_valid",
+      "check": "F1:finishes:living:linen:pleat_drape_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_1:solid_1_positive_volume",
+      "check": "F1:finishes:living:linen:pleat_drape_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 3143328.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_2:contains_solid",
+      "check": "F1:finishes:living:linen:pleat_sheer_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_2:solid_1_valid",
+      "check": "F1:finishes:living:linen:pleat_sheer_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_2:solid_1_positive_volume",
+      "check": "F1:finishes:living:linen:pleat_sheer_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 4537440.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_3:contains_solid",
+      "check": "F1:finishes:living:linen:pleat_drape_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_3:solid_1_valid",
+      "check": "F1:finishes:living:linen:pleat_drape_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_3:solid_1_positive_volume",
+      "check": "F1:finishes:living:linen:pleat_drape_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 3143328.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_4:contains_solid",
+      "check": "F1:finishes:dining:blind_head:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_4:solid_1_valid",
+      "check": "F1:finishes:dining:blind_head:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_0_4:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_head:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 4195200.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_0:contains_solid",
+      "check": "F1:finishes:dining:blind_slat_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_0:solid_1_valid",
+      "check": "F1:finishes:dining:blind_slat_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_0:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_slat_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 861120.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_1:contains_solid",
+      "check": "F1:finishes:dining:blind_slat_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_1:solid_1_valid",
+      "check": "F1:finishes:dining:blind_slat_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_1:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_slat_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 861120.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_2:contains_solid",
+      "check": "F1:finishes:dining:blind_slat_2:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_2:solid_1_valid",
+      "check": "F1:finishes:dining:blind_slat_2:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_2:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_slat_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 861120.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_3:contains_solid",
+      "check": "F1:finishes:dining:blind_slat_3:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_3:solid_1_valid",
+      "check": "F1:finishes:dining:blind_slat_3:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_3:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_slat_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 861120.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_4:contains_solid",
+      "check": "F1:finishes:dining:blind_slat_4:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_4:solid_1_valid",
+      "check": "F1:finishes:dining:blind_slat_4:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:living:linen:pleat_1_4:solid_1_positive_volume",
+      "check": "F1:finishes:dining:blind_slat_4:solid_1_positive_volume",
       "pass": true,
-      "actual": 3647876.018,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_5:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_5:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_5:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_6:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_6:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_slat_6:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 17344.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:blind_tape_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 17344.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:sill:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:sill:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:dining:sill:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2318400.0,
       "expected": null
     },
     {
@@ -4423,21 +4729,21 @@
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:duct_trim:contains_solid",
+      "check": "F1:finishes:kitchen:panel_end:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:duct_trim:solid_1_valid",
+      "check": "F1:finishes:kitchen:panel_end:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:duct_trim:solid_1_positive_volume",
+      "check": "F1:finishes:kitchen:panel_end:solid_1_positive_volume",
       "pass": true,
-      "actual": 4680000.0,
+      "actual": 10863090.0,
       "expected": null
     },
     {
@@ -4455,7 +4761,7 @@
     {
       "check": "F1:finishes:kitchen:reed_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4473,7 +4779,7 @@
     {
       "check": "F1:finishes:kitchen:reed_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4491,7 +4797,7 @@
     {
       "check": "F1:finishes:kitchen:reed_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4509,7 +4815,7 @@
     {
       "check": "F1:finishes:kitchen:reed_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4527,7 +4833,7 @@
     {
       "check": "F1:finishes:kitchen:reed_4:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4545,7 +4851,7 @@
     {
       "check": "F1:finishes:kitchen:reed_5:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4563,7 +4869,7 @@
     {
       "check": "F1:finishes:kitchen:reed_6:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4581,7 +4887,7 @@
     {
       "check": "F1:finishes:kitchen:reed_7:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4599,7 +4905,7 @@
     {
       "check": "F1:finishes:kitchen:reed_8:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4617,7 +4923,7 @@
     {
       "check": "F1:finishes:kitchen:reed_9:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4635,7 +4941,7 @@
     {
       "check": "F1:finishes:kitchen:reed_10:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4653,7 +4959,7 @@
     {
       "check": "F1:finishes:kitchen:reed_11:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4671,7 +4977,7 @@
     {
       "check": "F1:finishes:kitchen:reed_12:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
@@ -4689,61 +4995,61 @@
     {
       "check": "F1:finishes:kitchen:reed_13:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 447300.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_14:contains_solid",
+      "check": "F1:finishes:kitchen:soffit:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_14:solid_1_valid",
+      "check": "F1:finishes:kitchen:soffit:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_14:solid_1_positive_volume",
+      "check": "F1:finishes:kitchen:soffit:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 286485000.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_15:contains_solid",
+      "check": "F1:finishes:kitchen:splash:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_15:solid_1_valid",
+      "check": "F1:finishes:kitchen:splash:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_15:solid_1_positive_volume",
+      "check": "F1:finishes:kitchen:splash:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 14787500.0,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_16:contains_solid",
+      "check": "F1:finishes:kitchen:light_strip:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_16:solid_1_valid",
+      "check": "F1:finishes:kitchen:light_strip:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F1:finishes:kitchen:reed_16:solid_1_positive_volume",
+      "check": "F1:finishes:kitchen:light_strip:solid_1_positive_volume",
       "pass": true,
-      "actual": 227200.0,
+      "actual": 630000.0,
       "expected": null
     },
     {
@@ -4761,7 +5067,7 @@
     {
       "check": "F1:finishes:kitchen:upper_cabinet:solid_1_positive_volume",
       "pass": true,
-      "actual": 486668000.0,
+      "actual": 645918000.0,
       "expected": null
     },
     {
@@ -4779,7 +5085,7 @@
     {
       "check": "F1:finishes:kitchen:overhead_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 6061500.0,
+      "actual": 8170902.0,
       "expected": null
     },
     {
@@ -4797,7 +5103,7 @@
     {
       "check": "F1:finishes:kitchen:grip_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 26496.0,
+      "actual": 22080.0,
       "expected": null
     },
     {
@@ -4815,7 +5121,7 @@
     {
       "check": "F1:finishes:kitchen:overhead_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 6061500.0,
+      "actual": 8170902.0,
       "expected": null
     },
     {
@@ -4833,7 +5139,7 @@
     {
       "check": "F1:finishes:kitchen:grip_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 26496.0,
+      "actual": 22080.0,
       "expected": null
     },
     {
@@ -4851,7 +5157,7 @@
     {
       "check": "F1:finishes:kitchen:overhead_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 6061500.0,
+      "actual": 8170902.0,
       "expected": null
     },
     {
@@ -4869,7 +5175,7 @@
     {
       "check": "F1:finishes:kitchen:grip_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 26496.0,
+      "actual": 22080.0,
       "expected": null
     },
     {
@@ -4887,7 +5193,7 @@
     {
       "check": "F1:finishes:kitchen:overhead_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 6061500.0,
+      "actual": 8170902.0,
       "expected": null
     },
     {
@@ -4905,7 +5211,7 @@
     {
       "check": "F1:finishes:kitchen:grip_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 26496.0,
+      "actual": 22080.0,
       "expected": null
     },
     {
@@ -4923,7 +5229,7 @@
     {
       "check": "F1:finishes:ldk:pantry:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 15086000.0,
+      "actual": 15363900.0,
       "expected": null
     },
     {
@@ -4959,7 +5265,7 @@
     {
       "check": "F1:finishes:ldk:pantry:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 15086000.0,
+      "actual": 15363900.0,
       "expected": null
     },
     {
@@ -4995,7 +5301,7 @@
     {
       "check": "F1:finishes:wash:store:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 11096000.0,
+      "actual": 11300400.0,
       "expected": null
     },
     {
@@ -5031,7 +5337,7 @@
     {
       "check": "F1:finishes:wash:store:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 11096000.0,
+      "actual": 11300400.0,
       "expected": null
     },
     {
@@ -5086,6 +5392,78 @@
       "check": "F1:finishes:wash:linen:solid_1_positive_volume",
       "pass": true,
       "actual": 4169880.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:splash:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:splash:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:splash:solid_1_positive_volume",
+      "pass": true,
+      "actual": 7191360.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:vanity_shelf:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:vanity_shelf:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:vanity_shelf:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2920128.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:light_strip:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:light_strip:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:wash:light_strip:solid_1_positive_volume",
+      "pass": true,
+      "actual": 174328.0,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:bath:stone_panel:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:bath:stone_panel:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:finishes:bath:stone_panel:solid_1_positive_volume",
+      "pass": true,
+      "actual": 57024000.0,
       "expected": null
     },
     {
@@ -5301,7 +5679,7 @@
     {
       "check": "F1:furniture:ldk:sofa:back:solid_1_positive_volume",
       "pass": true,
-      "actual": 206949143.167,
+      "actual": 77899204.624,
       "expected": null
     },
     {
@@ -5373,7 +5751,7 @@
     {
       "check": "F1:furniture:ldk:sofa:back_cushion_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 19055662.54,
+      "actual": 20263076.157,
       "expected": null
     },
     {
@@ -5409,7 +5787,7 @@
     {
       "check": "F1:furniture:ldk:sofa:back_cushion_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 19055662.54,
+      "actual": 20263076.157,
       "expected": null
     },
     {
@@ -5445,7 +5823,7 @@
     {
       "check": "F1:furniture:ldk:sofa:back_cushion_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 19055662.54,
+      "actual": 20263076.157,
       "expected": null
     },
     {
@@ -5553,7 +5931,7 @@
     {
       "check": "F1:furniture:ldk:coffee_table:top:solid_1_positive_volume",
       "pass": true,
-      "actual": 18110279.131,
+      "actual": 17476387.465,
       "expected": null
     },
     {
@@ -5877,7 +6255,7 @@
     {
       "check": "F1:furniture:ldk:dining_table:top:solid_1_positive_volume",
       "pass": true,
-      "actual": 43279214.152,
+      "actual": 43234032.757,
       "expected": null
     },
     {
@@ -6561,7 +6939,7 @@
     {
       "check": "F1:furniture:decor:living:rug:solid_1_positive_volume",
       "pass": true,
-      "actual": 13681609.321,
+      "actual": 14307918.525,
       "expected": null
     },
     {
@@ -6579,7 +6957,7 @@
     {
       "check": "F1:furniture:decor:living:weave_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 21960.0,
+      "actual": 13440.0,
       "expected": null
     },
     {
@@ -6597,7 +6975,7 @@
     {
       "check": "F1:furniture:decor:living:weave_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 21960.0,
+      "actual": 13440.0,
       "expected": null
     },
     {
@@ -6615,7 +6993,7 @@
     {
       "check": "F1:furniture:decor:living:weave_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 21960.0,
+      "actual": 13440.0,
       "expected": null
     },
     {
@@ -6723,7 +7101,7 @@
     {
       "check": "F1:furniture:decor:living:fern:pot:solid_1_positive_volume",
       "pass": true,
-      "actual": 4790443.358,
+      "actual": 3245299.857,
       "expected": null
     },
     {
@@ -6741,7 +7119,7 @@
     {
       "check": "F1:furniture:decor:living:fern:earth:solid_1_positive_volume",
       "pass": true,
-      "actual": 145540.002,
+      "actual": 123397.263,
       "expected": null
     },
     {
@@ -6759,7 +7137,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_0_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -6777,7 +7155,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_0_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -6795,7 +7173,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_1_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -6813,7 +7191,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_1_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -6831,7 +7209,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_2_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -6849,7 +7227,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_2_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -6867,7 +7245,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_3_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 24731.304,
+      "actual": 20968.636,
       "expected": null
     },
     {
@@ -6885,7 +7263,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_3_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 24731.304,
+      "actual": 20968.636,
       "expected": null
     },
     {
@@ -6903,7 +7281,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_4_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -6921,7 +7299,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_4_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -6939,7 +7317,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_5_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -6957,7 +7335,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_5_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -6975,7 +7353,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_6_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -6993,7 +7371,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_6_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -7011,7 +7389,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_7_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 24731.304,
+      "actual": 20968.636,
       "expected": null
     },
     {
@@ -7029,7 +7407,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_7_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 24731.304,
+      "actual": 20968.636,
       "expected": null
     },
     {
@@ -7047,7 +7425,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_8_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -7065,7 +7443,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_8_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 15893.158,
+      "actual": 13475.142,
       "expected": null
     },
     {
@@ -7083,7 +7461,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_9_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -7101,7 +7479,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_9_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 18839.207,
+      "actual": 15972.973,
       "expected": null
     },
     {
@@ -7119,7 +7497,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_10_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -7137,7 +7515,7 @@
     {
       "check": "F1:furniture:decor:living:fern:leaf_10_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 21785.256,
+      "actual": 18470.804,
       "expected": null
     },
     {
@@ -7155,7 +7533,7 @@
     {
       "check": "F1:furniture:decor:dining:mat_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 663300.0,
+      "actual": 706200.0,
       "expected": null
     },
     {
@@ -7173,7 +7551,7 @@
     {
       "check": "F1:furniture:decor:dining:plate_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 612409.506,
+      "actual": 327326.727,
       "expected": null
     },
     {
@@ -7191,7 +7569,7 @@
     {
       "check": "F1:furniture:decor:dining:bowl_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 581068.977,
+      "actual": 212849.185,
       "expected": null
     },
     {
@@ -7209,7 +7587,43 @@
     {
       "check": "F1:furniture:decor:dining:cup_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 454167.484,
+      "actual": 97078.355,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_0_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
       "expected": null
     },
     {
@@ -7227,7 +7641,7 @@
     {
       "check": "F1:furniture:decor:dining:mat_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 663300.0,
+      "actual": 706200.0,
       "expected": null
     },
     {
@@ -7245,7 +7659,7 @@
     {
       "check": "F1:furniture:decor:dining:plate_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 612409.506,
+      "actual": 327326.727,
       "expected": null
     },
     {
@@ -7263,7 +7677,7 @@
     {
       "check": "F1:furniture:decor:dining:bowl_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 581068.977,
+      "actual": 212849.185,
       "expected": null
     },
     {
@@ -7281,7 +7695,43 @@
     {
       "check": "F1:furniture:decor:dining:cup_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 454167.484,
+      "actual": 97078.355,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_1_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
       "expected": null
     },
     {
@@ -7299,7 +7749,7 @@
     {
       "check": "F1:furniture:decor:dining:mat_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 663300.0,
+      "actual": 706200.0,
       "expected": null
     },
     {
@@ -7317,7 +7767,7 @@
     {
       "check": "F1:furniture:decor:dining:plate_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 612409.506,
+      "actual": 327326.727,
       "expected": null
     },
     {
@@ -7335,7 +7785,7 @@
     {
       "check": "F1:furniture:decor:dining:bowl_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 581068.977,
+      "actual": 212849.185,
       "expected": null
     },
     {
@@ -7353,7 +7803,43 @@
     {
       "check": "F1:furniture:decor:dining:cup_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 454167.484,
+      "actual": 97078.355,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_2_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
       "expected": null
     },
     {
@@ -7371,7 +7857,7 @@
     {
       "check": "F1:furniture:decor:dining:mat_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 663300.0,
+      "actual": 706200.0,
       "expected": null
     },
     {
@@ -7389,7 +7875,7 @@
     {
       "check": "F1:furniture:decor:dining:plate_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 612409.506,
+      "actual": 327326.727,
       "expected": null
     },
     {
@@ -7407,7 +7893,7 @@
     {
       "check": "F1:furniture:decor:dining:bowl_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 581068.977,
+      "actual": 212849.185,
       "expected": null
     },
     {
@@ -7425,7 +7911,43 @@
     {
       "check": "F1:furniture:decor:dining:cup_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 454167.484,
+      "actual": 97078.355,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:dining:chopstick_3_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10976.0,
       "expected": null
     },
     {
@@ -7443,7 +7965,7 @@
     {
       "check": "F1:furniture:decor:dining:foliage:pot:solid_1_positive_volume",
       "pass": true,
-      "actual": 1108119.651,
+      "actual": 961570.328,
       "expected": null
     },
     {
@@ -7897,6 +8419,24 @@
       "expected": null
     },
     {
+      "check": "F1:furniture:decor:kitchen:lid_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 114039.813,
+      "expected": null
+    },
+    {
       "check": "F1:furniture:decor:kitchen:jar_1:contains_solid",
       "pass": true,
       "actual": 1,
@@ -7912,6 +8452,24 @@
       "check": "F1:furniture:decor:kitchen:jar_1:solid_1_positive_volume",
       "pass": true,
       "actual": 1932946.562,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 114039.813,
       "expected": null
     },
     {
@@ -7933,6 +8491,24 @@
       "expected": null
     },
     {
+      "check": "F1:furniture:decor:kitchen:lid_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:kitchen:lid_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 114039.813,
+      "expected": null
+    },
+    {
       "check": "F1:furniture:decor:wash:mat:contains_solid",
       "pass": true,
       "actual": 1,
@@ -7951,6 +8527,438 @@
       "expected": null
     },
     {
+      "check": "F1:furniture:decor:wash:foliage:pot:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:pot:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:pot:solid_1_positive_volume",
+      "pass": true,
+      "actual": 108935.58,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:earth:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:earth:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:earth:solid_1_positive_volume",
+      "pass": true,
+      "actual": 12840.506,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_0_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_1_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_2_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2181.96,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_3_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2181.96,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_4_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_5_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_6_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2181.96,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_7_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2181.96,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_8_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1402.2,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_9_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1662.12,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:wash:foliage:leaf_10_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1922.04,
+      "expected": null
+    },
+    {
       "check": "F1:furniture:decor:bath:soap_0:contains_solid",
       "pass": true,
       "actual": 1,
@@ -7965,7 +8973,43 @@
     {
       "check": "F1:furniture:decor:bath:soap_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 929408.771,
+      "actual": 841133.159,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 20414.069,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 6435.478,
       "expected": null
     },
     {
@@ -7983,7 +9027,43 @@
     {
       "check": "F1:furniture:decor:bath:soap_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 1092055.305,
+      "actual": 968926.865,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 20414.069,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 6435.478,
       "expected": null
     },
     {
@@ -8001,7 +9081,43 @@
     {
       "check": "F1:furniture:decor:bath:soap_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 1254701.84,
+      "actual": 1096720.571,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_cap_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 20414.069,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:furniture:decor:bath:soap_pump_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 6435.478,
       "expected": null
     },
     {
@@ -8091,7 +9207,7 @@
     {
       "check": "F1:indoor_light:ldk:shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 279224.755,
+      "actual": 586095.525,
       "expected": null
     },
     {
@@ -8109,7 +9225,7 @@
     {
       "check": "F1:indoor_light:ldk:diffuser:solid_1_positive_volume",
       "pass": true,
-      "actual": 147796.226,
+      "actual": 679589.323,
       "expected": null
     },
     {
@@ -8506,6 +9622,78 @@
       "check": "F1:indoor_light:under_stairs:diffuser:solid_1_positive_volume",
       "pass": true,
       "actual": 147796.226,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:mount:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:mount:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:mount:solid_1_positive_volume",
+      "pass": true,
+      "actual": 99751.85,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:stem:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:stem:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:stem:solid_1_positive_volume",
+      "pass": true,
+      "actual": 30259.82,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:shade:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:shade:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:shade:solid_1_positive_volume",
+      "pass": true,
+      "actual": 113973.84,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:diffuser:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:diffuser:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F1:indoor_light:dining:diffuser:solid_1_positive_volume",
+      "pass": true,
+      "actual": 50577704.407,
       "expected": null
     },
     {
@@ -10435,6 +11623,708 @@
       "expected": null
     },
     {
+      "check": "F2:finishes:master:accent_panel:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:accent_panel:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:accent_panel:solid_1_positive_volume",
+      "pass": true,
+      "actual": 54390960.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:oak_rail:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:oak_rail:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:oak_rail:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2626260.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_3:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_3:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_3:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_4:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_4:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_4:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_5:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_5:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_5:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_6:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_6:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_6:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_7:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_7:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_7:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_8:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_8:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_8:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_9:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_9:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:lattice_9:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1317708.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:accent_panel:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:accent_panel:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:accent_panel:solid_1_positive_volume",
+      "pass": true,
+      "actual": 105235200.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:accent_panel:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:accent_panel:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:accent_panel:solid_1_positive_volume",
+      "pass": true,
+      "actual": 37908000.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_head:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_head:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_head:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2827200.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_3:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_3:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_3:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_4:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_4:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_4:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_5:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_5:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_5:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_6:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_6:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_6:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_7:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_7:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_slat_7:solid_1_positive_volume",
+      "pass": true,
+      "actual": 580320.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 19904.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:blind_tape_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 19904.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:sill:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:sill:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:sill:solid_1_positive_volume",
+      "pass": true,
+      "actual": 1562400.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_head:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_head:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_head:solid_1_positive_volume",
+      "pass": true,
+      "actual": 4195200.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_2:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_2:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_2:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_3:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_3:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_3:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_4:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_4:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_4:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_5:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_5:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_5:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_6:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_6:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_6:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_7:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_7:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_7:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_8:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_8:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_slat_8:solid_1_positive_volume",
+      "pass": true,
+      "actual": 861120.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 22464.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:blind_tape_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 22464.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:sill:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:sill:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:sill:solid_1_positive_volume",
+      "pass": true,
+      "actual": 2318400.0,
+      "expected": null
+    },
+    {
       "check": "F2:finishes:master:curtain:rail:contains_solid",
       "pass": true,
       "actual": 1,
@@ -10449,187 +12339,79 @@
     {
       "check": "F2:finishes:master:curtain:rail:solid_1_positive_volume",
       "pass": true,
-      "actual": 3481920.0,
+      "actual": 6000960.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_0:contains_solid",
+      "check": "F2:finishes:master:curtain:pleat_sheer_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_0:solid_1_valid",
+      "check": "F2:finishes:master:curtain:pleat_sheer_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_0:solid_1_positive_volume",
+      "check": "F2:finishes:master:curtain:pleat_sheer_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 4351140.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_1:contains_solid",
+      "check": "F2:finishes:master:curtain:pleat_drape_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_1:solid_1_valid",
+      "check": "F2:finishes:master:curtain:pleat_drape_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_1:solid_1_positive_volume",
+      "check": "F2:finishes:master:curtain:pleat_drape_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 3014268.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_2:contains_solid",
+      "check": "F2:finishes:master:curtain:pleat_sheer_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_2:solid_1_valid",
+      "check": "F2:finishes:master:curtain:pleat_sheer_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_2:solid_1_positive_volume",
+      "check": "F2:finishes:master:curtain:pleat_sheer_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 4351140.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_3:contains_solid",
+      "check": "F2:finishes:master:curtain:pleat_drape_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_3:solid_1_valid",
+      "check": "F2:finishes:master:curtain:pleat_drape_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:curtain:pleat_0_3:solid_1_positive_volume",
+      "check": "F2:finishes:master:curtain:pleat_drape_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_0_4:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_0_4:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_0_4:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_0:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_0:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_0:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_1:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_1:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_1:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_2:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_2:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_2:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_3:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_3:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_3:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_4:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_4:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:master:curtain:pleat_1_4:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
+      "actual": 3014268.0,
       "expected": null
     },
     {
@@ -10647,187 +12429,79 @@
     {
       "check": "F2:finishes:bed2:curtain:rail:solid_1_positive_volume",
       "pass": true,
-      "actual": 3856320.0,
+      "actual": 6639360.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_0:contains_solid",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_0:solid_1_valid",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_0:solid_1_positive_volume",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 4351140.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_1:contains_solid",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_1:solid_1_valid",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_1:solid_1_positive_volume",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 3014268.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_2:contains_solid",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_2:solid_1_valid",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_2:solid_1_positive_volume",
+      "check": "F2:finishes:bed2:curtain:pleat_sheer_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
+      "actual": 4351140.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_3:contains_solid",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_1:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_3:solid_1_valid",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_1:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:curtain:pleat_0_3:solid_1_positive_volume",
+      "check": "F2:finishes:bed2:curtain:pleat_drape_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_0_4:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_0_4:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_0_4:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_0:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_0:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_0:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_1:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_1:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_1:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_2:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_2:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_2:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_3:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_3:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_3:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_4:contains_solid",
-      "pass": true,
-      "actual": 1,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_4:solid_1_valid",
-      "pass": true,
-      "actual": null,
-      "expected": null
-    },
-    {
-      "check": "F2:finishes:bed2:curtain:pleat_1_4:solid_1_positive_volume",
-      "pass": true,
-      "actual": 3498304.791,
+      "actual": 3014268.0,
       "expected": null
     },
     {
@@ -10845,7 +12519,7 @@
     {
       "check": "F2:finishes:master:closet:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -10881,7 +12555,7 @@
     {
       "check": "F2:finishes:master:closet:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -10917,7 +12591,7 @@
     {
       "check": "F2:finishes:master:closet:front_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -10953,7 +12627,7 @@
     {
       "check": "F2:finishes:master:closet:front_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -10989,7 +12663,7 @@
     {
       "check": "F2:finishes:bed2:closet:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -11025,7 +12699,7 @@
     {
       "check": "F2:finishes:bed2:closet:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 18696000.0,
+      "actual": 19040400.0,
       "expected": null
     },
     {
@@ -11061,7 +12735,7 @@
     {
       "check": "F2:finishes:bed3:closet:front_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 21546000.0,
+      "actual": 21942900.0,
       "expected": null
     },
     {
@@ -11097,7 +12771,7 @@
     {
       "check": "F2:finishes:bed3:closet:front_1:solid_1_positive_volume",
       "pass": true,
-      "actual": 21546000.0,
+      "actual": 21942900.0,
       "expected": null
     },
     {
@@ -11133,7 +12807,7 @@
     {
       "check": "F2:finishes:bed3:closet:front_2:solid_1_positive_volume",
       "pass": true,
-      "actual": 21546000.0,
+      "actual": 21942900.0,
       "expected": null
     },
     {
@@ -11169,7 +12843,7 @@
     {
       "check": "F2:finishes:bed3:closet:front_3:solid_1_positive_volume",
       "pass": true,
-      "actual": 21546000.0,
+      "actual": 21942900.0,
       "expected": null
     },
     {
@@ -11223,25 +12897,43 @@
     {
       "check": "F2:finishes:bed2:art:mat:solid_1_positive_volume",
       "pass": true,
-      "actual": 2698610.0,
+      "actual": 2158888.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:art:landscape:contains_solid",
+      "check": "F2:finishes:bed2:art:ridge_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:art:landscape:solid_1_valid",
+      "check": "F2:finishes:bed2:art:ridge_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed2:art:landscape:solid_1_positive_volume",
+      "check": "F2:finishes:bed2:art:ridge_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 668752.8,
+      "actual": 509804.4,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:art:ridge_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:art:ridge_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed2:art:ridge_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 309524.1,
       "expected": null
     },
     {
@@ -11259,7 +12951,7 @@
     {
       "check": "F2:finishes:bed2:art:sun:solid_1_positive_volume",
       "pass": true,
-      "actual": 252150.246,
+      "actual": 48756.314,
       "expected": null
     },
     {
@@ -11295,25 +12987,43 @@
     {
       "check": "F2:finishes:master:art:mat:solid_1_positive_volume",
       "pass": true,
-      "actual": 2791880.0,
+      "actual": 2233504.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:art:landscape:contains_solid",
+      "check": "F2:finishes:master:art:ridge_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:art:landscape:solid_1_valid",
+      "check": "F2:finishes:master:art:ridge_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:master:art:landscape:solid_1_positive_volume",
+      "check": "F2:finishes:master:art:ridge_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 724608.0,
+      "actual": 526176.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:art:ridge_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:art:ridge_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:master:art:ridge_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 319464.0,
       "expected": null
     },
     {
@@ -11331,7 +13041,7 @@
     {
       "check": "F2:finishes:master:art:sun:solid_1_positive_volume",
       "pass": true,
-      "actual": 166516.374,
+      "actual": 53865.999,
       "expected": null
     },
     {
@@ -11367,25 +13077,43 @@
     {
       "check": "F2:finishes:bed3:art:mat:solid_1_positive_volume",
       "pass": true,
-      "actual": 3233055.0,
+      "actual": 2586444.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed3:art:landscape:contains_solid",
+      "check": "F2:finishes:bed3:art:ridge_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed3:art:landscape:solid_1_valid",
+      "check": "F2:finishes:bed3:art:ridge_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:bed3:art:landscape:solid_1_positive_volume",
+      "check": "F2:finishes:bed3:art:ridge_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 818482.0,
+      "actual": 604359.0,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:art:ridge_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:art:ridge_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:bed3:art:ridge_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 366932.25,
       "expected": null
     },
     {
@@ -11403,7 +13131,7 @@
     {
       "check": "F2:finishes:bed3:art:sun:solid_1_positive_volume",
       "pass": true,
-      "actual": 263080.774,
+      "actual": 65672.566,
       "expected": null
     },
     {
@@ -11439,25 +13167,43 @@
     {
       "check": "F2:finishes:hall:art:mat:solid_1_positive_volume",
       "pass": true,
-      "actual": 2399820.0,
+      "actual": 1919856.0,
       "expected": null
     },
     {
-      "check": "F2:finishes:hall:art:landscape:contains_solid",
+      "check": "F2:finishes:hall:art:ridge_0:contains_solid",
       "pass": true,
       "actual": 1,
       "expected": null
     },
     {
-      "check": "F2:finishes:hall:art:landscape:solid_1_valid",
+      "check": "F2:finishes:hall:art:ridge_0:solid_1_valid",
       "pass": true,
       "actual": null,
       "expected": null
     },
     {
-      "check": "F2:finishes:hall:art:landscape:solid_1_positive_volume",
+      "check": "F2:finishes:hall:art:ridge_0:solid_1_positive_volume",
       "pass": true,
-      "actual": 581821.6,
+      "actual": 457094.4,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:hall:art:ridge_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:hall:art:ridge_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:finishes:hall:art:ridge_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 277521.6,
       "expected": null
     },
     {
@@ -11475,7 +13221,7 @@
     {
       "check": "F2:finishes:hall:art:sun:solid_1_positive_volume",
       "pass": true,
-      "actual": 257298.955,
+      "actual": 38411.112,
       "expected": null
     },
     {
@@ -11727,7 +13473,7 @@
     {
       "check": "F2:furniture:master:bed:blanket:solid_1_positive_volume",
       "pass": true,
-      "actual": 79839879.694,
+      "actual": 125196494.896,
       "expected": null
     },
     {
@@ -11907,7 +13653,7 @@
     {
       "check": "F2:furniture:bed2:bed:blanket:solid_1_positive_volume",
       "pass": true,
-      "actual": 56003536.355,
+      "actual": 87743071.949,
       "expected": null
     },
     {
@@ -12069,7 +13815,7 @@
     {
       "check": "F2:furniture:bed3:bed:blanket:solid_1_positive_volume",
       "pass": true,
-      "actual": 56003536.355,
+      "actual": 87743071.949,
       "expected": null
     },
     {
@@ -12933,7 +14679,7 @@
     {
       "check": "F2:furniture:master:bedside_table:top:solid_1_positive_volume",
       "pass": true,
-      "actual": 5040365.824,
+      "actual": 5013773.138,
       "expected": null
     },
     {
@@ -13023,7 +14769,7 @@
     {
       "check": "F2:furniture:bed2:bedside_table:top:solid_1_positive_volume",
       "pass": true,
-      "actual": 5040365.824,
+      "actual": 5013773.138,
       "expected": null
     },
     {
@@ -13113,7 +14859,7 @@
     {
       "check": "F2:furniture:bed3:bedside_table:top:solid_1_positive_volume",
       "pass": true,
-      "actual": 5040365.824,
+      "actual": 5013773.138,
       "expected": null
     },
     {
@@ -13293,7 +15039,7 @@
     {
       "check": "F2:furniture:decor:master:lamp_base:solid_1_positive_volume",
       "pass": true,
-      "actual": 723822.947,
+      "actual": 738981.132,
       "expected": null
     },
     {
@@ -13311,7 +15057,7 @@
     {
       "check": "F2:furniture:decor:master:lamp_stem:solid_1_positive_volume",
       "pass": true,
-      "actual": 145933.262,
+      "actual": 59061.942,
       "expected": null
     },
     {
@@ -13329,7 +15075,25 @@
     {
       "check": "F2:furniture:decor:master:lamp_shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 11505165.749,
+      "actual": 11259791.655,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:lamp_cap:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:lamp_cap:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:lamp_cap:solid_1_positive_volume",
+      "pass": true,
+      "actual": 90477.868,
       "expected": null
     },
     {
@@ -13509,7 +15273,7 @@
     {
       "check": "F2:furniture:decor:bed2:lamp_base:solid_1_positive_volume",
       "pass": true,
-      "actual": 723822.947,
+      "actual": 738981.132,
       "expected": null
     },
     {
@@ -13527,7 +15291,7 @@
     {
       "check": "F2:furniture:decor:bed2:lamp_stem:solid_1_positive_volume",
       "pass": true,
-      "actual": 145933.262,
+      "actual": 59061.942,
       "expected": null
     },
     {
@@ -13545,7 +15309,25 @@
     {
       "check": "F2:furniture:decor:bed2:lamp_shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 11505165.749,
+      "actual": 11259791.655,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:lamp_cap:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:lamp_cap:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:lamp_cap:solid_1_positive_volume",
+      "pass": true,
+      "actual": 90477.868,
       "expected": null
     },
     {
@@ -13725,7 +15507,7 @@
     {
       "check": "F2:furniture:decor:bed3:lamp_base:solid_1_positive_volume",
       "pass": true,
-      "actual": 723822.947,
+      "actual": 738981.132,
       "expected": null
     },
     {
@@ -13743,7 +15525,7 @@
     {
       "check": "F2:furniture:decor:bed3:lamp_stem:solid_1_positive_volume",
       "pass": true,
-      "actual": 145933.262,
+      "actual": 59061.942,
       "expected": null
     },
     {
@@ -13761,7 +15543,25 @@
     {
       "check": "F2:furniture:decor:bed3:lamp_shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 11505165.749,
+      "actual": 11259791.655,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:lamp_cap:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:lamp_cap:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:lamp_cap:solid_1_positive_volume",
+      "pass": true,
+      "actual": 90477.868,
       "expected": null
     },
     {
@@ -13783,6 +15583,42 @@
       "expected": null
     },
     {
+      "check": "F2:furniture:decor:master:weave_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:weave_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:weave_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 15384.0,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:weave_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:weave_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:master:weave_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 15384.0,
+      "expected": null
+    },
+    {
       "check": "F2:furniture:decor:bed2:bed_runner:contains_solid",
       "pass": true,
       "actual": 1,
@@ -13801,6 +15637,42 @@
       "expected": null
     },
     {
+      "check": "F2:furniture:decor:bed2:weave_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:weave_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:weave_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10584.0,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:weave_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:weave_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed2:weave_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10584.0,
+      "expected": null
+    },
+    {
       "check": "F2:furniture:decor:bed3:bed_runner:contains_solid",
       "pass": true,
       "actual": 1,
@@ -13816,6 +15688,42 @@
       "check": "F2:furniture:decor:bed3:bed_runner:solid_1_positive_volume",
       "pass": true,
       "actual": 6389968.296,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_0:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_0:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_0:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10464.0,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_1:contains_solid",
+      "pass": true,
+      "actual": 1,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_1:solid_1_valid",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "check": "F2:furniture:decor:bed3:weave_1:solid_1_positive_volume",
+      "pass": true,
+      "actual": 10464.0,
       "expected": null
     },
     {
@@ -13923,7 +15831,7 @@
     {
       "check": "F2:indoor_light:master:shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 279224.755,
+      "actual": 586095.525,
       "expected": null
     },
     {
@@ -13941,7 +15849,7 @@
     {
       "check": "F2:indoor_light:master:diffuser:solid_1_positive_volume",
       "pass": true,
-      "actual": 147796.226,
+      "actual": 679589.323,
       "expected": null
     },
     {
@@ -13995,7 +15903,7 @@
     {
       "check": "F2:indoor_light:bed2:shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 279224.755,
+      "actual": 586095.525,
       "expected": null
     },
     {
@@ -14013,7 +15921,7 @@
     {
       "check": "F2:indoor_light:bed2:diffuser:solid_1_positive_volume",
       "pass": true,
-      "actual": 147796.226,
+      "actual": 679589.323,
       "expected": null
     },
     {
@@ -14067,7 +15975,7 @@
     {
       "check": "F2:indoor_light:bed3:shade:solid_1_positive_volume",
       "pass": true,
-      "actual": 279224.755,
+      "actual": 586095.525,
       "expected": null
     },
     {
@@ -14085,7 +15993,7 @@
     {
       "check": "F2:indoor_light:bed3:diffuser:solid_1_positive_volume",
       "pass": true,
-      "actual": 147796.226,
+      "actual": 679589.323,
       "expected": null
     },
     {
@@ -34294,8 +36202,8 @@
     {
       "check": "GLB:all_STEP_leaf_names_retained",
       "pass": true,
-      "actual": 1661,
-      "expected": 1661
+      "actual": 1767,
+      "expected": 1767
     },
     {
       "check": "GLB:named_groups_retained",
@@ -34331,8 +36239,8 @@
       "check": "GLB:numeric_mesh_audit",
       "pass": true,
       "actual": {
-        "vertex_count": 435980,
-        "triangle_count": 667107,
+        "vertex_count": 490635,
+        "triangle_count": 744191,
         "degenerate_count": 95
       },
       "expected": null

@@ -94,9 +94,10 @@ def restore_glb_hierarchy(
     if bin_kind != 0x004E4942:
         raise ValueError("CADgen GLB second chunk is not BIN")
     binary = apply_exterior_materials(document, data[bin_offset+8:bin_offset+8+bin_size])
-    apply_outdoor_lighting_materials(document, P, G)
-    from lib.indoor_lighting import apply_indoor_lighting_metadata
-    apply_indoor_lighting_metadata(document,P,G)
+    if scene_name == "house_3d":
+        from lib.indoor_lighting import apply_indoor_lighting_metadata
+        apply_outdoor_lighting_materials(document, P, G)
+        apply_indoor_lighting_metadata(document,P,G)
     encoded = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     encoded += b" "*((-len(encoded)) % 4)
     remaining_chunks = struct.pack("<II", len(binary), bin_kind)+binary

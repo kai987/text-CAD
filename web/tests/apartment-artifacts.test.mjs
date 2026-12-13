@@ -12,7 +12,11 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 test('house and apartment require only groups and parts present in their actual exported GLBs', async () => {
   for (const [model, path] of [['house', 'house_3d.glb'], ['apartment', 'apartment_2ldk.glb']]) {
     const layout = modelLayouts[model];
-    const objects = bindCadNodes(await loadGlbGeometry(new URL(`../../GLB/${path}`, import.meta.url)));
+    const gltf = await loadGlbGeometry(new URL(`../../GLB/${path}`, import.meta.url));
+    const objects = bindCadNodes(gltf);
+    for (const key of ['indoorLighting','outdoorLighting','interiorFinishes']) {
+      assert.equal(Object.hasOwn(gltf.parser.json.asset.extras,key),model==='house',key);
+    }
     for (const entry of [...layout.groups, ...layout.parts]) {
       assert.ok(objects.has(entry.id), `${model}: missing required CAD node ${entry.id}`);
     }

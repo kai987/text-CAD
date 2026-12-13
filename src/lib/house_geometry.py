@@ -400,6 +400,7 @@ def storage_group(floor, p=P, g=G):
 
 @orient_shape
 def house_assembly(p=P, g=G, include_roof=True):
+    from .house_finishes import colour_house
     from .furniture_geometry import furniture_group
     from .house_fitout import room_details
     from .indoor_lighting import indoor_lighting_group
@@ -432,7 +433,9 @@ def house_assembly(p=P, g=G, include_roof=True):
     children += [foundation_group(p, g), yard_group(p, g), fence_group(p=p)]
     children.append(structure_group(p, g))
     children.append(outdoor_lighting_group(p, g))
-    return bd.Compound(children=children, label="house_3d")
+    assembly=bd.Compound(children=children, label="house_3d")
+    colour_house(assembly)
+    return assembly
 
 
 def geometry_manifest(p=P, g=G):
@@ -497,6 +500,6 @@ def geometry_manifest(p=P, g=G):
         "interior_model": "Original parametric furniture and fixtures; visual dimensions are assumptions, not manufacturer CAD.",
         "furnishings": [furniture_manifest(floor_plan(n, p), "house", p) for n in (1, 2)],
         "fitout": {"layers":["F1:finishes","F2:finishes","F1:furniture:decor","F2:furniture:decor"],
-                   "scope":"R22 finish study. Cabinet fronts, skirting, tile, textiles, workstations and loose accessories are illustrative."},
+                   "scope":"R22 modern Japanese interior study. Oak, mineral panels, woven linen, paper lighting and all dimensions are illustrative."},
         "outputs": ["STEP/house_3d.step", "GLB/house_3d.glb"],
     }

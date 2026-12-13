@@ -245,6 +245,7 @@ const windowDetails = {
 const roomLabels = {
   bath:label('浴室','浴室','Bathroom'), wash:label('洗面脱衣室','洗面脱衣室','Wash and changing room'),
   ldk: label('LDK', 'LDK', 'Living / dining / kitchen'),
+  dining: label('餐厅和纸吊灯', 'ダイニングの和紙照明', 'Dining paper pendant'),
   master: label('主卧', '主寝室', 'Main bedroom'),
   bed2: label('卧室 2', '洋室 2', 'Bedroom 2'),
   bed3: label('卧室 3', '洋室 3', 'Bedroom 3'),
@@ -465,6 +466,14 @@ export function cadComponentLabel(locale: Locale, name: string, modelId: ModelId
   if (finish) {
     const item=finish[1];
     const detail=/skirting/.test(item) ? label('踢脚线','巾木','Skirting')
+      : /light_strip/.test(item) ? label('间接灯带','間接照明','Concealed light strip')
+      : /:blind_/.test(item) ? label('木百叶帘','木製ブラインド','Timber blind')
+      : /:sill/.test(item) ? label('内窗台','窓台','Window board')
+      : /:splash/.test(item) ? label('防溅板','キッチン・洗面パネル','Splashback')
+      : /:soffit/.test(item) ? label('木饰面吊顶','木目の下がり天井','Oak soffit')
+      : /tv_stone|stone_panel/.test(item) ? label('石纹饰面板','石目調パネル','Stone-effect panel')
+      : /tv_slats|:lattice_|:reed_/.test(item) ? label('木格栅','木格子','Timber battens')
+      : /accent_panel/.test(item) ? label('重点墙饰面','アクセントウォール','Accent wall')
       : /:tile/.test(item) ? label('防滑地砖','床タイル','Floor tile')
       : /fern|foliage/.test(item) ? label('盆栽','鉢植え','Potted plant')
       : /:art:/.test(item) ? label('装饰画','額装アート','Framed print')
@@ -481,7 +490,7 @@ export function cadComponentLabel(locale: Locale, name: string, modelId: ModelId
       : /towel|linen/.test(item) ? label('毛巾','タオル','Towel')
       : /paper/.test(item) ? label('卷纸架','ペーパーホルダー','Paper holder')
       : /drain|tray|soap/.test(item) ? label('浴室用品','浴室用品','Bath accessory')
-      : /cutting_board|jar|duct_trim/.test(item) ? label('厨房用品','キッチン用品','Kitchen accessory')
+      : /cutting_board|jar|lid_|duct_trim/.test(item) ? label('厨房用品','キッチン用品','Kitchen accessory')
       : label('木作饰面','造作仕上げ','Interior joinery');
     return detail[locale];
   }

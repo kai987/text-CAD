@@ -10,12 +10,22 @@ from math import sin, pi
 import struct
 
 from PIL import Image
+from .house_finishes import REPEAT, finish, surface_uv, tile_pixels
 
 
 def _texture_png(kind):
     size = 256
     image = Image.new("RGB", (size, size))
-    pixels = []
+    if kind in REPEAT or kind == 'oak':
+        image.putdata(list(tile_pixels(kind, size)))
+    else:
+        image.putdata(list(_cladding_pixels(kind, size)))
+    stream = BytesIO()
+    image.save(stream, format="PNG", optimize=True)
+    return stream.getvalue()
+
+
+def _cladding_pixels(kind, size):
     for y in range(size):
         for x in range(size):
             # Deterministic, tileable grain. Neutral tones tint the source CAD
@@ -26,11 +36,6 @@ def _texture_png(kind):
                 shade = 246 + grain + relief
                 if y < 2:
                     shade = 204  # 3.6 mm horizontal board joint / 455 mm tile.
-            elif kind == "oak":
-                plank=y//32
-                shade=235+7*sin(plank*2.4)+5*sin(y*1.4+2*sin(x*pi/128+plank))+3*sin(y*.52+.7*sin(x*pi/32))
-                if y%32==0 or (x+plank*101)%256<1:
-                    shade=174
             elif kind == "tile":
                 shade=182 if x<2 or y<2 else 242+3*sin(x*.5)*sin(y*.28)
             else:
@@ -39,11 +44,7 @@ def _texture_png(kind):
                 if x < 2:
                     shade = 205  # narrow vertical timber-board joint.
             value = max(0, min(255, round(shade)))
-            pixels.append((value, value, value))
-    image.putdata(pixels)
-    stream = BytesIO()
-    image.save(stream, format="PNG", optimize=True)
-    return stream.getvalue()
+            yield (value, value, value)
 
 
 def apply_exterior_materials(document, binary):
@@ -87,11 +88,19 @@ def apply_exterior_materials(document, binary):
         stride = view.get("byteStride", 12)
         side = name.rsplit(":", 1)[-1]
         width, height = (1.82, .455) if kind == "siding" else (.15, 2.8)
+        if kind in REPEAT:
+            normals = document["accessors"][primitive["attributes"]["NORMAL"]]
+            normal_view = document["bufferViews"][normals["bufferView"]]
+            normal_offset = normal_view.get("byteOffset",0) + normals.get("byteOffset",0)
+            normal_stride = normal_view.get("byteStride",12)
         coords = []
         for i in range(accessor["count"]):
             x, up, north = struct.unpack_from("<fff", binary, offset+i*stride)
             horizontal = -north if side in ("west", "east") else x
-            if kind == "oak":
+            if kind in REPEAT:
+                normal = struct.unpack_from("<fff", binary, normal_offset+i*normal_stride)
+                coords.extend(surface_uv(kind,name,(x,up,north),normal))
+            elif kind == "oak":
                 coords.extend((x/1.82,-north/1.2))
             elif kind == "tile":
                 coords.extend((x/.4,-north/.4))
@@ -103,29 +112,35 @@ def apply_exterior_materials(document, binary):
                                     "count": accessor["count"], "type": "VEC2"})
         primitive["attributes"]["TEXCOORD_0"] = uv_index
 
+    house = document.get("scenes",[{}])[0].get("name") == "house_3d"
     for node in document["nodes"]:
         name = node.get("name", "")
         if "mesh" not in node:
             continue
         kind = "siding" if ":cladding:" in name else "wood" if name == "F1:D01_door_swing" else None
-        if document.get("scenes",[{}])[0].get("name")=="house_3d":
-            if name in ("F1:floor_slab","F2:floor_slab","attic:deck_finish") or name.startswith("stairs:") and "tread" in name:
+        surface = finish(name) if house else None
+        if house:
+            if surface:
+                kind=surface.texture
+            elif name == "attic:deck_finish":
                 kind="oak"
             elif ":finishes:" in name and name.endswith(":tile"):
                 kind="tile"
-            elif ":storage_" in name or "_door_" in name:
-                kind="wood"
+            if name.endswith((':lamp_shade', ':light_strip')):
+                node.setdefault('extras', {})['interiorAccent'] = 'paper' if name.endswith(':lamp_shade') else 'strip'
         if not (kind or ":exterior:" in name or name.startswith("roof:") or ":W" in name or name.startswith("F1:D01:")):
             continue
         if ":glass" in name:
             continue
         metal = any(term in name for term in ("standing_seam", "ridge_cap", "fascia", "gutter", "downpipe", "exterior_trim", ":sill", ":frame", ":handle", ":canopy", ":threshold")) or name in ("roof:west_plane", "roof:east_plane")
         roughness, metalness = (.42, .48) if metal else (.6, 0) if kind == "wood" else (.88, 0)
+        if surface:
+            roughness, metalness = surface.roughness, 0
         for primitive in document["meshes"][node["mesh"]]["primitives"]:
             original = primitive.get("material")
             if original is None:
                 continue
-            key = (original, kind, metal)
+            key = (original, kind, roughness, metalness)
             if key not in variants:
                 material = deepcopy(document["materials"][original])
                 material["name"] = f"Japanese house / {kind or ('coated metal' if metal else 'matte exterior')}"
@@ -146,4 +161,10 @@ def apply_exterior_materials(document, binary):
         "sidingTileMetres": [1.82, .455], "timberTileMetres": [.15, 2.8],
         "status": "Demonstration finish, not a selected manufacturer product",
     }
+    if house:
+        document["asset"]["extras"]["interiorFinishes"] = {
+            "style": "Light oak, warm greige, limestone and woven neutrals",
+            "repeatMetres": {**REPEAT, "oak": [1.82, 1.2], "tile": [.4, .4]},
+            "source": "Original procedural materials. Illustrative finish study.",
+        }
     return bytes(output)

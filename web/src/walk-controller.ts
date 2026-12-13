@@ -1,5 +1,6 @@
 import { AmbientLight, Box3, PerspectiveCamera, PointLight, Vector3 } from 'three';
 import { walkSurroundings } from './walk-surroundings.ts';
+import { walkFinishes } from './walk-finishes.ts';
 import { bindWalkLook } from './walk-look.ts';
 import type { MouseLook } from './walk-look.ts';
 import type { Object3D, Scene } from 'three';
@@ -105,11 +106,21 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   objects:Map<string,Object3D>, invalidate:()=>void, report:(frame:WalkFrame)=>void) {
   const camera=new PerspectiveCamera(70,1,.032,95);
   const blocks=walkObstacles(objects,root), panels=automaticDoors(objects);
+  const finishes=walkFinishes(objects);
   const context=walkSurroundings(scene,blocks);
   context.group.position.copy(root.position);
   const bounce=new PointLight(0xffdfb7,0,4.6,2);
   const fill=new AmbientLight(0xffddb2,0);
-  scene.add(bounce,fill);
+  // Reuse one short-range light in the occupied bedroom. The paper shades
+  // themselves remain visible and switchable independently of the camera.
+  const bedside=new PointLight(0xffc27a,0,1.55,2);
+  const lampPosition=new Map<string,Vector3>();
+  for (const [name,object] of objects) {
+    if (object.userData.interiorAccent!=='paper') continue;
+    const room=name.split(':').at(-2)!;
+    lampPosition.set(room,new Box3().setFromObject(object).getCenter(new Vector3()));
+  }
+  scene.add(bounce,fill,bedside);
   const held=new Set<string>();
   let pose={...stops.approach},last=0,eye=0,night=false,indoor=true;
   let mouseLook:MouseLook='drag', looked=false;
@@ -166,8 +177,11 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     camera.rotation.set(pose.pitch,-pose.yaw,0,'YXZ');
     bounce.position.copy(camera.position);
     const inside=room!=='outside' && room!=='balcony';
+    const lamp=lampPosition.get(room);
+    if (lamp) bedside.position.copy(lamp);
+    bedside.intensity=lamp && indoor ? (night ? .34 : .08) : 0;
     bounce.intensity=inside ? (indoor ? (night?1.45:.57) : (night?.025:.27)) : 0;
-    fill.intensity=inside && night && indoor ? .84 : 0;
+    fill.intensity=inside && night && indoor ? .45 : 0;
     const {moving,opened}=panels.update(pose,dt,instant);
     const frame={...pose,room,height:floor,mouseLook};
     canvas.dataset.walkPose=JSON.stringify(frame);
@@ -185,6 +199,7 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     camera,resize,step,suspend,key,
     environment(isNight:boolean,lights:boolean) {
       night=isNight; indoor=lights;
+      finishes.illuminate(night,indoor);
       context.sky(night);
     },
     jump(stop:WalkStop) {
@@ -195,7 +210,8 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
       canvas.focus({preventScroll:true});invalidate();
     },
     dispose() {
-      events.abort();panels.close();context.dispose();bounce.removeFromParent();fill.removeFromParent();
+      events.abort();panels.close();finishes.dispose();context.dispose();
+      scene.remove(bounce,fill,bedside);
       delete canvas.dataset.walkPose;delete canvas.dataset.openDoors;
     },
   };

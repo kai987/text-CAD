@@ -5,7 +5,7 @@
     "source_sha256": {
       "output/review/design_manifest.json": "b78e35a93be764260c65a93a71ac12662fe1418993693a9a042146791cbb5c53",
       "output/review/engineering_inputs_R06.json": "90407ea24fb50ee0e12871be9b3e24a5854e0430df15298e873c4317e4c390be",
-      "output/review/house_3d_assumptions_R01.json": "d7f1dbe2ba17e617e896d9e1aa37520d5bbb900f59c54196f80c6785b56ce88d"
+      "output/review/house_3d_assumptions_R01.json": "8a4f655545ee1903bd9a99e9b72dc0958bd2fdb5146daede3857862667db540d"
     }
   },
   "scope": "Unfilled engineering handoff; demonstration geometry is not engineering input",

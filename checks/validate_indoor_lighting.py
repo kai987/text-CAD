@@ -11,8 +11,8 @@ doc=json.loads(data[20:20+size]);nodes={n['name']:n for n in doc['nodes']}
 fixtures=indoor_fixture_layout(P,G)
 expected={(n,r.id) for n in (1,2) for r in floor_plan(n).rooms if r.kind!='outside'}|{(3,'attic')}
 assert {(f['floor'],f['room']) for f in fixtures}==expected
-assert len(expected)==14 and len(fixtures)==16
-assert len({f["id"] for f in fixtures})==16
+assert len(expected)==14 and len(fixtures)==17
+assert len({f["id"] for f in fixtures})==17
 attic=[f for f in fixtures if f["floor"]==3]
 assert len(attic)==2 and all(f["light_position_glb_m"][1]<6.9 for f in attic)
 for f in fixtures:

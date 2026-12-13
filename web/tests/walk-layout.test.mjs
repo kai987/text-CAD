@@ -3,12 +3,40 @@ import assert from 'node:assert/strict';
 import { loadGlbGeometry } from './helpers/load-glb-geometry.mjs';
 import { bindCadNodes, centerModelAtFloorDatum } from '../src/model-scene.ts';
 import { walkObstacles, walkResolution } from '../src/walk-controller.ts';
+import { walkFinishes } from '../src/walk-finishes.ts';
 import { stops, advance, canStand, currentRoom, walkHeight, parseStop } from '../src/walk-layout.ts';
 
 const model = await loadGlbGeometry(new URL('../../GLB/house_3d.glb', import.meta.url));
 const objects = bindCadNodes(model);
 assert.ok(centerModelAtFloorDatum(model.scene, objects));
 const blocks = walkObstacles(objects, model.scene);
+
+test('walkthrough shading stays on the finished floor and is removed on exit', () => {
+  const slab=objects.get('F2:floor_slab');
+  const panel=objects.get('F1:finishes:living:tv_stone_3_0');
+  const {geometry,material}=slab;
+  const originalPanel=panel.material;
+  const tour=walkFinishes(objects);
+  const normals=slab.geometry.getAttribute('normal');
+  const uv=slab.geometry.getAttribute('uv1');
+  const map=slab.material.aoMap;
+  assert.equal(map.channel,1);
+  assert.equal(map.image.data[0],255);
+  assert.ok(map.image.data.some(value=>value<150));
+  for(let i=0;i<normals.count;i++){
+    if(normals.getY(i)<0) assert.deepEqual([uv.getX(i),uv.getY(i)],[0,0]);
+    if(normals.getY(i)>.5) assert.ok(uv.getX(i)>0 && uv.getY(i)>0);
+  }
+  tour.illuminate(true,true);
+  assert.ok(panel.material.emissiveIntensity>0);
+  tour.illuminate(true,false);
+  assert.equal(panel.material.emissiveIntensity,0);
+  tour.dispose();
+  assert.equal(slab.material,material);
+  assert.equal(slab.geometry,geometry);
+  assert.equal(panel.material,originalPanel);
+  assert.equal(geometry.getAttribute('uv1'),undefined);
+});
 
 test('walking resolution recovers after a slowdown and always rests at native resolution', () => {
   const resolution = walkResolution(2);

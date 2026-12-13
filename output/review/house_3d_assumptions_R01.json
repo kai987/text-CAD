@@ -2813,19 +2813,19 @@
         "group": "F1:indoor_light:ldk",
         "diffuser_label": "F1:indoor_light:ldk:diffuser",
         "mount_center_mm": [
-          4095.0,
-          3080.0,
+          3440,
+          1430,
           2600
         ],
         "light_position_glb_m": [
-          4.095,
+          3.4399999999999995,
           2.28,
-          -3.08
+          -1.43
         ],
         "target_glb_m": [
-          4.095,
+          3.4399999999999995,
           0.65,
-          -3.08
+          -1.43
         ],
         "color_hex": "#FFE1B8",
         "beam_angle_degrees": 130,
@@ -3167,6 +3167,34 @@
         "beam_angle_degrees": 130,
         "visual_intensity": 1.2,
         "visual_range_m": 4.8
+      },
+      {
+        "id": "indoor_F1_dining",
+        "category": "indoor",
+        "room": "ldk",
+        "floor": 1,
+        "style": "paper_pendant",
+        "group": "F1:indoor_light:dining",
+        "diffuser_label": "F1:indoor_light:dining:diffuser",
+        "mount_center_mm": [
+          6765.0,
+          1950.0,
+          2600
+        ],
+        "light_position_glb_m": [
+          6.765,
+          1.65,
+          -1.95
+        ],
+        "target_glb_m": [
+          6.765,
+          0.73,
+          -1.95
+        ],
+        "color_hex": "#FFDCAD",
+        "beam_angle_degrees": 125,
+        "visual_intensity": 1.65,
+        "visual_range_m": 2.75
       },
       {
         "id": "indoor_F2_hall_vanity",
@@ -3725,14 +3753,14 @@
       "F1:furniture:decor",
       "F2:furniture:decor"
     ],
-    "scope": "R22 finish study. Cabinet fronts, skirting, tile, textiles, workstations and loose accessories are illustrative."
+    "scope": "R22 modern Japanese interior study. Oak, mineral panels, woven linen, paper lighting and all dimensions are illustrative."
   },
   "outputs": [
     "STEP/house_3d.step",
     "GLB/house_3d.glb"
   ],
   "glb_export": {
-    "named_mesh_nodes": 1661,
-    "all_nodes": 1807
+    "named_mesh_nodes": 1767,
+    "all_nodes": 1914
   }
 }

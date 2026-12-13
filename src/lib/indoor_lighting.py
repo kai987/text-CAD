@@ -16,6 +16,7 @@ def indoor_fixture_layout(p,g):
             if room.kind=='outside':continue
             # Use known clear positions rather than the bedroom labels or beds.
             point=room.shape.representative_point();x,y=point.x,point.y
+            if room.id=='ldk':x,y=p.width-3440,1430  # centre above the coffee table
             if room.id=='hall':x,y=6500,3800  # West of relocated hatch and lower standing zone.
             if room.id=='under_stairs':x,y=room.label
             if room.id=='stairs':x,y=room.shape.bounds[2]-450,room.shape.bounds[3]-50
@@ -36,6 +37,19 @@ def indoor_fixture_layout(p,g):
                 'color_hex':'#FFE1B8','beam_angle_degrees':130,
                 'visual_intensity':3.0 if room.id in ('ldk','master','bed2','bed3') else 1.2,
                 'visual_range_m':4.8})
+    # Derived from the actual table footprint in the canonical authoring plan.
+    from .furniture_geometry import furniture_placements
+    table=next(item for item in furniture_placements(floor_plan(1,p),'house',p) if item.id=='dining_table')
+    centre=table.footprint().centroid
+    x,y=centre.x,centre.y
+    bottom=table.height+920
+    prefix='F1:indoor_light:dining'
+    fixtures.append({'id':'indoor_F1_dining','category':'indoor','room':'ldk','floor':1,
+        'style':'paper_pendant','group':prefix,'diffuser_label':prefix+':diffuser',
+        'mount_center_mm':[x,y,p.storey_height-g.slab_thickness],
+        'light_position_glb_m':[x/1000,bottom/1000,-y/1000],
+        'target_glb_m':[x/1000,table.height/1000,-y/1000],
+        'color_hex':'#FFDCAD','beam_angle_degrees':125,'visual_intensity':1.65,'visual_range_m':2.75})
     from .house_redesign_plan import hall_basin_bounds
     x1,y1,x2,y2=hall_basin_bounds(p);x=x1;y=(y1+y2)/2;z=p.storey_height
     prefix='F2:indoor_light:hall_vanity'
@@ -74,13 +88,31 @@ def _lamp(f):
         body.label=prefix+':shade';body.color=srgb('#30363B')
         diffuser.label=prefix+':diffuser';diffuser.color=srgb('#FFE7C6')
         return bd.Compound(children=[body,diffuser],label=prefix)
+    if f['style']=='paper_pendant':
+        from .house_fitout import turned
+        bottom=round(f['light_position_glb_m'][1]*1000)
+        children=[]
+        cord=top-18-(bottom+330)
+        for suffix,profile,color in [
+            ('mount',[(0,0),(42,0),(42,18),(0,18)],'#37332D'),
+            ('stem',[(0,-cord),(4,-cord),(4,0),(0,0)],'#37332D'),
+            ('shade',[(0,304),(48,304),(48,315),(27,315),(27,330),(0,330)],'#725436'),
+            ('diffuser',[(0,0),(80,0),(159,16),(230,61),(266,115),(276,154),
+                         (266,193),(230,247),(159,286),(80,304),(0,304)],'#FFF5D9')]:
+            obj=turned(profile,x,y,top-18 if suffix in ('mount','stem') else bottom)
+            obj.label=prefix+':'+suffix
+            obj.color=srgb(color)
+            children.append(obj)
+        return bd.Compound(children=children,label=prefix)
     bottom=top-(155 if attic else 320)
     parts=[(cuboid((x-45,y-45,top-12,x+45,y+45,top)),':mount','#30363B'),
            (cuboid((x-4,y-4,bottom+55,x+4,y+4,top-12)),':stem','#30363B')]
-    outer=bd.Solid.make_cylinder(105,55,bd.Plane(origin=(x,y,bottom)))
-    bore=bd.Solid.make_cylinder(97,55,bd.Plane(origin=(x,y,bottom)))
-    parts.extend([(outer.cut(bore),':shade','#F1EEE7'),
-                  (bd.Solid.make_cylinder(97,5,bd.Plane(origin=(x,y,bottom))),':diffuser','#FFE7C6')])
+    wide=f['room'] in ('ldk','master','bed2','bed3')
+    radius=216 if wide else 105
+    outer=bd.Solid.make_cylinder(radius,55,bd.Plane(origin=(x,y,bottom)))
+    bore=bd.Solid.make_cylinder(radius-8,55,bd.Plane(origin=(x,y,bottom)))
+    parts.extend([(outer.cut(bore),':shade','#AC8B63' if wide else '#F1EEE7'),
+                  (bd.Solid.make_cylinder(radius-8,5,bd.Plane(origin=(x,y,bottom))),':diffuser','#FFE7C6')])
     children=[]
     for shape,suffix,color in parts:
         shape.label=prefix+suffix;shape.color=srgb(color);children.append(shape)

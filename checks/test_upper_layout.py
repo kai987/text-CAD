@@ -157,7 +157,15 @@ class UpperLayoutTests(unittest.TestCase):
         basin=next(b for name,b in floor_plan(2).fixtures if name=='手洗い')
         self.assertAlmostEqual(f['mount_center_mm'][1],(basin[1]+basin[3])/2)
         self.assertAlmostEqual(f['mount_center_mm'][0],basin[2])
-        self.assertEqual(len(lights),16)
+        self.assertEqual(len(lights),17)
+
+    def test_paper_pendant_is_centred_above_the_dining_table(self):
+        from lib.furniture_geometry import furniture_placements
+        table=next(i for i in furniture_placements(floor_plan(1,P),'house',P) if i.id=='dining_table')
+        centre=table.footprint().centroid
+        lamp=next(f for f in indoor_fixture_layout(P,G) if f['style']=='paper_pendant')
+        self.assertEqual(lamp['mount_center_mm'][:2],[centre.x,centre.y])
+        self.assertAlmostEqual(lamp['light_position_glb_m'][1]*1000-table.height,920)
 
 
 if __name__=='__main__':unittest.main()

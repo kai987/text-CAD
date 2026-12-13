@@ -77,13 +77,14 @@ def _feet(prefix,w,d,height,inset=60,radius=22,color='oak_dark'):
                                       (inset,d-inset),(w-inset,d-inset)],1)]
 
 
-def bed(prefix,w=1470,d=2020):
+def bed(prefix,w=1470,d=2020,*,duvet_height=47):
     """Low timber bed: separate feet, rounded mattress, pillows and duvet."""
     parts=_feet(prefix,w,d-70,135,inset=85,radius=30)
     parts += [_box((0,0,135,w,d-70,285),f'{prefix}:frame','oak',18),
               _box((0,d-70,80,w,d,800),f'{prefix}:headboard','oak_light',14),
               _box((22,22,285,w-22,d-92,480),f'{prefix}:mattress','linen',45),
-              _box((28,28,481,w-28,d*.65,528),f'{prefix}:blanket','blanket',15)]
+              _box((28,28,481,w-28,d*.65,481+duvet_height),f'{prefix}:blanket','blanket',
+                   duvet_height//3)]
     # Pillows remain above the mattress and clear of the duvet's head edge.
     count=2 if w>=1300 else 1
     pw=min(570,(w-150-(count-1)*40)/count)
@@ -117,22 +118,27 @@ def corner_sofa(prefix,w=2600,d=1550):
               _leg(760,90,0,24,145,prefix+':chaise_leg_2'),
               _box((35,main+30,145,w-35,d-35,285),prefix+':base','upholstery',28),
               _box((35,30,145,825,main+30,285),prefix+':chaise_base','upholstery',28),
-              _box((20,d-155,270,w-20,d,800),prefix+':back','upholstery',35),
+              _box((20,d-90,270,w-20,d,618),prefix+':back','upholstery',35),
               _box((0,0,245,115,d-65,645),prefix+':arm_left','upholstery',32),
               _box((w-115,main,245,w,d-65,645),prefix+':arm_right','upholstery',32)]
     cw=(w-264)/3
     for i in range(3):
         x=120+i*(cw+12)
         parts.append(_box((x,main+30,286,x+cw,d-172,452),f'{prefix}:seat_{i+1}','seat',34))
-        parts.append(_box((x,d-167,453,x+cw,d-82,750),f'{prefix}:back_cushion_{i+1}','seat',25))
+        parts.append(_box((x,d-166,453,x+cw,d-90,806),f'{prefix}:back_cushion_{i+1}','seat',25))
     parts.append(_box((120,30,286,825,main+18,452),prefix+':seat_4','seat',34))
     return bd.Compound(children=parts,label=prefix)
 
 
-def table(prefix,w,d,height=380):
+def table(prefix,w,d,height=380,*,corner=0):
     top_thickness=35 if height<500 else 32
     legs=_feet(prefix,w,d,height-top_thickness,inset=70,radius=22)
-    legs.append(_box((0,0,height-top_thickness,w,d,height),f'{prefix}:top','oak_light',12))
+    if corner:
+        top=bd.extrude(bd.RectangleRounded(w,d,corner),amount=top_thickness)
+        top=bd.fillet(top.edges().filter_by(bd.Axis.Z,reverse=True),radius=6)
+        legs.append(_named(top.moved(bd.Location((w/2,d/2,height-top_thickness))),prefix+':top','oak_light'))
+    else:
+        legs.append(_box((0,0,height-top_thickness,w,d,height),f'{prefix}:top','oak_light',12))
     return bd.Compound(children=legs,label=prefix)
 
 
@@ -229,10 +235,12 @@ def furniture_group(floor,model_id,p):
     children=[];z=(floor.number-1)*p.storey_height
     for item in furniture_placements(floor,model_id,p):
         label=f'F{floor.number}:furniture:{item.room}:{item.id}'
-        if item.kind=='bed':local=bed(label,item.width,item.depth)
+        if item.kind=='bed':local=bed(label,item.width,item.depth,duvet_height=74 if model_id=='house' else 47)
         elif item.kind=='sofa':local=sofa(label,item.width,item.depth)
         elif item.kind=='corner_sofa':local=corner_sofa(label,item.width,item.depth)
-        elif item.kind=='table':local=table(label,item.width,item.depth,item.height)
+        elif item.kind=='table':
+            corner={'dining_table':88,'coffee_table':160,'bedside_table':55}.get(item.id,0) if model_id=='house' else 0
+            local=table(label,item.width,item.depth,item.height,corner=corner)
         elif item.kind=='chair':local=chair(label,item.width,item.depth)
         else:local=television(label,item.width,item.depth)
         raw=affinity.rotate(box(0,0,item.width,item.depth),item.rotation,origin=(0,0))

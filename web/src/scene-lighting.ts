@@ -15,6 +15,7 @@ export const nightScenePalette = {
  */
 export interface OutdoorLightSpec {
   id: string;
+  style?: string;
   category: 'wall' | 'path' | 'garden' | 'gate' | 'indoor';
   diffuser_label: string;
   light_position_glb_m: [number, number, number];
@@ -72,6 +73,9 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
   const glowMaterial = new SpriteMaterial({ map: texture, color: '#ffddb2', opacity: 0.35,
     transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: true });
   const fixtures: Fixture[] = [];
+  // Accent strips and bedside lanterns share the indoor switch without
+  // adding shadow passes or more spotlights to the walkthrough.
+  const accents: {mesh:Mesh; original:Material; material:MeshStandardMaterial; paper:boolean; height:number}[] = [];
   const ranked: {light: SpotLight; distance: number; index: number}[] = [];
   const previousEye = new Vector3();
   let rankedForWalk = false;
@@ -82,11 +86,24 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
     root = model;
     model.traverse(object => {
       if (!(object instanceof Mesh)) return;
+      const accent = object.userData.interiorAccent;
+      if (channel==='indoor' && (accent==='paper' || accent==='strip') && !Array.isArray(object.material)) {
+        const original = object.material as MeshStandardMaterial;
+        const material = original.clone();
+        material.emissive.set('#ffcd8d');
+        material.emissiveMap = material.map;
+        material.emissiveIntensity = 0;
+        object.material = material;
+        // Named CAD meshes are in model metres relative to the first floor.
+        if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+        accents.push({mesh:object,original,material,paper:accent==='paper',height:object.geometry.boundingBox.max.y});
+      }
       const spec = outdoorLightSpec(object.userData[channel === 'indoor' ? 'indoorLight' : 'outdoorLight']);
       if (!spec) return;
       const original = object.material;
       // GLB materials may be shared; only this actual emitter should become emissive.
       const materials = (Array.isArray(original) ? original : [original]).map(material => material.clone() as MeshStandardMaterial);
+      if (spec.style==='paper_pendant') for (const material of materials) material.emissiveMap=material.map;
       object.material = Array.isArray(original) ? materials : materials[0];
       const light = new SpotLight(spec.color_hex, 0, spec.visual_range_m,
         spec.beam_angle_degrees * Math.PI / 360, 0.72, 2);
@@ -111,6 +128,12 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
     rankedForWalk = false;
     root.updateWorldMatrix(true, true);
     const activeIds: string[] = [];
+    for (const {mesh,material,paper,height} of accents) {
+      const circuit = String(mesh.userData.cadName).startsWith('F2:') ? 'F2:indoor_lights' : 'F1:indoor_lights';
+      const enabled = settings.indoorLights && settings.partVisibility[circuit]
+        && isObjectVisible(mesh) && (!settings.cutaway || height <= settings.heightMm/1000);
+      material.emissiveIntensity = enabled ? (paper ? .72 : 1.6) : 0;
+    }
     let shadowLights = 0;
     for (const fixture of fixtures) {
       const { spec, light, glow, diffuser, materials } = fixture;
@@ -124,7 +147,7 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       glow.visible = active;
       for (const material of materials) if (material.emissive) {
         material.emissive.copy(active ? new Color(spec.color_hex) : new Color(0x000000));
-        material.emissiveIntensity = active ? 2.5 : 0;
+        material.emissiveIntensity = active ? (spec.style==='paper_pendant' ? .76 : 2.5) : 0;
       }
       if (active) { activeIds.push(spec.id); if (light.castShadow) shadowLights++; }
     }
@@ -139,6 +162,11 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       fixture.light.dispose();
     }
     effects.removeFromParent(); texture.dispose(); glowMaterial.dispose();
+    for (const {mesh,original,material} of accents) {
+      mesh.material=original;
+      material.dispose();
+    }
+    accents.length=0;
     fixtures.length = ranked.length = 0; root = undefined;
   }
   // Keep every diffuser emissive. Limit expensive per-pixel spot calculations

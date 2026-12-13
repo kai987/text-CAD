@@ -61,14 +61,16 @@ class NamedGlbMetadataTests(unittest.TestCase):
         self.stack.enter_context(patch.object(house_3d, "read_scene", return_value=scene))
         self.stack.enter_context(patch.object(house_3d, "apply_interior_materials"))
         self.stack.enter_context(patch.object(house_3d, "apply_exterior_materials", side_effect=lambda doc, binary: binary))
-        self.stack.enter_context(patch.object(house_3d, "apply_outdoor_lighting_materials"))
-        self.stack.enter_context(patch("lib.indoor_lighting.apply_indoor_lighting_metadata"))
+        self.outdoor = self.stack.enter_context(patch.object(house_3d, "apply_outdoor_lighting_materials"))
+        self.indoor = self.stack.enter_context(patch("lib.indoor_lighting.apply_indoor_lighting_metadata"))
 
     def test_display_metadata_and_groups_do_not_modify_geometry_materials_or_transforms(self):
         details = house_3d.restore_glb_hierarchy(
             Path("model.step"), self.path, scene_name="apartment_2ldk", source="A01 参考計画",
         )
         document, binary = decode(self.path.read_bytes())
+        self.outdoor.assert_not_called()
+        self.indoor.assert_not_called()
         self.assertEqual(binary, self.binary)
         for field in ("buffers", "bufferViews", "accessors", "materials"):
             self.assertEqual(document[field], self.document[field])

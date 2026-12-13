@@ -14,7 +14,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Material, MeshStandardMaterial } from 'three';
 import { asset, assetSha256, modelAsset } from './data';
-import { modelLayouts, settingsForPreset } from './model-state';
+import { isPartVisible, modelLayouts, settingsForPreset } from './model-state';
 import type { ModelLayout, ModelPartId, ModelSettings } from './model-state';
 import { bindCadNodes, centerModelAtFloorDatum, isObjectVisible, selectionFor, visibleMeshes } from './model-scene';
 import type { ModelSelection } from './model-scene';
@@ -412,6 +412,10 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     settings = next;
     layout.groups.forEach(g => { const part = groupObjects.get(g.id); if (part) part.visible = !!next.visibility[g.id]; });
     layout.parts.forEach(p => { const part = groupObjects.get(p.id); if (part) part.visible = !!next.partVisibility[p.id]; });
+    // Lift the dropped ceiling with the upper slab for an open kitchen view.
+    // Keep it selectable when the finish layer is isolated.
+    const soffit=baselineCadObjects.get('F1:finishes:kitchen:soffit');
+    if (soffit) soffit.visible=isPartVisible(next,'F2:floor_slab') || !isPartVisible(next,'F1:fixtures');
     // The independent frame and its foundation replace both original proposal groups.
     // Keep this intent when cutaway and individual-category controls make a custom view.
     if (structuralSystem) {

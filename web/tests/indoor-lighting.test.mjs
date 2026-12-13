@@ -12,9 +12,16 @@ test('exported room lights follow power, floor visibility and actual cut height;
  const objects=bindCadNodes(gltf);centerModelAtFloorDatum(gltf.scene,objects);
  const scene=new Scene();scene.add(gltf.scene);const bounds=new Box3().setFromObject(gltf.scene);
  const emitters=[...objects.values()].filter(o=>o.isMesh && o.userData.indoorLight);
- assert.equal(emitters.length,16);assert.equal(new Set(emitters.map(o=>o.userData.indoorLight.id)).size,16);
+ assert.equal(emitters.length,17);assert.equal(new Set(emitters.map(o=>o.userData.indoorLight.id)).size,17);
  const runtime=createIndoorLighting(scene);runtime.register(gltf.scene);runtime.register(gltf.scene);
- const settings=settingsForPreset('exterior');assert.equal(runtime.update(settings).active,16);
+ const settings=settingsForPreset('exterior');assert.equal(runtime.update(settings).active,17);
+ const accents=[...objects.values()].filter(o=>o.userData.interiorAccent);
+ assert.equal(accents.length,7);
+ assert.ok(accents.every(o=>o.material.emissiveIntensity>0));
+ runtime.update({...settings,indoorLights:false});
+ assert.ok(accents.every(o=>o.material.emissiveIntensity===0));
+ runtime.update({...settings,partVisibility:{...settings.partVisibility,'F2:indoor_lights':false}});
+ assert.ok(accents.every(o=>(o.material.emissiveIntensity>0)===o.userData.cadName.startsWith('F1:')));
  objects.get('F1').visible=false;assert.equal(runtime.update(settings).active,9);
  objects.get('F2').visible=false;assert.equal(runtime.update(settings).active,2);
  objects.get('attic').visible=false;assert.equal(runtime.update(settings).active,0);
@@ -38,7 +45,7 @@ test('walk lighting tracks the five closest fixtures and restores the full model
  runtime.update(settings);
  const lights=[];
  scene.traverse(o=>{ if(o.isSpotLight) lights.push(o); });
- assert.equal(lights.length,16);
+ assert.equal(lights.length,17);
  const eye=new Vector3();
  for (const position of [[1.4,1.55,1],[2.35,1.55,-3.4],[4.7,4.35,-3.76],[4.22,6.6,-1.26]]) {
    eye.fromArray(position);
@@ -84,7 +91,7 @@ test('every pendant and attic diffuser is visible through its shade from above',
   const hit=ray.intersectObject(group,true)[0];
   assert.equal(hit?.object,emitter,fixture.id+' is occluded by its exported shade');examined++;
  }
- assert.equal(examined,13);
+ assert.equal(examined,14);
  runtime.update(settingsForPreset('exterior'));
  assert.ok(emitters.every(o=>o.material.emissiveIntensity>0));
  runtime.update({...settingsForPreset('exterior'),indoorLights:false});

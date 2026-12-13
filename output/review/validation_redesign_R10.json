@@ -1527,8 +1527,8 @@
     }
   ],
   "sha256": {
-    "output/pdf/house_floor_plans_R10_JP.pdf": "54b100da26482c0d756dbc6aa224cf33298ce8aaecdda1adae17d79acf38c028",
-    "DXF/house_redesign_R10_1f.dxf": "eeb6bda6826e40179f409ff1d4c18ccd06c05ae75664d1968e76a37304181af7",
-    "DXF/house_redesign_R10_2f.dxf": "7603a927c2de771d67e6e8d476840f3c7bbcd95c006f7b1bec666a07f06f7811"
+    "output/pdf/house_floor_plans_R10_JP.pdf": "1d8f6aefd1d082688fee50e710f474fb2b4bb4d5b84156f661d42cbaebc10a65",
+    "DXF/house_redesign_R10_1f.dxf": "df08522e1b43b40643e23b4dc8d84fa6c8e2394b8476563912f056bbdfa8ea19",
+    "DXF/house_redesign_R10_2f.dxf": "66430fdaf60dbae8f5d6c5cbc71b26f910834856aed7e936c7d091e2edc6e727"
   }
 }

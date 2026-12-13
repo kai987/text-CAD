@@ -1,5 +1,7 @@
 import { AmbientLight, Box3, PerspectiveCamera, PointLight, Vector3 } from 'three';
 import { walkSurroundings } from './walk-surroundings.ts';
+import { bindWalkLook } from './walk-look.ts';
+import type { MouseLook } from './walk-look.ts';
 import type { Object3D, Scene } from 'three';
 import { advance, currentRoom, doors, site, stops, walkHeight } from './walk-layout.ts';
 import type { WalkPose, WalkStop, Obstacles, WalkRect } from './walk-layout';
@@ -77,7 +79,7 @@ function automaticDoors(objects: ReadonlyMap<string,Object3D>) {
   };
 }
 
-export interface WalkFrame extends WalkPose { room:string; height:number }
+export interface WalkFrame extends WalkPose { room:string; height:number; mouseLook:MouseLook }
 
 /** Back off quickly on slow GPUs. Require sustained headroom before resizing
  * upwards to avoid oscillating between two drawing buffer sizes. */
@@ -110,13 +112,15 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   scene.add(bounce,fill);
   const held=new Set<string>();
   let pose={...stops.approach},last=0,eye=0,night=false,indoor=true;
-  let pointer:number|null=null,px=0,py=0,dragged=false;
+  let mouseLook:MouseLook='drag', looked=false;
   function resize() {
     camera.aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
     camera.fov=camera.aspect<1 ? 84 : 69;
     camera.updateProjectionMatrix();
   }
   function look(dx:number,dy:number) {
+    if (!dx && !dy) return;
+    looked=true;
     pose.yaw+=dx;
     pose.pitch=Math.max(-1.31,Math.min(1.31,pose.pitch+dy));invalidate();
   }
@@ -125,27 +129,21 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     if (pressed) held.add(code); else held.delete(code);
     invalidate();
   }
-  function suspend() { held.clear(); pointer=null; last=0; }
+  function stopMoving() { held.clear(); last=0; looked=false; }
+  function suspend() { stopMoving(); releaseLook(); }
   function keyboard(e:KeyboardEvent) {
     if (!['KeyA','KeyD','KeyW','KeyS','KeyQ','KeyE','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) return;
     if (e.type==='keyup' && held.has(e.code)) { key(e.code,false);return; }
-    if (e.altKey||e.metaKey||e.ctrlKey||!canvas.getClientRects().length ||
+    if (e.repeat||e.altKey||e.metaKey||e.ctrlKey||!canvas.getClientRects().length ||
         (e.type==='keydown' && e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]'))) return;
     e.preventDefault();key(e.code,e.type==='keydown');
   }
-  function down(e:PointerEvent) {
-    if(pointer!==null || e.button!==0) return;
-    canvas.focus({preventScroll:true}); canvas.setPointerCapture(e.pointerId);pointer=e.pointerId;px=e.clientX;py=e.clientY;
-  }
-  function drag(e:PointerEvent) {
-    if (e.pointerId!==pointer)return;
-    dragged=true;
-    look((e.clientX-px)*.005,(py-e.clientY)*.005); px=e.clientX;py=e.clientY;
-  }
-  function up(e:PointerEvent) { if (e.pointerId===pointer) pointer=null; }
   const events=new AbortController(), options={signal:events.signal};
-  canvas.addEventListener('pointerdown',down,options);canvas.addEventListener('pointermove',drag,options);
-  canvas.addEventListener('lostpointercapture',up,options);
+  const releaseLook=bindWalkLook(canvas,events.signal,look,mode=>{
+    mouseLook=mode;
+    if (mode==='drag') stopMoving();
+    invalidate();
+  });
   window.addEventListener('keydown',keyboard,options);window.addEventListener('keyup',keyboard,options);
   window.addEventListener('blur',suspend,options);document.addEventListener('visibilitychange',suspend,options);
   const input=(...keys:string[])=>Number(keys.some(k=>held.has(k)));
@@ -171,13 +169,13 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     bounce.intensity=inside ? (indoor ? (night?1.45:.57) : (night?.025:.27)) : 0;
     fill.intensity=inside && night && indoor ? .84 : 0;
     const {moving,opened}=panels.update(pose,dt,instant);
-    const frame={...pose,room,height:floor};
+    const frame={...pose,room,height:floor,mouseLook};
     canvas.dataset.walkPose=JSON.stringify(frame);
     const openIds=opened.join(',');
     if (canvas.dataset.openDoors!==openIds) canvas.dataset.openDoors=openIds;
     report(frame);
-    const active=dragged||moving||turn||beforeX!==pose.x||beforeY!==pose.y||Math.abs(target-eye)>.5;
-    dragged=false;
+    const active=looked||moving||turn||beforeX!==pose.x||beforeY!==pose.y||Math.abs(target-eye)>.5;
+    looked=false;
     last=active ? time : 0;
     if (active) invalidate();
     return active ? dt : 0;

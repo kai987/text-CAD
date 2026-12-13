@@ -1,6 +1,68 @@
 import { expect, test } from '@playwright/test';
 import type { WalkFrame } from '../src/walk-controller';
 
+test('click to look freely, walk in the new direction, and release the mouse independently', async ({page}, info) => {
+  test.skip(info.project.name!=='desktop', 'Touch navigation is exercised in the walkthrough test.');
+  await page.addInitScript(()=>localStorage.setItem('text-cad.locale','en'));
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{ if(message.type()==='error') errors.push(message.text()); });
+  await page.goto('?model=house&view=3d&walk=entry&environment=day');
+  const canvas=page.locator('.scene-host canvas');
+  const frame=async():Promise<WalkFrame>=>JSON.parse((await canvas.getAttribute('data-walk-pose'))!);
+  const lock=()=>canvas.evaluate(el=>document.pointerLockElement===el);
+  await expect(page).toHaveTitle(/Japanese two-storey house/);
+  await expect(canvas).toHaveAttribute('data-projection','first-person');
+  await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  const box=(await canvas.boundingBox())!;
+  const x=box.x+box.width/2, y=box.y+box.height/2;
+  const start=await frame();
+  // The standalone headless shell can deny pointer lock. Only accept the
+  // bounded fallback if the browser actually reports this limitation.
+  const support=await canvas.evaluateHandle(el=>{
+    const state={denied: !el.requestPointerLock || !document.exitPointerLock};
+    document.addEventListener('pointerlockerror',()=>{ state.denied=true; },{once:true});
+    return state;
+  });
+  await page.mouse.click(x,y);
+  await expect.poll(async()=> (await frame()).mouseLook).not.toBe('drag');
+  const captured=await lock();
+  if (captured) {
+    await expect(page.locator('.walk-reticle')).toBeVisible();
+    await expect(page.locator('.walk-guidance')).toContainText('Esc to release');
+  } else {
+    expect(await support.evaluate(state=>state.denied)).toBe(true);
+    await expect(page.locator('.walk-guidance')).toContainText('inside the scene');
+  }
+  await page.mouse.move(x+150,y-60);
+  await expect.poll(async()=> (await frame()).yaw).toBeGreaterThan(start.yaw+.1);
+  const turned=await frame();
+  expect(turned.pitch).toBeGreaterThan(start.pitch);
+  expect([turned.x,turned.y]).toEqual([start.x,start.y]);
+  await page.keyboard.down('w');
+  await expect.poll(async()=> (await frame()).y).toBeGreaterThan(start.y+100);
+  await page.keyboard.up('w');
+  expect((await frame()).x).toBeGreaterThan(start.x);
+  await page.keyboard.press('Escape');
+  await expect.poll(lock).toBe(false);
+  await expect(page.locator('.walk-reticle')).toHaveCount(0);
+  await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  await expect(canvas).toHaveAttribute('data-projection','first-person');
+  await expect(page).toHaveURL(/walk=entry/);
+  const released=await frame();
+  await page.mouse.move(x,y);
+  expect((await frame()).yaw).toBe(released.yaw);
+  await page.mouse.down();
+  await page.mouse.move(x-90,y+30);
+  await page.mouse.up();
+  await expect.poll(async()=> (await frame()).yaw).toBeLessThan(released.yaw);
+  expect(await lock()).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(canvas).toHaveAttribute('data-projection','orthographic');
+  await expect(page.locator('[role="alert"],vite-error-overlay')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('house walkthrough opens doors, traverses the stair and restores the cutaway', async ({page}, info) => {
   await page.addInitScript(()=>localStorage.setItem('text-cad.locale','en'));
   const errors:string[]=[];
@@ -68,6 +130,7 @@ test('house walkthrough opens doors, traverses the stair and restores the cutawa
     await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...centre,x:centre.x+80}]});
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await until(p=>p.yaw>before+.2);
+    expect((await pose()).mouseLook).toBe('drag');
     await session.detach();
   }
 

@@ -24,7 +24,11 @@ The viewer supports Chinese, Japanese and English, component selection and visib
 
 ### Explore the detached house
 
-In the 3D model, choose **Walk through**. Use **WASD** or hold the on-screen arrows to move. Drag to look around, or use **Q/E** to turn. Doors open as you approach. From **Entrance**, walk straight up the first flight, turn left on the landing and double back to reach the upstairs hall. **Go to** includes the bedrooms, balcony and storage attic. Use the shortcut to inspect the attic. **Esc** or **Exit walk** restores the previous model view.
+Choose **Walk through** in the 3D model. Click the scene once, then move the mouse to look around without holding a button. **WASD** moves relative to where you’re looking. Press **Esc** to release the mouse and stay in the room. Press **Esc** again or choose **Exit walk** to restore the model view.
+
+If the browser blocks mouse capture, the camera follows the cursor within the scene. You can also drag to look, turn with **Q/E**, or hold the on-screen arrows to move. On touchscreens, swipe to look around.
+
+Doors open as you approach. From **Entrance**, walk straight up the first flight, turn left on the landing and double back to reach the upstairs hall. **Go to** includes the bedrooms, balcony and storage attic. Use the shortcut to inspect the attic.
 
 The [site drawing](DXF/house_site_plan.dxf) shows two 3,000 × 6,000 mm bays and a separate 1,500 mm approach. The demonstration lot extends 1,000 mm farther south. The illustrated [Nissan GT-R R35](https://history.nissan.co.jp/GT-R/R35/1904/www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/gt-r/2203/pdf/gt-r_specsheet.pdf#page=2) and [Toyota Century SUV](https://global.toyota/en/newsroom/toyota/39708909.html) use published body dimensions and wheelbases. Static fit assumes folded mirrors. Door clearance and turning paths remain unverified. The street and distant trees are viewer scenery. The [STEP](STEP/house_3d.step) and [GLB](GLB/house_3d.glb) include the vehicles, finishes and furniture.
 

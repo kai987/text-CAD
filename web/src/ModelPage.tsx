@@ -46,7 +46,7 @@ export default function ModelPage({ settings, setSettings }: Props) {
   const walking=!!walk;
   useEffect(()=>{
     if(!walking)return;
-    const exit=(event:KeyboardEvent)=>{ if(event.key==='Escape')changeWalk(null); };
+    const exit=(event:KeyboardEvent)=>{ if(event.key==='Escape' && !event.repeat && !event.defaultPrevented)changeWalk(null); };
     window.addEventListener('keydown',exit);
     return ()=>window.removeEventListener('keydown',exit);
   },[walking,changeWalk]);

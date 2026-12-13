@@ -53,10 +53,19 @@ test('click to look freely, walk in the new direction, and release the mouse ind
   await page.keyboard.press('Escape');
   await expect.poll(lock).toBe(false);
   await expect(page.locator('.walk-reticle')).toHaveCount(0);
-  await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  await expect.poll(async()=> (await frame()).mouseLook).toBe('drag');
+  await expect(canvas).toHaveAttribute('data-render-state','idle');
   await expect(canvas).toHaveAttribute('data-projection','first-person');
   await expect(page).toHaveURL(/walk=entry/);
   const released=await frame();
+  // On slow GPUs the key can stay down long enough to reach the door.
+  // Its contextual action then takes the place of the general look hint.
+  if (released.action==='openDoor' || released.action==='closeDoor') {
+    const name=released.action==='openDoor'?'Open door':'Close door';
+    await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+  } else {
+    await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  }
   await page.mouse.move(x,y);
   expect((await frame()).yaw).toBe(released.yaw);
   await page.mouse.down();

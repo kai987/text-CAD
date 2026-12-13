@@ -30,11 +30,17 @@ test('click to look freely, walk in the new direction, and release the mouse ind
   if (captured) {
     await expect(page.locator('.walk-reticle')).toBeVisible();
     await expect(page.locator('.walk-guidance')).toContainText('Esc to release');
+    await expect(canvas).toHaveAttribute('data-render-state','idle');
+    expect((await frame()).yaw).toBe(start.yaw);
+    expect((await frame()).pitch).toBeCloseTo(start.pitch);
+    // Playwright's absolute mouse.move can be cancelled by recentering
+    // in headless Chromium. Send relative motion under the actual lock.
+    await canvas.dispatchEvent('mousemove',{movementX:150,movementY:-60});
   } else {
     expect(await support.evaluate(state=>state.denied)).toBe(true);
     await expect(page.locator('.walk-guidance')).toContainText('inside the scene');
+    await page.mouse.move(x+150,y-60);
   }
-  await page.mouse.move(x+150,y-60);
   await expect.poll(async()=> (await frame()).yaw).toBeGreaterThan(start.yaw+.1);
   const turned=await frame();
   expect(turned.pitch).toBeGreaterThan(start.pitch);

@@ -12,6 +12,7 @@ export function bindWalkLook(
   const ownsLock = () => doc.pointerLockElement === canvas;
   let mode: MouseLook = 'drag';
   let pending = false;
+  let firstMotion = false;
   let pointer: number | null = null;
   let x = 0, y = 0, dragging = false;
 
@@ -44,6 +45,7 @@ export function bindWalkLook(
   }
   function capture() {
     pending = true;
+    firstMotion = true;
     if (!canvas.requestPointerLock || !doc.exitPointerLock) return fallback();
     try {
       // Older engines return void and only signal completion via events.
@@ -81,7 +83,11 @@ export function bindWalkLook(
   canvas.addEventListener('pointerup', e => {
     if (e.pointerId !== pointer) return;
     pointer = null;
-    if (e.pointerType === 'mouse' && !dragging && e.button === 0) capture();
+    if (e.pointerType === 'mouse' && !dragging && e.button === 0) {
+      x = e.clientX;
+      y = e.clientY;
+      capture();
+    }
   }, {signal});
   canvas.addEventListener('lostpointercapture', e => {
     if (e.pointerId === pointer) pointer = null;
@@ -90,7 +96,14 @@ export function bindWalkLook(
     if (mode === 'bounded' && e.pointerType === 'mouse') release();
   }, {signal});
   doc.addEventListener('mousemove', e => {
-    if (mode === 'locked' && ownsLock()) rotate(e.movementX * .0025, -e.movementY * .0025);
+    if (mode !== 'locked' || !ownsLock() || (!e.movementX && !e.movementY)) return;
+    // Chromium can report a warp from the click to (0, 0) on lock.
+    // Ignore only that initial displacement, keeping genuine fast turns.
+    if (firstMotion) {
+      firstMotion = false;
+      if (e.movementX === -Math.floor(x) && e.movementY === -Math.floor(y)) return;
+    }
+    rotate(e.movementX * .0025, -e.movementY * .0025);
   }, {signal});
   doc.addEventListener('pointerlockchange', lockChanged, {signal});
   doc.addEventListener('pointerlockerror', fallback, {signal});

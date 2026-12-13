@@ -4,12 +4,102 @@ import { loadGlbGeometry } from './helpers/load-glb-geometry.mjs';
 import { bindCadNodes, centerModelAtFloorDatum } from '../src/model-scene.ts';
 import { walkObstacles, walkResolution } from '../src/walk-controller.ts';
 import { walkFinishes } from '../src/walk-finishes.ts';
-import { stops, advance, canStand, currentRoom, walkHeight, parseStop } from '../src/walk-layout.ts';
+import { Box3, Ray, Vector3 } from 'three';
+import { ladderModel, atticTour, ladderBlock, betweenRungs } from '../src/walk-attic.ts';
+import { walkDoors } from '../src/walk-doors.ts';
+import { stops, advance, canStand, currentRoom, walkHeight, parseStop, hatch } from '../src/walk-layout.ts';
 
 const model = await loadGlbGeometry(new URL('../../GLB/house_3d.glb', import.meta.url));
 const objects = bindCadNodes(model);
 assert.ok(centerModelAtFloorDatum(model.scene, objects));
 const blocks = walkObstacles(objects, model.scene);
+
+test('fold and climb the CAD ladder, keep both landings clear and restore the static assembly',()=>{
+  const source=objects.get('attic_access');
+  const before=new Box3().setFromObject(source,true);
+  const ladder=ladderModel(source);
+  const tour=atticTour(ladder);
+  const pose={...stops.hall};
+  const lid=ladder.group.children.find(child=>child.children.some(node=>node.userData.cadName==='attic_access:hatch_lid'));
+  ladder.group.updateMatrixWorld(true);
+  const folded=new Box3().setFromObject(lid,true);
+  assert.ok(folded.min.y>5.4 && Math.abs(folded.max.y-5.576)<.001);
+  assert.equal(tour.action(stops.living),null);
+  assert.equal(tour.action({...pose,x:3100}),null);
+  function finish(command) {
+    assert.ok(tour.start(pose,command));
+    assert.equal(tour.action(pose),null);
+    assert.equal(tour.start(pose,command),false);
+    let last;
+    for (let i=0;i<400 && tour.busy();i++) {
+      const point=tour.step(pose,.02);
+      if (!point) continue;
+      if (last) assert.ok(Math.abs(last.eye-point.eye)<40,'continuous eye height');
+      if (point.eye>=5540 && point.eye<=5630) {
+        assert.ok(pose.x>hatch[0] && pose.x<hatch[2] && pose.y>hatch[1] && pose.y<hatch[3]);
+      }
+      last=point;
+    }
+    assert.ok(!tour.busy());
+    assert.ok(canStand(pose.x,pose.y,pose.level,blocks));
+    return last;
+  }
+  finish('lower');
+  assert.equal(tour.action(pose),'climb');
+  const ray=new Ray(new Vector3(.63,4.35,-3.83),new Vector3(1,0,0));
+  assert.ok(betweenRungs(ray,3.25));
+  assert.ok(!betweenRungs(ray,1));
+  const blocked={...blocks,2:[...blocks[2],ladderBlock]};
+  advance(pose,3600,0,blocked);
+  assert.ok(pose.x<ladderBlock[0] && pose.x>2400);
+  assert.equal(finish('climb').floor,5618);
+  assert.equal(pose.level,3);
+  assert.equal(tour.action(pose),'descend');
+  assert.equal(tour.start(pose,'retract'),false);
+  assert.equal(finish('descend').floor,2800);
+  assert.equal(pose.level,2);
+  finish('retract');
+  assert.equal(tour.state,'stowed');
+  assert.ok(tour.start(pose,'lower'));
+  tour.step(pose,.4);
+  tour.reset(true);
+  assert.equal(tour.action(stops.attic),'descend');
+  tour.reset(false);
+  assert.equal(tour.action(pose),'lower');
+  ladder.dispose();
+  assert.ok(before.equals(new Box3().setFromObject(source,true)));
+});
+
+test('manually closed doors block movement, reopen on demand and resume proximity mode on departure',()=>{
+  const panels=walkDoors(objects);
+  const pose={...stops.entry,y:-700};
+  const update=()=>panels.update(pose,.5,false).opened.includes('D01');
+  assert.equal(update(),true);
+  assert.equal(panels.interact(pose,objects.get('F1:D01:handle')),true);
+  assert.equal(update(),false);
+  const obstacles={1:[],2:[],3:[]};
+  panels.blockClosed(obstacles);
+  advance(pose,0,1500,obstacles);
+  assert.ok(pose.y<0);
+  assert.equal(panels.prompt(pose),'openDoor');
+  assert.ok(panels.interact(pose));
+  assert.equal(update(),true);
+  pose.y=90;
+  panels.interact(pose,objects.get('F1:D01_door_swing'));
+  assert.equal(update(),true,'must not close on the player');
+  pose.y=-4000;
+  assert.equal(update(),false);
+  pose.y=-700;
+  assert.equal(update(),true);
+  const upper={...stops.hall,x:3900};
+  assert.ok(panels.update(upper,.5,true).opened.includes('D21'));
+  const gap=new Ray(new Vector3(3.9,4.35,-3.83),new Vector3(1,0,0));
+  assert.equal(panels.opening(upper,gap,.1),false);
+  assert.equal(panels.opening(upper,gap,1),true);
+  assert.ok(!panels.update(upper,.5,false).opened.includes('D21'));
+  panels.close();
+  assert.equal(objects.get('F2:D21_door_slide').position.length(),0);
+});
 
 test('walkthrough shading stays on the finished floor and is removed on exit', () => {
   const slab=objects.get('F2:floor_slab');

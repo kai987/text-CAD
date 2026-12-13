@@ -7,6 +7,7 @@ export function bindWalkLook(
   signal: AbortSignal,
   rotate: (yaw: number, pitch: number) => void,
   onChange: (mode: MouseLook) => void,
+  interact?: (x: number, y: number, locked: boolean) => boolean,
 ) {
   const doc = canvas.ownerDocument;
   const ownsLock = () => doc.pointerLockElement === canvas;
@@ -59,6 +60,7 @@ export function bindWalkLook(
     if (pointer !== null || e.button !== 0 || pending) return;
     canvas.focus({preventScroll:true});
     if (mode !== 'drag') {
+      if (e.pointerType === 'mouse' && interact?.(e.clientX,e.clientY,mode==='locked')) return;
       release();
       if (e.pointerType === 'mouse') return;
     }
@@ -74,7 +76,7 @@ export function bindWalkLook(
     if (!follow && e.pointerId !== pointer) return;
     const dx = e.clientX - x, dy = e.clientY - y;
     // Keep a small amount of mouse jitter from turning a click into a drag.
-    if (!follow && !dragging && e.pointerType === 'mouse' && dx*dx + dy*dy < 16) return;
+    if (!follow && !dragging && dx*dx + dy*dy < 16) return;
     dragging = true;
     x = e.clientX;
     y = e.clientY;
@@ -83,7 +85,9 @@ export function bindWalkLook(
   canvas.addEventListener('pointerup', e => {
     if (e.pointerId !== pointer) return;
     pointer = null;
-    if (e.pointerType === 'mouse' && !dragging && e.button === 0) {
+    if (dragging || e.button !== 0 || Math.hypot(e.clientX-x,e.clientY-y)>=4) return;
+    if (interact?.(e.clientX,e.clientY,false)) return;
+    if (e.pointerType === 'mouse') {
       x = e.clientX;
       y = e.clientY;
       capture();

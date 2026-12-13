@@ -13,6 +13,7 @@ export const atticDeck = [deck[0],deck[1],deck[3],deck[4]];
 export const hatch = [opening[0],opening[1],opening[3],opening[4]];
 const hatchGuard = [hatch[0]-40,hatch[1]-40,hatch[2]+40,hatch[3]+40];
 const p = plan.parameters;
+export const storeyHeight=p.storey_height;
 const step = p.tread, halfRise = p.storey_height/2;
 const stair = floors[1].rooms.find(room => room.id === 'stairs')!.polygon_mm;
 const west = Math.min(...stair.map(a => a[0])), east = Math.max(...stair.map(a => a[0]));
@@ -31,7 +32,7 @@ export const stops = {
   wash: stop(1,4630,5590,30,-17),
   bath: stop(1,6660,5580,42,-23),
   stairs: stop(1,1630,3510,0,14),
-  hall: stop(2,630,3830,90,-6),
+  hall: stop(2,630,3830,90,26),
   master: stop(2,4770,3760,131,-15),
   bed2: stop(2,2230,2940,165,-18),
   bed3: stop(2,3940,4780,69,-12),

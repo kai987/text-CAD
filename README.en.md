@@ -30,7 +30,9 @@ Choose **Walk through** in the 3D model. Click the scene once, then move the mou
 
 If the browser blocks mouse capture, the camera follows the cursor within the scene. You can also drag to look, turn with **Q/E**, or hold the on-screen arrows to move. On touchscreens, swipe to look around.
 
-Doors open as you approach. From **Entrance**, walk straight up the first flight, turn left on the landing and double back to reach the upstairs hall. **Go to** includes the bedrooms, balcony and storage attic. Use the shortcut to inspect the attic.
+Doors open as you approach. Click or tap a door or its opening to toggle it. A door you close stays closed until you reopen it or move away. With mouse look active, aim the centre dot and click.
+
+From **Entrance**, walk straight up the first flight, turn left on the landing and double back to the **Upstairs hall**. Stay on the stair side of the hatch and look up. Click the hatch or press **F** to lower the ladder. Choose **Climb up** or press **F** again. In the attic, choose **Climb down** or press **F** to return. Click the ladder or press **R** to stow it. The same actions are available as on-screen buttons. **Go to** still provides a shortcut to each stop.
 
 The [site drawing](DXF/house_site_plan.dxf) shows two 3,000 × 6,000 mm bays and a separate 1,500 mm approach. The demonstration lot extends 1,000 mm farther south. The illustrated [Nissan GT-R R35](https://history.nissan.co.jp/GT-R/R35/1904/www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/gt-r/2203/pdf/gt-r_specsheet.pdf#page=2) and [Toyota Century SUV](https://global.toyota/en/newsroom/toyota/39708909.html) use published body dimensions and wheelbases. Static fit assumes folded mirrors. Door clearance and turning paths remain unverified. The street and distant trees are viewer scenery. The [STEP](STEP/house_3d.step) and [GLB](GLB/house_3d.glb) include the vehicles, finishes and furniture.
 

@@ -82,7 +82,7 @@ export default function ModelPage({ settings, setSettings }: Props) {
       structuralParts={structuralParts} />}
     <section className="viewer-panel" aria-label={copy.model.region}>
       {walk ? <div className="walk-header">
-        <WalkBar request={walk} onGo={changeWalk} onExit={()=>changeWalk(null)}/>
+        <WalkBar onGo={changeWalk} onExit={()=>changeWalk(null)}/>
         <SceneLightingControls settings={settings} setSettings={setSettings} ready={ready}/>
       </div> : <div className="viewer-toolbar">
         <h1>{copy.model.title}</h1>

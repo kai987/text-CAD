@@ -170,6 +170,9 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop, mobile]
+        # Keep the three slow WebGL workloads on independent runners, each
+        # using the same tested Pages artifact and a single browser worker.
+        suite: [bridge, walk, viewer]
     defaults:
       run:
         working-directory: web
@@ -185,10 +188,10 @@ jobs:
             /DXF/seto_ohashi_section.dxf
             /STEP/seto_ohashi.step
       - uses: actions/cache/restore@v6
-        if: matrix.project == 'desktop'
+        if: matrix.project == 'desktop' && matrix.suite == 'bridge'
         with: *lfs-cache
       - name: Fetch native reference for the desktop download test
-        if: matrix.project == 'desktop'
+        if: matrix.project == 'desktop' && matrix.suite == 'bridge'
         working-directory: .
         shell: bash
         # Expand just this pointer without scanning the sparse Git tree.
@@ -203,11 +206,23 @@ jobs:
           name: github-pages
           path: ${{ runner.temp }}/pages
       - run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
-      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - name: Run browser suite
+        shell: bash
+        run: |
+          # Playwright matches full test titles, including the source file.
+          # The complement picks up new suites without a workflow change.
+          bridge='bridge(-metadata)?\.spec\.ts'
+          walk='walk(-actions)?\.spec\.ts'
+          case "${{ matrix.suite }}" in
+            bridge) filter=(--grep "$bridge") ;;
+            walk)   filter=(--grep "$walk") ;;
+            viewer) filter=(--grep-invert "$bridge|$walk") ;;
+          esac
+          npm run test:e2e -- --project=${{ matrix.project }} "${filter[@]}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: browser-regression-report-${{ matrix.project }}
+          name: browser-regression-report-${{ matrix.project }}-${{ matrix.suite }}
           path: |
             web/playwright-report
             web/test-results

@@ -15,7 +15,8 @@ test('click to look freely, walk in the new direction, and release the mouse ind
   await expect(canvas).toHaveAttribute('data-projection','first-person');
   await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
   const box=(await canvas.boundingBox())!;
-  const x=box.x+box.width/2, y=box.y+box.height/2;
+  // Click the facade above the interactive front door to capture the mouse.
+  const x=box.x+box.width/2, y=box.y+box.height*.18;
   const start=await frame();
   // The standalone headless shell can deny pointer lock. Only accept the
   // bounded fallback if the browser actually reports this limitation.
@@ -52,10 +53,19 @@ test('click to look freely, walk in the new direction, and release the mouse ind
   await page.keyboard.press('Escape');
   await expect.poll(lock).toBe(false);
   await expect(page.locator('.walk-reticle')).toHaveCount(0);
-  await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  await expect.poll(async()=> (await frame()).mouseLook).toBe('drag');
+  await expect(canvas).toHaveAttribute('data-render-state','idle');
   await expect(canvas).toHaveAttribute('data-projection','first-person');
   await expect(page).toHaveURL(/walk=entry/);
   const released=await frame();
+  // On slow GPUs the key can stay down long enough to reach the door.
+  // Its contextual action then takes the place of the general look hint.
+  if (released.action==='openDoor' || released.action==='closeDoor') {
+    const name=released.action==='openDoor'?'Open door':'Close door';
+    await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
+  } else {
+    await expect(page.locator('.walk-guidance')).toContainText('Click the scene');
+  }
   await page.mouse.move(x,y);
   expect((await frame()).yaw).toBe(released.yaw);
   await page.mouse.down();
@@ -88,7 +98,7 @@ test('house walkthrough opens doors, traverses the stair and restores the cutawa
   await expect(page).toHaveURL(/walk=approach/);
   await expect(canvas).toBeVisible();
   await idle();
-  const marker=page.locator('.walk-map g');
+  const marker=page.locator('.walk-marker');
   const street=await marker.getAttribute('transform');
   await expect(page.locator('.walk-location')).toContainText('Street view');
   expect((await pose()).room).toBe('outside');
@@ -119,6 +129,7 @@ test('house walkthrough opens doors, traverses the stair and restores the cutawa
     await idle();
     expect((await pose()).height).toBe(2800);
     await expect(page.locator('.walk-location')).toContainText('Upstairs hall');
+    await expect(page.getByRole('button',{name:'Lower ladder'})).toBeVisible();
   } else {
     const pad=page.getByRole('button',{name:'Forward',exact:true});
     await pad.scrollIntoViewIfNeeded();

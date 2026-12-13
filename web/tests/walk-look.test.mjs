@@ -17,7 +17,9 @@ test('ignore only the initial pointer-lock warp and keep real motion on every ca
   };
   const events = new AbortController();
   const turns = [];
-  const release = bindWalkLook(canvas, events.signal, (...args) => turns.push(args), () => {});
+  const hits = [];
+  const release = bindWalkLook(canvas, events.signal, (...args) => turns.push(args), () => {},
+    (x,y,locked)=>{ hits.push({x,y,locked});return locked; });
   function capture() {
     for (const type of ['pointerdown','pointerup']) {
       canvas.dispatchEvent(Object.assign(new Event(type), {
@@ -32,6 +34,9 @@ test('ignore only the initial pointer-lock warp and keep real motion on every ca
   move(0,0);
   move(-640,-543);
   assert.equal(turns.length, 0);
+  capture();
+  assert.deepEqual(hits.map(hit=>hit.locked),[false,true]);
+  assert.equal(doc.pointerLockElement,canvas,'interacting under the crosshair keeps mouse look active');
   move(150,-60);
   move(-640,-543);
   assert.deepEqual(turns, [[.375,.15],[-1.6,543*.0025]]);

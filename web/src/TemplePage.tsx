@@ -8,7 +8,22 @@ import { useTheme } from './ThemeContext';
 import { isLocale, languageNames, locales } from './localization';
 import { isThemePreference } from './theme-preferences';
 import { initialSceneLighting, saveSceneLighting, sceneLightingUrl } from './scene-lighting-settings';
-import { layers, templeFolder, templeId, templeNames, views } from './temple-model';
+import { TempleDrawing, drawingCopy } from './TempleDrawing';
+import {
+  layers,
+  templeFolder,
+  templeId,
+  templeNames,
+  views,
+  templePage,
+  sheetPath,
+  templeSTEP,
+  templePDF,
+  sheets,
+  cadSources,
+  cadIndex,
+  type TemplePageId,
+} from './temple-model';
 import type { TempleLayer, TempleSettings, TempleView } from './temple-model';
 import type { createTempleViewer } from './temple-viewer';
 import DownloadFile from './DownloadFile';
@@ -20,7 +35,7 @@ const words = {
     place: 'Temple of Heaven · Beijing',
     parts: 'Layers',
     all: 'Show all',
-    views: ['South', 'Aerial', 'Eaves', 'Interior', 'Caisson'],
+    views: ['South', 'Aerial', 'Eaves', 'Interior', 'Caisson', 'Open plan', 'Cutaway', 'Isometric'],
     layers: [
       'Tiled roofs and finial',
       'Painted brackets',
@@ -36,7 +51,7 @@ const words = {
     files: ['Textured 3D model', 'Model generator', 'Mesh builder', 'Decorative artwork', 'Dimensions and checksums'],
     formats: [
       'Self-contained GLB · metres · Y up',
-      'Python · run with mesh.py and paint.py',
+      'Python · requires hall_geometry.py, mesh.py and paint.py',
       'Python · indexed geometry',
       'Python · painted patterns and stone relief',
       'JSON · T01',
@@ -51,7 +66,7 @@ const words = {
     place: '天壇公園 · 北京',
     parts: '部材表示',
     all: 'すべて表示',
-    views: ['南面', '鳥瞰', '軒下', '殿内', '藻井'],
+    views: ['南面', '鳥瞰', '軒下', '殿内', '藻井', '屋根なし', '断面表示', '等角投影'],
     layers: [
       '瑠璃瓦と宝頂',
       '彩色された組物',
@@ -67,7 +82,7 @@ const words = {
     files: ['テクスチャ付き3Dモデル', 'モデル生成', 'メッシュ生成', '彩画と装飾', '寸法とチェックサム'],
     formats: [
       'GLB · メートル · Y軸が上',
-      'Python · mesh.py、paint.py と一緒に実行',
+      'Python · hall_geometry.py、mesh.py、paint.py と一緒に実行',
       'Python · 形状データ',
       'Python · 彩画と石彫',
       'JSON · T01',
@@ -82,14 +97,14 @@ const words = {
     place: '天坛公园 · 北京',
     parts: '部件显示',
     all: '显示全部',
-    views: ['南立面', '鸟瞰', '斗拱', '殿内', '藻井'],
+    views: ['南立面', '鸟瞰', '斗拱', '殿内', '藻井', '敞顶俯视', '剖切', '等轴测'],
     layers: ['蓝瓦与宝顶', '斗拱与彩画', '门窗与匾额', '28 根木柱', '天花与藻井', '祭台与地面', '三层祈谷坛', '石雕栏杆'],
     description:
       '本模型展示天坛祈年殿与三层祈谷坛。总高 36.8 米，含 5.2 米台基。屋面曲线、彩画纹饰、陈设和灯光均为视觉复原。',
     files: ['带纹理的三维模型', '模型生成程序', '网格构建程序', '彩画与装饰', '尺寸与校验值'],
     formats: [
       '独立 GLB · 米 · Y 轴向上',
-      'Python · 与 mesh.py 和 paint.py 一同运行',
+      'Python · 与 hall_geometry.py、mesh.py 和 paint.py 一同运行',
       'Python · 三维几何',
       'Python · 彩画与石雕纹样',
       'JSON · T01',
@@ -100,14 +115,17 @@ const words = {
     retry: '重试',
   },
 };
-const files = ['temple_of_heaven.glb', 'generate.py', 'mesh.py', 'paint.py', 'manifest.json'];
-
+const tabs = ['3d', 'plan', 'elevation', 'section', 'files'] as const;
+const openPlan: TempleLayer[] = ['roofs', 'brackets', 'ceiling'];
 
 export default function TemplePage() {
   const { locale, copy: base, setLocale } = useLanguage();
   const { preference, setPreference } = useTheme();
   const copy = words[locale];
-  const [download, setDownload] = useState(() => new URLSearchParams(location.search).get('view') === 'files');
+  const t = drawingCopy[locale];
+  const [page, setPage] = useState<TemplePageId>(() => templePage(location.search));
+  const download = page === 'files';
+  const is3d = page === '3d';
   const [view, setView] = useState<TempleView>(() => {
     const camera = new URLSearchParams(location.search).get('camera');
     return views.find((v) => v === camera) ?? 'south';
@@ -130,7 +148,17 @@ export default function TemplePage() {
       active = false;
     };
   }, [download, manifest]);
-  const [hidden, setHidden] = useState<TempleLayer[]>([]);
+  const [hidden, setHidden] = useState<TempleLayer[]>(() => (view === 'overhead' ? openPlan : []));
+  const beforePlan = useRef<TempleLayer[]>([]);
+  function choose(next: TempleView) {
+    if (next === 'overhead') {
+      if (view !== 'overhead') beforePlan.current = hidden;
+      setHidden(openPlan);
+    } else if (view === 'overhead') setHidden(beforePlan.current);
+    setView(next);
+    setReset((n) => n + 1);
+    setShow(false);
+  }
   const [show, setShow] = useState(false);
   const [reset, setReset] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -154,13 +182,13 @@ export default function TemplePage() {
       /* session only */
     }
     const url = new URL(sceneLightingUrl(location.href, lighting));
-    url.searchParams.set('view', download ? 'files' : '3d');
+    url.searchParams.set('view', page);
     if (view === 'south') url.searchParams.delete('camera');
     else url.searchParams.set('camera', view);
     history.replaceState(null, '', url);
-  }, [download, lighting, view]);
+  }, [page, lighting, view]);
   useEffect(() => {
-    if (download || !host.current) return;
+    if (!is3d || !host.current) return;
     const container = host.current;
     let active = true;
     setPhase('loading');
@@ -170,18 +198,34 @@ export default function TemplePage() {
       setPhase('error');
     };
     // Direct download links don't need Three.js or a WebGL context.
-    void import('./temple-viewer').then(({ createTempleViewer }) => {
-      if (active) viewer.current = createTempleViewer(container, latest.current, () => setPhase('ready'), fail);
-    }).catch(fail);
+    void import('./temple-viewer')
+      .then(({ createTempleViewer }) => {
+        if (active) viewer.current = createTempleViewer(container, latest.current, () => setPhase('ready'), fail);
+      })
+      .catch(fail);
     return () => {
       active = false;
       viewer.current?.dispose();
       viewer.current = null;
     };
-  }, [attempt, download]);
-  const tabs = base.app.tabs;
+  }, [attempt, is3d]);
+  function file(path: string, title: string, detail: string, revision = 'T01-D01') {
+    return (
+      <DownloadFile
+        key={path}
+        path={path}
+        type={path.split('.').at(-1)!.toUpperCase()}
+        locale={locale}
+        title={title}
+        detail={detail}
+        manifest={manifest}
+        revision={revision}
+        download={t.download}
+      />
+    );
+  }
   return (
-    <div className="app-shell temple-app">
+    <div className="app-shell temple-app" data-sheet={!is3d && !download}>
       <a className="skip-link" href="#main-content">
         {base.app.skip}
       </a>
@@ -190,20 +234,19 @@ export default function TemplePage() {
           text-CAD
         </a>
         <nav aria-label={base.app.nav}>
-          <button
-            className={'nav-tab' + (!download ? ' active' : '')}
-            aria-current={!download ? 'page' : undefined}
-            onClick={() => setDownload(false)}
-          >
-            {tabs['3d']}
-          </button>
-          <button
-            className={'nav-tab' + (download ? ' active' : '')}
-            aria-current={download ? 'page' : undefined}
-            onClick={() => setDownload(true)}
-          >
-            {tabs.files}
-          </button>
+          {tabs.map((id, i) => {
+            const active = page === id || (id === 'plan' && page === 'terraces');
+            return (
+              <button
+                key={id}
+                className={'nav-tab' + (active ? ' active' : '')}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setPage(id)}
+              >
+                {t.tabs[i]}
+              </button>
+            );
+          })}
         </nav>
         <div className="header-actions">
           <label className="theme-control">
@@ -242,7 +285,7 @@ export default function TemplePage() {
       <div className="model-switcher">
         <label htmlFor="model-choice">{base.models.label}</label>
         <ModelSelect value={templeId} />
-        {!download && (
+        {is3d && (
           <div className="scene-environment">
             {(['day', 'night'] as const).map((time, i) => (
               <button
@@ -266,20 +309,29 @@ export default function TemplePage() {
               <h1>{locale === 'en' ? templeNames[locale] + ' · ' + copy.hall : templeNames[locale]}</h1>
               <p>{copy.description}</p>
             </header>
+            <h2>{t.drawings}</h2>
             <div className="download-list">
-              {files.map((name, i) => (
-                <DownloadFile
-                  key={name}
-                  path={templeFolder + name}
-                  type={name.split('.').at(-1)!.toUpperCase()}
-                  locale={locale}
-                  title={copy.files[i]}
-                  detail={copy.formats[i]}
-                  manifest={manifest}
-                  revision="T01"
-                  download={tabs.files}
-                />
-              ))}
+              {file(templePDF, t.pdf, 'Q–01 – Q–04 · ' + t.note)}
+              {sheets.map((key, i) =>
+                file(
+                  sheetPath(key, 'dxf'),
+                  'Q–0' + (i + 1) + ' · ' + t.names[key],
+                  t.cad + ' · 1:' + [125, 500, 200, 200][i],
+                ),
+              )}
+            </div>
+            <h2>{t.models}</h2>
+            <div className="download-list">
+              {file(templeSTEP, t.step, t.solids)}
+              {file(templeFolder + 'temple_of_heaven.glb', copy.files[0], copy.formats[0], 'T01')}
+            </div>
+            <h2>{t.sources}</h2>
+            <div className="download-list">
+              {cadSources.map((source, i) => file(templeFolder + source, t.code[i], source))}
+              {['generate.py', 'mesh.py', 'paint.py', 'manifest.json'].map((name, i) =>
+                file(templeFolder + name, copy.files[i + 1], name + ' · ' + copy.formats[i + 1], 'T01'),
+              )}
+              {file(cadIndex, copy.files[4] + ' · CAD', 'cad_manifest.json · SHA-256')}
             </div>
             <section className="assumptions">
               <a
@@ -291,6 +343,8 @@ export default function TemplePage() {
               </a>
             </section>
           </div>
+        ) : page !== '3d' ? (
+          <TempleDrawing key={page} sheet={page === 'plan' ? 'hall' : page} plan={setPage} />
         ) : (
           <section className="temple-stage" aria-label={base.model.region} data-night={night}>
             <div className="temple-scene" ref={host} />
@@ -349,15 +403,7 @@ export default function TemplePage() {
             )}
             <div className="temple-views" role="group" aria-label={base.presets.region}>
               {views.map((id, i) => (
-                <button
-                  key={id}
-                  aria-pressed={id === view}
-                  onClick={() => {
-                    setView(id);
-                    setReset((r) => r + 1);
-                    setShow(false);
-                  }}
-                >
+                <button key={id} aria-pressed={id === view} onClick={() => choose(id)}>
                   {copy.views[i]}
                 </button>
               ))}

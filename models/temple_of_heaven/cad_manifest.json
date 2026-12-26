@@ -1,0 +1,66 @@
+{
+  "revision": "T01-D01",
+  "model": "T01",
+  "sheets": [
+    {
+      "key": "hall",
+      "scale": 125,
+      "dimensions_mm": [
+        27080.0,
+        24080.0,
+        3140.0,
+        6123.545
+      ]
+    },
+    {
+      "key": "terraces",
+      "scale": 500,
+      "dimensions_mm": [
+        90300.0,
+        79300.0,
+        68200.0
+      ]
+    },
+    {
+      "key": "elevation",
+      "scale": 200,
+      "dimensions_mm": [
+        5200.0,
+        31600.0,
+        36800.0,
+        32000.0
+      ]
+    },
+    {
+      "key": "section",
+      "scale": 200,
+      "dimensions_mm": [
+        19200.0,
+        5200.0,
+        31600.0,
+        36800.0,
+        32000.0,
+        6040.0
+      ]
+    }
+  ],
+  "unit": "mm",
+  "sha256": {
+    "models/temple_of_heaven/sheet.py": "b3447bd0372be032c84c505ba7d7f8130cccf6f19b4bd4e536347e874291a850",
+    "models/temple_of_heaven/drawings.py": "afb8db6595e708fd9e51e0b93a5abe74d777ea575e66aa448b29c05b420091e5",
+    "models/temple_of_heaven/solids.py": "6b0e4d878def9b4441d927f4bc8af6280fcb4ad7c0c9a30f4edf2dc8ecc9edae",
+    "models/temple_of_heaven/cad.py": "c3e87c7ddde8356123f0aeb5558a0535ebdda7938e8e68da239bd7f5a00cd8e2",
+    "models/temple_of_heaven/manifest.json": "5d9f156adff15d725caea170f6b863daf2acd11a3b7ada8df63464517296652f",
+    "models/temple_of_heaven/hall_geometry.py": "d4b03c5f31e6770d369ece8cf9f1ed5e1c4dc2d7be2262af05ef47b644fa1ce7",
+    "STEP/temple_of_heaven/temple_of_heaven.step": "2899fec9041a37b41201b9765b9f5935ca5341956417767d0f560c990fa942dd",
+    "output/pdf/temple_of_heaven/qinian_hall.pdf": "0506bc7b0becbedb188cb0b7d559c8c7e6e3e77c9b7e1a2ea4dd95a38d61b10f",
+    "DXF/temple_of_heaven/temple_hall.dxf": "3153ab00d0d755fd2c1e4b2d968fd37601fb8831a3e98267562086417687c850",
+    "output/svg/temple_of_heaven/temple_hall.svg": "ef45e776fcd58b7b9bab65d5ffc31cbdcd8dc82bd1bec474d7e3ba23a3ded4a8",
+    "DXF/temple_of_heaven/temple_terraces.dxf": "e88fbec31a1375dd86e4673e14ecaf93646d0a525768b3c5b67725ce9e3fe9ef",
+    "output/svg/temple_of_heaven/temple_terraces.svg": "3cc5f81f8615dcf8d2e47e60d2b7c7a0efe1b0563166940cbaccc228a08acee5",
+    "DXF/temple_of_heaven/temple_elevation.dxf": "72ecf4d2b8d65f19ee1e5f121a81b48d50f489c1a18245aa32fe96086596ec5e",
+    "output/svg/temple_of_heaven/temple_elevation.svg": "71f57477d8d0d125ef44b4148067a6b5e4b3b75d09ce9be454f37971ff3e5d61",
+    "DXF/temple_of_heaven/temple_section.dxf": "dfe0404c87b9398c85579ffed06f16074e28bd86759dacbc69111dca2703b1b6",
+    "output/svg/temple_of_heaven/temple_section.svg": "a8b082d866a9d136b2db26bdf1c6e020e3a345151b612e2656527521376cf958"
+  }
+}

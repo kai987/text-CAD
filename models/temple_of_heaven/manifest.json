@@ -22,8 +22,9 @@
   },
   "sha256": {
     "temple_of_heaven.glb": "51ce38b96e86e0b3ef16791b68f7b24d52e34f51d579cbe1b85c77ce2011d932",
-    "generate.py": "01d304879243a9651db90b3a98dcaf971a0a8ec37110bd81881cdf64d5ab4e47",
+    "generate.py": "0bd3361b1a27bee274cc7b1ede7ef9073020fe2030a7f8c5daf71874eb02a4f0",
     "paint.py": "e4da5a68f360a30b5a7d0986263214b17e95a0d48af2a6668ef0529d18955795",
-    "mesh.py": "d13e8362eb2449afa19e0bc3943e281dd7f725ecb7b972cee0349ac00f3a53c0"
+    "mesh.py": "d13e8362eb2449afa19e0bc3943e281dd7f725ecb7b972cee0349ac00f3a53c0",
+    "hall_geometry.py": "d4b03c5f31e6770d369ece8cf9f1ed5e1c4dc2d7be2262af05ef47b644fa1ce7"
   }
 }

@@ -15,7 +15,7 @@
 | 近郊河川 · RIVER-R01 | 南北投影延長180,000 mm、幅80,000 mm。護岸、歩道、人道橋、樹木、ベンチ、照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 瀬戸大橋の連続2橋 · BRIDGE-R06 | 北橋・南橋の中央支間は990 m・1,100 m。4基の主塔、両端のアンカレイジ、ハンガー定着部、道路・鉄道の2層トラスを収録。昼夜を切り替えて車24台、遊覧船4隻、4両編成の電車2本を追えます。 | [海上から見る](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea) · [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [断面DXF](DXF/seto_ohashi_section.dxf) · [PDF](output/pdf/seto_ohashi_sheets.pdf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [出典と仮定](docs/seto_ohashi_R06.md) |
 | 東京のランドマーク · 東京タワー R12 / スカイツリー R06 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR06・出典](docs/tokyo_skytree_R06.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
-| 北京天壇 · T01 | 祈年殿と三層の祈穀壇。青い瑠璃瓦、彩色された組物、28本の柱と藻井を、昼夜の切り替えと部材別表示で確認できます。 | [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [寸法・参考資料・生成方法](models/temple_of_heaven/README.md) |
+| 北京天壇 · T01 | 祈年殿平面図、祈穀壇配置図、南立面図、東西断面図と、屋根なし・断面表示・等角投影を含む8種類の3D表示。 | [PDF](output/pdf/temple_of_heaven/qinian_hall.pdf) · [DXF](DXF/temple_of_heaven/) · [STEP](STEP/temple_of_heaven/temple_of_heaven.step) · [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [寸法・参考資料・生成方法](models/temple_of_heaven/README.md) |
 
 ビューアーは日本語・中国語・英語に対応し、部材の選択・表示切替、水平断面、家具、昼夜・照明、ライト／ダークテーマを操作できます。住宅では東京・大阪・京都・名古屋とW造・軽量S造・RC造の概念案も比較できます。CADの単位はmm、GLBはm・Y-upです。DXFの文字と寸法は編集可能で、閲覧・印刷用にSVGとPDFも用意しています。
 

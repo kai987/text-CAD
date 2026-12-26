@@ -10,21 +10,31 @@ from math import atan2, cos, pi, sin, sqrt, tan
 from pathlib import Path
 
 import numpy as np
+from hall_geometry import (
+    COFFERS,
+    DAIS,
+    DECK,
+    FLOOR,
+    PEARL,
+    POSTS,
+    RAIL_GAP,
+    RISERS,
+    ROOFS,
+    SCREEN,
+    SECTOR,
+    STAIR_TREAD,
+    STAIR_WIDTH,
+    STYLOBATE,
+    TABLES,
+    TERRACES,
+    TOP,
+    rail_angles,
+    roof_curve,
+)
 from mesh import GLB, TAU, Part, rotation, xyz
 from paint import materials
 
 ROOT = Path(__file__).parent
-SECTOR = TAU / 12
-DECK = 5.2
-FLOOR = 5.88
-TOP = 36.8
-# Lower arris, eave radius, inner radius, rise, number of tile rolls.
-ROOFS = [
-    (14.10, 16.0, 10.15, 2.55, 384),
-    (19.60, 13.91, 7.67, 2.52, 324),
-    (24.94, 11.84, 0.99, 9.18, 276),
-]
-TERRACES = [(45.15, 1.70), (39.65, 3.42), (34.10, DECK)]
 GOLD = "Gilt bronze"
 BLUE = "Azure glaze"
 DARK = "Ink blue"
@@ -120,11 +130,9 @@ def terraces(g):
         # each of the four stair axes. Straight bays use carved infill panels.
         p = Part()
         radius = r - 0.35
-        gap = 4.24
-        begin = np.arcsin(gap / radius)
-        count = round((pi / 2 - 2 * begin) * radius / 1.87)
+        gap = RAIL_GAP
         last = None
-        for a in np.linspace(begin, pi / 2 - begin, count + 1):
+        for a in rail_angles(r):
             foot = xyz(a, radius, y)
             rail_post(p, foot)
             if last is not None:
@@ -136,25 +144,27 @@ def terraces(g):
             p.box("Basalt", xyz(a, r + 0.465, y - 0.29), (0.123, 0.084, 0.012), a)
         g.attach("balustrades", f"carved_gallery_{level}", p, 4)
 
-        tread = 0.405
-        rise = (y - previous) / 9
+        tread = STAIR_TREAD
+        rise = (y - previous) / RISERS
         p = Part()
-        for i in range(1, 10):
+        for i in range(1, RISERS + 1):
             h = previous + i * rise
-            z = r + (9 - i + 0.5) * tread
+            z = r + (RISERS - i + 0.5) * tread
             p.box(
                 STONE,
                 (0, (h + previous) / 2, z),
-                (8.36, i * rise, tread),
+                (STAIR_WIDTH, i * rise, tread),
                 ao=0.85 + i * 0.016,
             )
-            p.box("Chalk", (0, h - 0.026, z + tread * 0.5), (8.36, 0.053, 0.067))
+            p.box("Chalk", (0, h - 0.026, z + tread * 0.5), (STAIR_WIDTH, 0.053, 0.067))
         p.box(STONE, (0, y - 0.105, r - 0.33), (8.42, 0.201, 0.66))
         for side in [-1, 1]:
             x = side * gap
             last = None
             for i in range(4):
-                foot = np.array([x, previous + i * 3 * rise, r + (9 - i * 3) * tread])
+                foot = np.array(
+                    [x, previous + i * 3 * rise, r + (RISERS - i * 3) * tread]
+                )
                 rail_post(p, foot)
                 if last is not None:
                     baluster(p, last, foot)
@@ -162,19 +172,23 @@ def terraces(g):
             end = np.array([x, y, sqrt(radius**2 - gap**2)])
             baluster(p, last, end)
             p.beam(
-                STONE, [x, previous + 0.13, r + 9 * tread], [x, y + 0.05, r], 0.28, 0.46
+                STONE,
+                [x, previous + 0.13, r + RISERS * tread],
+                [x, y + 0.05, r],
+                0.28,
+                0.46,
             )
         g.attach("terraces", f"nine_steps_{level}", p, 4)
         p = Part()
         for x, w in [(0, 2.42), (-1.28, 0.14), (1.28, 0.14)]:
-            z = r + tread * 4.5
+            z = r + tread * RISERS / 2
             a = atan2(rise, tread)
             mat = "Carved stone" if x == 0 else STONE
             slope = np.array([[1, 0, 0], [0, cos(a), -sin(a)], [0, sin(a), cos(a)]])
             p.box(
                 mat,
                 (x, (y + previous) / 2 + 0.116 + (x != 0) * 0.04, z),
-                (w, 0.18, 9 * np.hypot(tread, rise)),
+                (w, 0.18, RISERS * np.hypot(tread, rise)),
                 basis=slope,
             )
         g.attach("terraces", f"imperial_ramp_{level}", p, 2)
@@ -185,13 +199,13 @@ def terraces(g):
         STONE,
         [
             (13.54, 5.2),
-            (13.54, 5.38),
+            STYLOBATE[0],
             (13.23, 5.39),
-            (13.23, 5.53),
+            STYLOBATE[1],
             (12.92, 5.54),
-            (12.92, 5.71),
+            STYLOBATE[2],
             (12.61, 5.72),
-            (12.61, FLOOR),
+            STYLOBATE[3],
         ],
         240,
     )
@@ -216,7 +230,7 @@ def roof(g, index):
     roll = np.maximum(0, np.cos((a + half) * pitches)) ** 0.52
     radius = r - (r - inner) * t
     scale = (radius / r) ** 0.54
-    f = 0.47 * t + 0.53 * t ** (2.12 if index == 2 else 1.96)
+    f = roof_curve(index, t)
     seams = np.tile([0.014, 0.002, 0.0], courses).tolist() + [0]
     y = e + 0.291 + rise * f + (0.116 * roll + np.array(seams)[:, None]) * scale
     grid = np.stack([radius * np.sin(a), y, radius * np.cos(a)], axis=-1)
@@ -355,26 +369,7 @@ def finial(g):
     )
     p.turn(
         GOLD,
-        [
-            (1.29, 34.24),
-            (1.32, 34.41),
-            (1.07, 34.62),
-            (0.96, 34.68),
-            (0.82, 34.79),
-            (0.68, 34.91),
-            (0.46, 35.00),
-            (0.42, 35.18),
-            (0.51, 35.27),
-            (0.64, 35.47),
-            (0.67, 35.72),
-            (0.61, 35.97),
-            (0.47, 36.19),
-            (0.32, 36.32),
-            (0.18, 36.39),
-            (0.127, 36.50),
-            (0.10, 36.64),
-            (0.008, TOP),
-        ],
+        PEARL,
         80,
     )
     for radius, y in [
@@ -404,10 +399,10 @@ def screen(g):
                 continue
             # The primary leaves are tangent to the circular plan.
             w = 11.93 * 2 * tan(pitch / 2)
-            p.box("Oxide", xyz(a, 11.87, 8.42), (w + 0.006, 5.08, 0.118), a)
+            p.box("Oxide", xyz(a, SCREEN, 8.42), (w + 0.006, 5.08, 0.118), a)
             p.box(
                 "Lacquer lattice",
-                xyz(a, 11.87, 9.08),
+                xyz(a, SCREEN, 9.08),
                 (w - 0.086, 2.96, 0.153),
                 a,
                 repeat=(1, 2),
@@ -415,12 +410,12 @@ def screen(g):
             for sign in [-1, 1]:
                 p.box(
                     RED,
-                    xyz(a, 11.87, 6.81) + xyz(a + pi / 2, sign * (w - 0.1) / 2, 0),
+                    xyz(a, SCREEN, 6.81) + xyz(a + pi / 2, sign * (w - 0.1) / 2, 0),
                     (0.083, 1.58, 0.20),
                     a,
                 )
-            p.box(RED, xyz(a, 11.87, 6.78), (w - 0.21, 1.16, 0.178), a)
-            p.box("Rosewood", xyz(a, 11.87, 10.76), (w - 0.13, 0.168, 0.159), a)
+            p.box(RED, xyz(a, SCREEN, 6.78), (w - 0.21, 1.16, 0.178), a)
+            p.box("Rosewood", xyz(a, SCREEN, 10.76), (w - 0.13, 0.168, 0.159), a)
             p.box(RED, xyz(a + pitch / 2, 11.88, 8.45), (0.095, 5.16, 0.238), a)
             p.box(
                 "Ochre gold", xyz(a + pitch / 2, 12.005, 9.06), (0.019, 2.95, 0.018), a
@@ -456,11 +451,7 @@ def screen(g):
 
 
 def timber(g):
-    for group, count, r, bottom, top, radius in [
-        ("eave", 12, 12.04, FLOOR, 11.92, 0.378),
-        ("gold", 12, 8.22, FLOOR, 17.75, 0.415),
-        ("dragon_well", 4, 4.33, FLOOR, FLOOR + 19.2, 0.60),
-    ]:
+    for group, count, r, bottom, top, radius in POSTS:
         p = Part()
         h = top - bottom
         center = (0, bottom, r)
@@ -610,15 +601,7 @@ def interior(g):
     p = Part()
     # Overhead rings step up from a low peripheral ambulatory into the
     # central lantern. The textured faces point down toward the visitor.
-    for i, (r0, r1, base, height, count) in enumerate(
-        [
-            (8.29, 12.07, 11.77, 1.42, 48),
-            (4.48, 8.28, 17.09, 2.1, 36),
-            (3.5, 4.49, 23.55, 0.96, 24),
-            (2.68, 3.5, 24.51, 0.78, 24),
-            (1.96, 2.68, 25.29, 0.65, 24),
-        ]
-    ):
+    for i, (r0, r1, base, height, count) in enumerate(COFFERS):
         rings = [2, 4, 1, 1, 1][i]
         for row in range(rings):
             a, b = row / rings, (row + 1) / rings
@@ -707,8 +690,8 @@ def interior(g):
     for i in range(3):
         p.box(
             STONE,
-            (0, FLOOR + 0.09 + i * 0.177, -5.75),
-            (5.6 - i * 0.36, 0.18, 3.6 - i * 0.36),
+            (0, FLOOR + 0.09 + i * 0.177, -DAIS[0]),
+            (DAIS[1] - i * 0.36, 0.18, DAIS[2] - i * 0.36),
             ao=0.47 + 0.16 * i,
         )
         p.box(
@@ -730,7 +713,7 @@ def interior(g):
                 (side * (0.52 + k * 0.27), 8.59, -6.32),
                 (0.058, 0.32 - k * 0.052, 0.082),
             )
-    for x, z, w in [(0, -4.91, 3.44), (-5.52, -2.24, 1.94), (5.52, -2.24, 1.94)]:
+    for x, z, w in TABLES:
         h = 6.42 if x == 0 else FLOOR
         for side in [-1, 1]:
             for depth in [-0.28, 0.28]:
@@ -796,7 +779,13 @@ def build():
     interior(g)
     target = ROOT / "temple_of_heaven.glb"
     g.save(target)
-    files = [target, ROOT / "generate.py", ROOT / "paint.py", ROOT / "mesh.py"]
+    files = [
+        target,
+        ROOT / "generate.py",
+        ROOT / "paint.py",
+        ROOT / "mesh.py",
+        ROOT / "hall_geometry.py",
+    ]
     manifest = {
         "model": notes,
         "sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files},

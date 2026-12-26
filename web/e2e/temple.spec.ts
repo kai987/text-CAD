@@ -2,9 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-test('visit Qinian Hall, inspect the timber frame, change language and download the same scene', async ({
-  page,
-}, info) => {
+test('visit Qinian Hall, inspect the timber frame, change language and return to the apartment', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -49,18 +47,29 @@ test('visit Qinian Hall, inspect the timber frame, change language and download 
   await page.getByRole('button', { name: 'Downloads', exact: true }).click();
   await expect(canvas).toHaveCount(0);
   await expect(page.locator('.download-file')).toHaveCount(5);
-  if (info.project.name === 'desktop') {
-    const pending = page.waitForEvent('download');
-    await page.locator('.download-file[data-file$=".glb"] .download-row').click();
-    const saved = await pending;
-    expect(saved.suggestedFilename()).toBe('temple_of_heaven.glb');
-    const bytes = await readFile(await saved.path());
-    const metadata = await page.request.get('artifacts/models/temple_of_heaven/manifest.json');
-    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
-      (await metadata.json()).sha256[saved.suggestedFilename()],
-    );
-  }
-  await page.locator('#model-choice').selectOption('apartment');
-  await expect(page).toHaveURL(/model=apartment/);
+  await Promise.all([
+    page.waitForURL(/model=apartment/, { waitUntil: 'commit' }),
+    page.locator('#model-choice').selectOption('apartment'),
+  ]);
+  await expect(page).toHaveTitle(/Japanese apartment/);
+  await expect(page.locator('#model-choice')).toHaveValue('apartment');
   expect(errors).toEqual([]);
+});
+
+test('direct temple downloads avoid loading the renderer and deliver the exact GLB', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  await page.goto('?model=temple-of-heaven&view=files');
+  await expect(page.locator('.download-file a.download-row')).toHaveCount(5);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(requests.filter(path => /\.glb(\.gz)?$|\/(temple-viewer|ResidentialApp)-.*\.js$/.test(path))).toEqual([]);
+  const pending = page.waitForEvent('download');
+  await page.locator('.download-file[data-file$=".glb"] .download-row').click();
+  const saved = await pending;
+  expect(saved.suggestedFilename()).toBe('temple_of_heaven.glb');
+  const bytes = await readFile(await saved.path());
+  const metadata = await page.request.get('artifacts/models/temple_of_heaven/manifest.json');
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+    (await metadata.json()).sha256[saved.suggestedFilename()],
+  );
 });

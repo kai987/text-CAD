@@ -49,11 +49,18 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   await expect(button('Open west slider')).toBeVisible();
   await idle();
   if (!touch) {
+    // The doorway reports 'ldk' while the player is still on the sill.
+    // Keep moving until the actual position has cleared the opening.
     await page.keyboard.down('w');
-    await expect.poll(async()=>(await pose()).room).toBe('ldk');
-    await page.keyboard.up('w');
+    try {
+      await expect.poll(async()=>(await pose()).y).toBeGreaterThan(200);
+    } finally {
+      await page.keyboard.up('w');
+    }
     await idle();
-    await expect.poll(async()=>(await pose()).y).toBeGreaterThan(200);
+    const inside=await pose();
+    expect(inside.room).toBe('ldk');
+    expect(inside.y).toBeGreaterThan(200);
   }
   await button('Close west curtains').click();
   await expect(button('Open west curtains')).toBeVisible();

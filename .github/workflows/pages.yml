@@ -1,9 +1,17 @@
-name: Publish house viewer
+name: Validate CAD and publish viewer
 
 on:
   push:
     branches: [main]
+    # Only these standalone documents can bypass the viewer pipeline.
+    # Other Markdown files can be validated inputs to the CAD release.
+    paths-ignore: &guides
+      - 'README.md'
+      - 'README.en.md'
+      - 'README.ja.md'
+      - 'docs/guides/*.md'
   pull_request:
+    paths-ignore: *guides
   workflow_dispatch:
 
 permissions:
@@ -21,11 +29,21 @@ jobs:
   cad-plan:
     runs-on: ubuntu-latest
     outputs:
+      run-cad: ${{ steps.scope.outputs.run-cad }}
       groups: ${{ steps.catalog.outputs.groups }}
       lfs-key: ${{ steps.catalog.outputs.lfs-key }}
     steps:
       # LFS scans the complete Git tree, including small non-pointer blobs.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - name: Check the PR against its base
+        id: scope
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python -m unittest discover -s .github/ci
+          python .github/ci/cad_scope.py >> "$GITHUB_OUTPUT"
       - name: Read the authoritative validation catalog
         id: catalog
         shell: bash
@@ -42,6 +60,7 @@ jobs:
 
   cad:
     needs: cad-plan
+    if: needs.cad-plan.outputs.run-cad != 'false'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -77,6 +96,9 @@ jobs:
         run: python -m pip install "$(grep '^shapely==' requirements.txt)"
       - if: matrix.group != 'analysis'
         run: python -m pip install -r requirements.txt
+      - name: Verify the Qinian Hall drawing issue
+        if: matrix.group == 'tower-artifacts'
+        run: python models/temple_of_heaven/cad.py --check
       # These groups exactly partition the shared full local validation catalog.
       - run: python src/cad_pipeline.py --validate --validation-group ${{ matrix.group }}
 
@@ -186,10 +208,10 @@ jobs:
           sparse-checkout: |
             /.gitattributes
             /web/
-            /output/review/seto_ohashi_manifest.json
-            /GLB/seto_ohashi.glb
-            /DXF/seto_ohashi_section.dxf
-            /STEP/seto_ohashi.step
+            ${{ matrix.suite == 'bridge' && '/output/review/seto_ohashi_manifest.json' || '' }}
+            ${{ matrix.suite == 'bridge' && matrix.project == 'desktop' && '/GLB/seto_ohashi.glb' || '' }}
+            ${{ matrix.suite == 'bridge' && matrix.project == 'desktop' && '/DXF/seto_ohashi_section.dxf' || '' }}
+            ${{ matrix.suite == 'bridge' && matrix.project == 'desktop' && '/STEP/seto_ohashi.step' || '' }}
       - uses: actions/cache/restore@v6
         if: matrix.project == 'desktop' && matrix.suite == 'bridge'
         with: *lfs-cache

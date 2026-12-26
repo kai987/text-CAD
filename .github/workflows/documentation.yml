@@ -1,0 +1,37 @@
+name: Check project documentation
+
+on:
+  push:
+    branches: [main]
+    paths: &documentation
+      - 'README.md'
+      - 'README.en.md'
+      - 'README.ja.md'
+      - 'docs/guides/*.md'
+      - 'tools/package_release.py'
+      - '.github/ci/check_docs.py'
+      - '.github/workflows/documentation.yml'
+  pull_request:
+    paths: *documentation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README*.md
+            /docs/guides/
+            /.github/ci/check_docs.py
+            /tools/package_release.py
+      - run: python3 .github/ci/check_docs.py

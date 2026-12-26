@@ -6,7 +6,8 @@ import { floors } from './walk-layout.ts';
 // once per tour, without shadow passes for the indoor fixtures. Coordinates
 // are the original GLB metres, before the display translation of the CAD root.
 const size = 512;
-function floorOcclusion(floor: number, objects: ReadonlyMap<string,Object3D>) {
+type Rooms={id:string;polygon_mm:number[][]}[];
+function floorOcclusion(floor: number, objects: ReadonlyMap<string,Object3D>, rooms:Rooms) {
   const slab = objects.get('F'+floor+':floor_slab');
   if (!(slab instanceof Mesh)) return null;
   slab.geometry.computeBoundingBox();
@@ -29,7 +30,7 @@ function floorOcclusion(floor: number, objects: ReadonlyMap<string,Object3D>) {
       }
     }
   }
-  for (const room of floors[floor-1].rooms) {
+  for (const room of rooms) {
     if (room.id==='balcony') continue;
     const outline=room.polygon_mm;
     for (let i=1; i<outline.length; i++) {
@@ -59,7 +60,7 @@ function floorOcclusion(floor: number, objects: ReadonlyMap<string,Object3D>) {
 /** Use a second UV set for occlusion and keep the original oak/linen tiling.
  * Dispose only the temporary copies, so ordinary CAD mode can hide furniture
  * or section a slab without leaving shadows from invisible objects. */
-export function walkFinishes(objects:ReadonlyMap<string,Object3D>) {
+export function walkFinishes(objects:ReadonlyMap<string,Object3D>,levels:{rooms:Rooms}[]=floors) {
   const restore:(()=>void)[]=[];
   const litPanels:MeshStandardMaterial[]=[];
   // A narrow strip illuminates only the joinery directly beneath it. A
@@ -71,8 +72,9 @@ export function walkFinishes(objects:ReadonlyMap<string,Object3D>) {
   wash.channel=1;
   wash.needsUpdate=true;
   restore.push(()=>wash.dispose());
-  for (const floor of [1,2]) {
-    const layer=floorOcclusion(floor,objects);
+  for (const [index,{rooms}] of levels.entries()) {
+    const floor=index+1;
+    const layer=floorOcclusion(floor,objects,rooms);
     if (!layer) continue;
     const {map,extent}=layer;
     restore.push(()=>map.dispose());

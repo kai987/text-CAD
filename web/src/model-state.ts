@@ -198,6 +198,7 @@ export function initialPage(query: string, layout = modelLayouts.house): PageId 
 
 export function modelUrl(current: string, page: PageId, model: ModelId): string {
   const url = new URL(current);
+  const currentModel=initialModel(url.search);
   const section = url.searchParams.get('section');
   url.search = '';
   url.searchParams.set('view', modelLayouts[model].pages.includes(page) ? page : '1f');
@@ -208,14 +209,14 @@ export function modelUrl(current: string, page: PageId, model: ModelId): string 
     const value = currentParams.get(key);
     if (value) url.searchParams.set(key, value);
   }
+  const walk = currentParams.get('walk');
+  if (walk && currentModel===model) url.searchParams.set('walk',walk);
   if (model === 'house') {
     for (const key of ['city', 'system']) {
       const value = currentParams.get(key);
       if (value) url.searchParams.set(key, value);
     }
     const mode = currentParams.get('mode');
-    const walk = currentParams.get('walk');
-    if (walk) url.searchParams.set('walk', walk);
     if (mode && modelLayouts.house.presets.some(preset => preset.id === mode)) url.searchParams.set('mode', mode);
   }
   return url.href;

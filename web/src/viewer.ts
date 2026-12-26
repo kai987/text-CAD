@@ -172,7 +172,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     if (renderer.domElement.dataset.renderVisibility !== 'visible') return;
     if (walking) {
       const frameTime=walking.step(performance.now());
-      indoorLighting.focusOnWalk(walking.camera.position,settings.environment==='night');
+      (walking.indoor??indoorLighting).focusOnWalk(walking.camera.position,settings.environment==='night');
       // Reduce fill cost only during motion on slower renderers. Each stop
       // gets a full-resolution final frame before the renderer goes idle.
       const ratio=motionResolution(frameTime);
@@ -234,7 +234,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     renderer.toneMappingExposure = night ? 1.1 : 1;
     const lighting = outdoorLighting.update(settings);
     outdoorLighting.focusOnWalk(walking?.camera.position??null,night);
-    const indoor = indoorLighting.update(settings,walking?.powered);
+    const indoor = (walking?.indoor??indoorLighting).update(settings,walking?.powered);
     renderer.domElement.dataset.indoorLights = String(settings.indoorLights);
     renderer.domElement.dataset.indoorLightFixtures = String(indoor.total);
     renderer.domElement.dataset.activeIndoorLights = String(indoor.active);
@@ -675,12 +675,12 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
   resize();
   return {
     walk(stop,report) {
-      if (!root || layout.id!=='house') return;
+      if (!root) return;
       if (stop) {
         if (!walking) {
           controls.enabled=false; activePointers.clear(); clickStart=undefined;
           walking=createWalkController(renderer.domElement,scene,root,baselineCadObjects,requestRender,report,
-            updateEnvironment,()=>{ renderer.shadowMap.needsUpdate=true; });
+            updateEnvironment,()=>{ renderer.shadowMap.needsUpdate=true; },layout.id);
           outlineBatches.root.visible=false;
         }
         walking.jump(stop);

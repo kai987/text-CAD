@@ -9,7 +9,7 @@ import type { Obstacles } from './walk-layout';
 
 // Walk-only scenery, outside the editable CAD hierarchy. Nothing here affects
 // the lot area, the section tool, object picking or the orthographic framing.
-export function walkSurroundings(scene:Scene, blocks:Obstacles) {
+export function walkSurroundings(scene:Scene, blocks:Obstacles, apartment=false) {
   const group=new Group();
   const priorFog=scene.fog, fog=new Fog(0xe1ecf1,11,36);
   scene.fog=fog;
@@ -37,7 +37,7 @@ export function walkSurroundings(scene:Scene, blocks:Obstacles) {
   }
 
   // Batch the road, kerbs, verge and distant tree line in one draw call.
-  const ground=site.grade_z_mm/1000, edge=-site.lot_bounds_mm[1]/1000;
+  const ground=apartment?-7.5:site.grade_z_mm/1000, edge=-site.lot_bounds_mm[1]/1000;
   const context:BufferGeometry[]=[];
   function add(source:BufferGeometry, x:number,y:number,z:number, tint:number) {
     const geometry=source.index ? source.toNonIndexed() : source;
@@ -68,6 +68,25 @@ export function walkSurroundings(scene:Scene, blocks:Obstacles) {
       const size=1.25+.22*Math.cos(i*3+j);
       add(new DodecahedronGeometry(size,0).scale(1,1.31,1),x+Math.cos(j*2.2),h+.45*j,z+Math.sin(j*2.2),
         [0x526e48,0x68845a,0x849960][(i+j)%3]);
+    }
+  }
+  // A low-rise streetscape below the balcony. Keep the same single
+  // background draw call and leave the site model out of apartment walks.
+  if (apartment) {
+    for (const side of [-1,1]) for (let i=-3;i<=3;i++) {
+      const x=4+i*8.6,z=side*(side>0?19:23)+Math.sin(i*13)*1.8;
+      const levels=2+Math.abs(i*7+side)%4;
+      const tint=[0xe2d9cd,0xbab4ab,0xc4c9c8,0xd4c6ae][levels-2];
+      add(new BoxGeometry(7,levels*2.85,6),x,levels*1.425,z,tint);
+      add(new BoxGeometry(7.35,.18,6.35),x,levels*2.85,z,0x6b757c);
+      for(let j=0;j<levels;j++) {
+        for(const offset of [-2.15,0,2.15]) {
+          add(new BoxGeometry(1.52,1.62,.06),x+offset,j*2.85+1.34,z-side*3,0x4b636e);
+          add(new BoxGeometry(.064,1.66,.09),x+offset,j*2.85+1.34,z-side*3,0xe8e3da);
+        }
+        add(new BoxGeometry(7,.17,1.07),x,j*2.85+.08,z-side*3.46,0xa6a4a0);
+        add(new BoxGeometry(7,.88,.09),x,j*2.85+.52,z-side*3.95,0xd4d4ce);
+      }
     }
   }
   const terrain=new Mesh(mergeGeometries(context),new MeshStandardMaterial({vertexColors:true,roughness:1}));

@@ -1,6 +1,8 @@
 import { useCallback, useImperativeHandle, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronsDown, ChevronsUp, DoorClosed, DoorOpen, Map as MapIcon, X } from 'lucide-react';
+import { useModel } from './ModelContext';
+import { apartmentRoute } from './apartment-walk-layout';
 import { useLanguage } from './LanguageContext';
 import { WalkRoomControls } from './WalkRoomControls';
 import { atticDeck, doors, floors, hatch, site, stops } from './walk-layout';
@@ -52,16 +54,23 @@ export const walkCopy={
     rooms:{ldk:'客餐厅',wc:'卫生间',foyer:'玄关',under_stairs:'楼梯下储物间',outside:'院子',door:'门口'},
   },
 };
+const apartmentNames={
+  en:{entry:'Entrance',outside:'Shared corridor',foyer:'Entry hall',hall:'Hallway',master:'West bedroom',bed2:'East bedroom',wc:'WC',storage:'Storage room'},
+  ja:{entry:'玄関前',outside:'共用廊下',foyer:'玄関',hall:'廊下',master:'洋室 1（西）',bed2:'洋室 2（東）',wc:'トイレ',storage:'納戸'},
+  zh:{entry:'入户门',outside:'公共走廊',foyer:'玄关',hall:'走廊',master:'西侧卧室',bed2:'东侧卧室',wc:'卫生间',storage:'储物间'},
+};
 export type WalkRequest={stop:WalkStop;seq:number};
 export function WalkBar({onGo,onExit}:{onGo:(id:WalkStop)=>void;onExit:()=>void}) {
   const {locale}=useLanguage(),copy=walkCopy[locale];
+  const apartment=useModel().layout.id==='apartment';
+  const names:Record<string,string>={...copy.names,...(apartment?apartmentNames[locale]:{})};
   return <div className="walk-bar">
     <button className="outline-button" type="button" onClick={onExit}><X size={16}/>{copy.exit}</button>
     <label className="walk-jump">
       <span>{copy.jump}</span>
       <select aria-label={copy.jump} value="" onChange={event=>onGo(event.target.value as WalkStop)}>
         <option value="" disabled>{copy.destination}</option>
-        {(Object.keys(stops) as WalkStop[]).map(id=><option key={id} value={id}>{copy.names[id]}</option>)}
+        {(Object.keys(apartment?apartmentRoute.stops:stops) as WalkStop[]).map(id=><option key={id} value={id}>{names[id]}</option>)}
       </select><ChevronDown size={14} aria-hidden/>
     </label>
   </div>;
@@ -73,6 +82,7 @@ const [west,south,east,north]=site.lot_bounds_mm;
 
 export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pressed:boolean)=>void}) {
   const {locale}=useLanguage(),copy=walkCopy[locale];
+  const apartment=useModel().layout.id==='apartment';
   const [expanded,setExpanded]=useState(true);
   const [place,setPlace]=useState<WalkLocation|null>(null);
   const marker=useRef<SVGGElement|null>(null);
@@ -87,20 +97,20 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
   useImperativeHandle(ref,()=>({
     update({x,y,yaw,level,room,mouseLook,ladder,action,roomLight,openings}) {
       const outside=room==='outside';
-      const factor=outside ? 1.65 : level===3 ? .75 : 1;
+      const factor=outside && !apartment ? 1.65 : level===3 ? .75 : 1;
       const next=`translate(${x} ${-y}) rotate(${yaw*180/Math.PI}) scale(${factor})`;
       if (next!==transform.current) {
         transform.current=next;
         marker.current?.setAttribute('transform',next);
       }
-      const label=outside && y<south ? 'approach' : outside && y<0 && x>2800 ? 'parking' : room;
+      const label=apartment ? room : outside && y<south ? 'approach' : outside && y<0 && x>2800 ? 'parking' : room;
       const ascending=level===1 && room==='stairs' && Math.cos(yaw)>.5;
       if (place?.level!==level || place.room!==room || place.label!==label || place.ascending!==ascending ||
           place.mouseLook!==mouseLook || place.ladder!==ladder || place.action!==action || place.roomLight!==roomLight || place.openings!==openings) {
         setPlace({level,room,label,ascending,mouseLook,ladder,action,roomLight,openings});
       }
     },
-  }),[place]);
+  }),[place,apartment]);
   if (!place) return null;
   const {level,room:current,ascending,mouseLook,ladder,action}=place;
   const motion=ladder==='stowed'||ladder==='deployed'?null:copy.motion[ladder];
@@ -110,25 +120,25 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
       onClick={()=>steer('Key'+key,true)}><Icon size={17} aria-hidden/>{copy.actions[id]}<kbd aria-hidden>{key}</kbd></button>;
   }
   const outside=current==='outside';
-  const rooms:Record<string,string>={...copy.rooms,...copy.names};
-  const map=outside?'-6400 -9150 21000 24750':level===3?'1960 -7360 4260 7620':'-270 -7680 8730 8990';
+  const rooms:Record<string,string>={...copy.rooms,...copy.names,...(apartment?apartmentNames[locale]:{})};
+  const map=apartment?'-380 -10710 8560 12480':outside?'-6400 -9150 21000 24750':level===3?'1960 -7360 4260 7620':'-270 -7680 8730 8990';
   return <>
     {!motion && <WalkRoomControls light={place.roomLight} items={place.openings} steer={steer}/>}
     <div className="walk-location">
       <button type="button" aria-label={copy.map} aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>
-        <MapIcon size={15}/><span>{copy.level[outside?0:level]}</span>{rooms[place.label]}
+        <MapIcon size={15}/><span>{apartment?'2LDK':copy.level[outside?0:level]}</span>{rooms[place.label]}
       </button>
       {expanded && <svg viewBox={map} className="walk-map" aria-hidden="true">
-        {outside && <>
+        {outside && !apartment && <>
           <rect x={west} y={-north} width={east-west} height={north-south} fill="#a4b8b9" opacity=".35"/>
           <rect x={site.entrance.footprint_mm[0]} y="0" width={site.entrance.path_width_mm} height={-south} fill="#e6c08c"/>
           <path d="M-6400 11300H14600" stroke="#fff" strokeWidth="100" strokeDasharray="1100 850" opacity=".5" />
           {site.parking.vehicle_envelopes_mm.map(([l,b,r,t],i)=><rect key={i} x={l} y={-t} width={r-l} height={t-b} rx="340" fill={i?'#6288b6':'#e4dfd2'} />)}
         </>}
         {level===3 ? <rect x={atticDeck[0]} y={-atticDeck[3]} width={atticDeck[2]-atticDeck[0]} height={atticDeck[3]-atticDeck[1]} fill="#c8d4db"/> :
-          floors[level-1].rooms.map(room=><polygon key={room.id} points={room.polygon_mm.map(([x,y])=>x+','+(-y)).join(' ')}
+          (apartment?apartmentRoute.floors[0].rooms:floors[level-1].rooms).map(room=><polygon key={room.id} points={room.polygon_mm.map(([x,y])=>x+','+(-y)).join(' ')}
              fill={current===room.id?'#e6c08c':'#dce3e3'} stroke="#364f61" strokeWidth="65"/>)}
-        {!outside && doors.filter(d=>d.level===level).map(d=>{
+        {(apartment ? [...apartmentRoute.doors,...apartmentRoute.balconyGaps] : doors.filter(d=>!outside && d.level===level)).map(d=>{
           const [x,y,right,top]=d.rect;
           return <rect key={d.id} x={x} y={-top-38} width={right-x} height={top-y+76} fill="#75b5ac"/>;
         })}
@@ -145,7 +155,7 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
     {mouseLook==='locked' && <div className="walk-reticle" aria-hidden="true"/>}
     <div className={action?'walk-actions':'walk-guidance'} role="status">
       {action ? <>{command(action,'F')}{action==='climb' && command('retract','R')}</> :
-        motion ?? (current==='hall' && ladder==='stowed' ? copy.back : ascending ? copy.turn :
+        motion ?? (!apartment && current==='hall' && ladder==='stowed' ? copy.back : ascending ? copy.turn :
         mouseLook==='drag' ? <><span>{place.openings.length>1 && current!=='attic' && current!=='balcony' ? copy.roomHint : copy.hint}</span><span>{copy.touch}</span></> : copy[mouseLook])}
     </div>
     <div className="walk-pad">

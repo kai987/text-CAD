@@ -20,7 +20,7 @@ const west = Math.min(...stair.map(a => a[0])), east = Math.max(...stair.map(a =
 const start = Math.min(...stair.map(a => a[1])), landing = start + (p.risers/2-1)*step;
 const divider = (west+east)/2;
 const radius = 162;
-const stop = (level: WalkLevel, x: number,y: number,yaw: number,pitch = -8): WalkPose =>
+export const stop = (level: WalkLevel, x: number,y: number,yaw: number,pitch = -8): WalkPose =>
   ({ level,x,y,yaw: yaw*Math.PI/180,pitch:pitch*Math.PI/180 });
 export const stops = {
   approach: stop(1,2780,-11900,7,10),
@@ -39,9 +39,10 @@ export const stops = {
   balcony: stop(2,1860,-475,91,-10),
   attic: stop(3,4220,1260,0,-5),
 };
-export type WalkStop = keyof typeof stops;
-export function parseStop(value:string|null):WalkStop|null {
-  return value && Object.hasOwn(stops,value) ? value as WalkStop : null;
+export type WalkStop = keyof typeof stops | 'foyer' | 'wc' | 'storage';
+export type Destinations = Partial<Record<WalkStop,WalkPose>>;
+export function parseStop(value:string|null,available:Destinations=stops):WalkStop|null {
+  return value && Object.hasOwn(available,value) ? value as WalkStop : null;
 }
 
 const inside = (x:number,y:number,rect:number[]) =>
@@ -70,14 +71,16 @@ function within(x:number,y:number,polygon:number[][]) {
   return result;
 }
 
-export const doors = floors.flatMap(f => f.doors.map(door => {
+export function doorway(door:typeof floors[number]['doors'][number],level:number,
+  walls:Pick<typeof p,'external_wall'|'internal_wall'>) {
   const horizontal = door.axis==='h';
   const width=door.kind==='bypass' ? door.width/2-50 : door.width;
-  const half = (door.a==='outside'||door.b==='balcony' ? p.external_wall : p.internal_wall)/2 + 2;
+  const half = (door.a==='outside'||door.b==='balcony' ? walls.external_wall : walls.internal_wall)/2 + 2;
   const rect = horizontal ? [door.start,door.at-half,door.start+width,door.at+half]
     : [door.at-half,door.start,door.at+half,door.start+width];
-  return { ...door, horizontal, level:f.floor, passWidth:width, rect };
-}));
+  return { ...door, horizontal, level, passWidth:width, rect };
+}
+export const doors = floors.flatMap(f => f.doors.map(door=>doorway(door,f.floor,p)));
 
 const doorways = floors.map(floor => doors.filter(d => d.level===floor.floor).map(d=>d.rect));
 const [left,south,right,north] = site.lot_bounds_mm;
@@ -103,13 +106,13 @@ function permitted(x:number,y:number,level:WalkLevel) {
   return false;
 }
 
-export function canStand(x:number,y:number,level:WalkLevel,blocks:Obstacles) {
-  if (!permitted(x,y,level)) return false;
+export function canStand(x:number,y:number,level:WalkLevel,blocks:Obstacles,allows=permitted) {
+  if (!allows(x,y,level)) return false;
   for (const [l,b,r,t] of blocks[level]) {
     const dx=Math.max(l-x,x-r,0),dy=Math.max(b-y,y-t,0);
     if (dx*dx+dy*dy < radius*radius) return false;
   }
-  for (const [dx,dy] of perimeter) if (!permitted(x+dx,y+dy,level)) return false;
+  for (const [dx,dy] of perimeter) if (!allows(x+dx,y+dy,level)) return false;
   return true;
 }
 const perimeter = Array.from({length:12},(_,i)=>[radius*Math.cos(i*Math.PI/6),radius*Math.sin(i*Math.PI/6)]);
@@ -127,15 +130,23 @@ export function walkHeight(x:number,y:number,level:WalkLevel) {
   return site.grade_z_mm;
 }
 
-/** Substep the swept disc to keep it inside the actual door gaps even at a low frame rate. */
 export function advance(pose:WalkPose,dx:number,dy:number,blocks:Obstacles) {
-  const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/38));
-  function attempt(x:number,y:number) {
+  sweep(pose,dx,dy,(x,y)=>{
     let next=pose.level;
     if (next!==3 && x>west && x<east && y>=landing && y<=p.depth-p.external_wall) {
       next=x<divider ? 2 : 1;
     }
     if (Math.abs(walkHeight(x,y,next)-walkHeight(pose.x,pose.y,pose.level))>190 || !canStand(x,y,next,blocks)) return;
+    return next;
+  });
+}
+
+/** Substep the swept disc to keep it inside the actual door gaps even at a low frame rate. */
+export function sweep(pose:WalkPose,dx:number,dy:number,levelAt:(x:number,y:number)=>WalkLevel|undefined) {
+  const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/38));
+  function attempt(x:number,y:number) {
+    const next=levelAt(x,y);
+    if (!next) return;
     pose.x=x;pose.y=y;pose.level=next;
   }
   for(let i=0;i<count;i++) {
@@ -143,3 +154,5 @@ export function advance(pose:WalkPose,dx:number,dy:number,blocks:Obstacles) {
     if (dy) attempt(pose.x,pose.y+dy/count);
   }
 }
+
+export const houseRoute={stops,doors,floors,advance,walkHeight,currentRoom,entryHinge:18};

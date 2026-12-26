@@ -15,6 +15,44 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   const pose=async():Promise<WalkFrame>=>JSON.parse((await canvas.getAttribute('data-walk-pose'))!);
   const idle=()=>expect(canvas).toHaveAttribute('data-render-state','idle');
   const go=page.locator('.walk-jump select');
+  const plan=await page.request.get('artifacts/output/review/apartment_2ldk_manifest.json');
+  await expect(plan).toBeOK();
+  const {external_wall:south,ldk_depth:depth}=(await plan.json()).parameters;
+  const north=south+depth;
+  const clearance=({y}:WalkFrame)=>Math.min(y-south,north-y);
+  const margin=200; // mm inside the LDK, beyond the player's 162 mm radius
+
+  async function walkIntoLivingArea(from:'entry'|'balcony') {
+    await idle();
+    // The balcony sill already reports 'ldk'. Keep moving until clear.
+    const cross=()=>expect.poll(async()=>clearance(await pose()),{
+      message:`Walk from ${from} into the LDK (clearance in mm)`,intervals:[50,100],
+    }).toBeGreaterThan(margin);
+    if(touch) {
+      const pad=button('Forward');
+      await pad.scrollIntoViewIfNeeded();
+      const {x,y,width,height}=(await pad.boundingBox())!;
+      const session=await page.context().newCDPSession(page);
+      try {
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
+        await cross();
+      } finally {
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await session.detach();
+      }
+    } else {
+      await page.keyboard.down('w');
+      try {
+        await cross();
+      } finally {
+        await page.keyboard.up('w');
+      }
+    }
+    await idle();
+    const inside=await pose();
+    expect(inside).toMatchObject({room:'ldk',height:0});
+    expect(clearance(inside)).toBeGreaterThan(margin);
+  }
   async function hit(x=.5,y=.5) {
     await idle();
     const box=(await canvas.boundingBox())!;
@@ -31,37 +69,21 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   await expect(page.locator('.walk-location')).toContainText('Shared corridor');
   await hit();
   await expect(canvas).toHaveAttribute('data-open-doors','D01');
-  if (!touch) {
-    await page.keyboard.down('w');
-    await expect.poll(async()=>(await pose()).room).toBe('ldk');
-    await page.keyboard.up('w');
-    await idle();
-    expect((await pose()).height).toBe(0);
-  } else {
-    await go.selectOption('living');
-    await button('Room controls').tap();
-  }
+  await walkIntoLivingArea('entry');
+  if(touch) await button('Room controls').tap();
   await expect(button('Open east slider')).toBeVisible();
   await go.selectOption('balcony');
   await expect(page.locator('.walk-location')).toContainText('Balcony');
   await hit();
   await expect(button('Close east slider')).toBeVisible();
   await expect(button('Open west slider')).toBeVisible();
+  await walkIntoLivingArea('balcony');
+  // The door cannot close on the player. Verify clearance through the UI too.
+  await button('Close east slider').click();
+  await expect(button('Open east slider')).toBeVisible();
   await idle();
-  if (!touch) {
-    // The doorway reports 'ldk' while the player is still on the sill.
-    // Keep moving until the actual position has cleared the opening.
-    await page.keyboard.down('w');
-    try {
-      await expect.poll(async()=>(await pose()).y).toBeGreaterThan(200);
-    } finally {
-      await page.keyboard.up('w');
-    }
-    await idle();
-    const inside=await pose();
-    expect(inside.room).toBe('ldk');
-    expect(inside.y).toBeGreaterThan(200);
-  }
+  await button('Open east slider').click();
+  await expect(button('Close east slider')).toBeVisible();
   await button('Close west curtains').click();
   await expect(button('Open west curtains')).toBeVisible();
   await go.selectOption('master');

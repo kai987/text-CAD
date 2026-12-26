@@ -1,17 +1,41 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-test('visit Qinian Hall, inspect the timber frame, change language and return to the apartment', async ({ page }) => {
+function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
+  return errors;
+}
+
+// Run the round trip in a fresh browser context. On software WebGL, draining
+// the full camera tour can block Chromium's next document navigation.
+test('switch from the apartment to Qinian Hall and back through Downloads', async ({ page }) => {
+  const errors = trackErrors(page);
   await page.goto('?model=apartment&view=files&environment=day');
   await page.locator('.language-control select').selectOption('en');
   await page.locator('#model-choice').selectOption('temple-of-heaven');
   await expect(page).toHaveURL(/model=temple-of-heaven/);
+  const canvas = page.locator('.temple-scene canvas');
+  await expect(canvas).toHaveAttribute('data-render-state', 'idle');
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await expect(canvas).toHaveCount(0);
+  await Promise.all([
+    page.waitForURL(/model=apartment/, { waitUntil: 'commit' }),
+    page.locator('#model-choice').selectOption('apartment'),
+  ]);
+  await expect(page).toHaveTitle(/Japanese apartment/);
+  await expect(page.locator('#model-choice')).toHaveValue('apartment');
+  expect(errors).toEqual([]);
+});
+
+test('inspect the Qinian Hall timber frame, languages, cameras and night lighting', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('?model=temple-of-heaven&view=3d&environment=day');
+  await page.locator('.language-control select').selectOption('en');
   const canvas = page.locator('.temple-scene canvas');
   const idle = () => expect(canvas).toHaveAttribute('data-render-state', 'idle');
   await idle();
@@ -47,12 +71,6 @@ test('visit Qinian Hall, inspect the timber frame, change language and return to
   await page.getByRole('button', { name: 'Downloads', exact: true }).click();
   await expect(canvas).toHaveCount(0);
   await expect(page.locator('.download-file')).toHaveCount(5);
-  await Promise.all([
-    page.waitForURL(/model=apartment/, { waitUntil: 'commit' }),
-    page.locator('#model-choice').selectOption('apartment'),
-  ]);
-  await expect(page).toHaveTitle(/Japanese apartment/);
-  await expect(page.locator('#model-choice')).toHaveValue('apartment');
   expect(errors).toEqual([]);
 });
 

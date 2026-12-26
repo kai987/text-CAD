@@ -123,14 +123,14 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       fixtures.push({ spec, diffuser: object, original, materials, light, glow });
     });
   }
-  function update(settings: ModelSettings) {
+  function update(settings: ModelSettings, roomPower?: (name:string)=>boolean) {
     if (!root || disposed) return { total: fixtures.length, active: 0, activeIds: [] as string[], shadowLights: 0 };
     rankedForWalk = false;
     root.updateWorldMatrix(true, true);
     const activeIds: string[] = [];
     for (const {mesh,material,paper,height} of accents) {
       const circuit = String(mesh.userData.cadName).startsWith('F2:') ? 'F2:indoor_lights' : 'F1:indoor_lights';
-      const enabled = settings.indoorLights && settings.partVisibility[circuit]
+      const enabled = (roomPower?.(mesh.userData.cadName) ?? settings.indoorLights) && settings.partVisibility[circuit]
         && isObjectVisible(mesh) && (!settings.cutaway || height <= settings.heightMm/1000);
       material.emissiveIntensity = enabled ? (paper ? .72 : 1.6) : 0;
     }
@@ -141,7 +141,8 @@ export function createOutdoorLighting(scene: Scene, channel: 'outdoor' | 'indoor
       light.target.position.copy(root.localToWorld(new Vector3(...spec.target_glb_m)));
       glow.position.copy(light.position);
       const active = channel === 'outdoor' ? outdoorLightEnabled(diffuser, settings, light.position.y)
-        : settings.indoorLights && isObjectVisible(diffuser) && (!settings.cutaway || light.position.y <= settings.heightMm / 1000 - 0.00005);
+        : (roomPower?.(spec.diffuser_label) ?? settings.indoorLights) && isObjectVisible(diffuser)
+          && (!settings.cutaway || light.position.y <= settings.heightMm / 1000 - 0.00005);
       // Keep the fixed light count to avoid recompiling every model material on each switch.
       light.intensity = active ? spec.visual_intensity : 0;
       glow.visible = active;

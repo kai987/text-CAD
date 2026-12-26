@@ -234,7 +234,7 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
     renderer.toneMappingExposure = night ? 1.1 : 1;
     const lighting = outdoorLighting.update(settings);
     outdoorLighting.focusOnWalk(walking?.camera.position??null,night);
-    const indoor = indoorLighting.update(settings);
+    const indoor = indoorLighting.update(settings,walking?.powered);
     renderer.domElement.dataset.indoorLights = String(settings.indoorLights);
     renderer.domElement.dataset.indoorLightFixtures = String(indoor.total);
     renderer.domElement.dataset.activeIndoorLights = String(indoor.active);
@@ -679,7 +679,8 @@ export function createHouseViewer(host: HTMLElement, onReady: () => void, onErro
       if (stop) {
         if (!walking) {
           controls.enabled=false; activePointers.clear(); clickStart=undefined;
-          walking=createWalkController(renderer.domElement,scene,root,baselineCadObjects,requestRender,report);
+          walking=createWalkController(renderer.domElement,scene,root,baselineCadObjects,requestRender,report,
+            updateEnvironment,()=>{ renderer.shadowMap.needsUpdate=true; });
           outlineBatches.root.visible=false;
         }
         walking.jump(stop);

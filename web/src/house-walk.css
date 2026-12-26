@@ -104,3 +104,44 @@
   .walk-header { padding:6px 10px; }
   .walk-header .scene-lighting-label { display:none; }
 }
+
+.walk-room {
+  position:absolute; top:18px; left:18px; z-index:2; overflow:auto;
+  max-height:calc(100% - 133px); overscroll-behavior:contain;
+  color:white; background:rgba(18,34,47,.9); border:1px solid #ffffff47;
+  border-radius:10px; box-shadow:0 3px 15px #11243824; backdrop-filter:blur(10px);
+}
+.walk-room-head, .walk-room button { display:flex; align-items:center; }
+.walk-room button {
+  min-height:44px; gap:9px; padding:0 13px; font-size:.875rem; font-weight:600;
+  background:transparent; border:none; color:inherit; text-align:left;
+}
+.walk-room button:hover { background:#ffffff16; }
+.walk-room button:focus-visible { outline-offset:-3px; }
+.walk-room .walk-power { flex:1; }
+.walk-power kbd { border:1px solid #a9bbc8; border-radius:4px; padding:1px 5px; font:inherit; font-size:.75rem; }
+.walk-power i { margin-left:auto; width:30px; height:17px; border-radius:9px; background:#657986; }
+.walk-power i::before {
+  content:''; display:block; width:13px; height:13px; border-radius:50%;
+  background:white; margin:2px; transition:transform .14s;
+}
+.walk-power[aria-checked=true] svg { color:#ffdc9a; fill:#ffdc9a44; }
+.walk-power[aria-checked=true] i { background:#ffdfa9; }
+.walk-power[aria-checked=true] i::before { transform:translateX(13px); background:#243847; }
+.walk-room .walk-room-expand { justify-content:center; min-width:42px; }
+.walk-power + .walk-room-expand { border-left:1px solid #ffffff30; }
+.walk-room-expand[aria-expanded=true] svg { transform:rotate(180deg); }
+.walk-room .walk-opening { width:100%; border-top:1px solid #ffffff29; font-weight:500; }
+.walk-opening svg { color:#b9d6e9; }
+.walk-opening span { margin-left:auto; color:#ffdfa9; font-weight:600; }
+@media(max-width:760px), (pointer:coarse) {
+  .walk-room { top:10px; left:10px; }
+  .walk-room button { gap:6px; padding:0 9px; }
+  .walk-power kbd { display:none; }
+}
+@media(max-width:380px) {
+  .walk-room { left:6px; }
+  .walk-room button { padding:0 7px; font-size:.8125rem; }
+  .walk-room + .walk-location { right:6px; max-width:42%; }
+  .walk-room + .walk-location button { padding:7px; }
+}

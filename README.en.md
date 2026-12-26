@@ -30,6 +30,16 @@ Choose **Walk through** in the 3D model. Click the scene once, then move the mou
 
 If the browser blocks mouse capture, the camera follows the cursor within the scene. You can also drag to look, turn with **Q/E**, or hold the on-screen arrows to move. On touchscreens, swipe to look around.
 
+**Room controls** are at the top left. On a phone, tap the chevron next to the light switch. Click or tap a pane, curtain, blind, attic vent, wall switch or lamp to operate it. In mouse look, aim the centre dot and click. You can also use these shortcuts.
+
+| Key | Action |
+| --- | --- |
+| **L** | Switch the current room’s lighting, including its accent lights |
+| **V** | Open or close the window or vent nearest the direction you face |
+| **C** | Draw or part the curtains, or raise or lower the blinds in that direction |
+
+The living, dining and kitchen area shares a switch. The 14 lighting zones keep their settings as you move or use **Go to**. Changing **Indoor lights** sets all zones together. Leaving the walk resets room changes. The animated hardware is a viewer feature and leaves CAD downloads unchanged.
+
 Doors open as you approach. Click or tap a door or its opening to toggle it. A door you close stays closed until you reopen it or move away. With mouse look active, aim the centre dot and click.
 
 From **Entrance**, walk straight up the first flight, turn left on the landing and double back to the **Upstairs hall**. Stay on the stair side of the hatch and look up. Click the hatch or press **F** to lower the ladder. Choose **Climb up** or press **F** again. In the attic, choose **Climb down** or press **F** to return. Click the ladder or press **R** to stow it. The same actions are available as on-screen buttons. **Go to** still provides a shortcut to each stop.

@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   BackSide,
   CircleGeometry,
+  Color,
   DirectionalLight,
   FogExp2,
   Group,
@@ -11,6 +12,9 @@ import {
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  OrthographicCamera,
+  Plane,
+  Vector3,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -32,7 +36,10 @@ import { layers, templeFile, templeId } from './temple-model';
 import type { TempleSettings, TempleView } from './temple-model';
 
 type Point = [number, number, number];
-const views: Record<TempleView, { eye: Point; target: Point; fov: number; width: number }> = {
+const views: Record<TempleView, { eye: Point; target: Point; width: number } & ({ fov: number } | { height: number })> = {
+  iso: { eye: [70, 73, 70], target: [0, 3, 0], height: 81, width: 108 },
+  overhead: { eye: [0, 64, 0.001], target: [0, 6, 0], height: 36, width: 31 },
+  cutaway: { eye: [19, 39, 78], target: [0, 18.5, 0], height: 44, width: 37 },
   south: { eye: [0, 6.45, 82], target: [0, 16, 0], fov: 34.3, width: 38 },
   aerial: { eye: [50, 76, 88], target: [0, 4.6, 0], fov: 46, width: 108 },
   eaves: { eye: [7.9, 16.45, 35], target: [0, 20.47, 10], fov: 30, width: 14 },
@@ -193,9 +200,15 @@ export function createTempleViewer(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const scene = new Scene(),
-    camera = new PerspectiveCamera(28, 1, 0.12, 820);
-  const controls = new OrbitControls(camera, canvas);
+  const scene = new Scene();
+  const perspective = new PerspectiveCamera(28, 1, 0.12, 820);
+  const parallel = new OrthographicCamera(-1, 1, 1, -1, 0.12, 820);
+  let camera: PerspectiveCamera | OrthographicCamera = perspective;
+  const controls = new OrbitControls<PerspectiveCamera | OrthographicCamera>(camera, canvas);
+  controls.minZoom = 0.4;
+  controls.maxZoom = 30;
+  const cutPlanes = [new Plane(new Vector3(0, 0, -1), 0)];
+  const sectionMaterials = new Set<MeshStandardMaterial>();
   controls.enableDamping = false;
   controls.maxDistance = 156;
   controls.minDistance = 0.65;
@@ -204,13 +217,15 @@ export function createTempleViewer(
   const sky = skyDome(),
     fog = new FogExp2(0xe0edf5, 0.0022);
   scene.fog = fog;
-  scene.add(sky);
+  const context = new Group();
+  scene.add(context);
+  context.add(sky);
   // The aerial camera can see the ground between successive rows of trees.
   const grove = new Mesh(new RingGeometry(161, 428, 192), new MeshStandardMaterial({ color: 0x314633 }));
   grove.rotation.x = -Math.PI / 2;
   grove.position.y = -0.08;
-  scene.add(grove);
-  for (const r of [161, 183, 211, 245, 288, 345, 421]) scene.add(treeLine(sky.material.uniforms.night, r));
+  context.add(grove);
+  for (const r of [161, 183, 211, 245, 288, 345, 421]) context.add(treeLine(sky.material.uniforms.night, r));
   const sun = new DirectionalLight();
   sun.position.set(-42, 58, 40);
   sun.target.position.set(0, 10, 0);
@@ -270,14 +285,28 @@ export function createTempleViewer(
   }
   function projection() {
     const preset = views[settings.view];
-    const distance = Math.hypot(...preset.eye.map((x, i) => x - preset.target[i]));
-    const fit = (360 / Math.PI) * Math.atan(preset.width / (2 * distance * camera.aspect));
-    camera.fov = Math.min(107, Math.max(preset.fov, fit));
+    const aspect = host.clientWidth / Math.max(1, host.clientHeight) || 1;
+    if ('height' in preset) {
+      const h = Math.max(preset.height, preset.width / aspect);
+      parallel.top = h / 2;
+      parallel.bottom = -parallel.top;
+      parallel.right = (h * aspect) / 2;
+      parallel.left = -parallel.right;
+    } else {
+      const distance = Math.hypot(...preset.eye.map((x, i) => x - preset.target[i]));
+      const fit = (360 / Math.PI) * Math.atan(preset.width / (2 * distance * aspect));
+      perspective.aspect = aspect;
+      perspective.fov = Math.min(107, Math.max(preset.fov, fit));
+    }
     camera.updateProjectionMatrix();
   }
   function pose() {
     const preset = views[settings.view];
+    camera = 'height' in preset ? parallel : perspective;
+    controls.object = camera;
+    camera.zoom = 1;
     camera.position.set(...preset.eye);
+    canvas.dataset.projection = camera === parallel ? 'orthographic' : 'perspective';
     controls.target.set(...preset.target);
     controls.maxPolarAngle = settings.view === 'ceiling' || settings.view === 'hall' ? Math.PI - 0.001 : Math.PI * 0.54;
     projection();
@@ -290,12 +319,13 @@ export function createTempleViewer(
       h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
     projection();
     invalidate();
   }
   function light() {
     const night = settings.night;
+    scene.background = new Color(night ? 0x172335 : 0xe5eef1);
+    sun.castShadow = settings.view !== 'overhead';
     const inside = settings.view === 'hall' || settings.view === 'ceiling';
     renderer.toneMappingExposure = inside ? 0.66 : 0.93;
     for (const lamp of uplights) lamp.intensity = night ? 78 : 0;
@@ -324,9 +354,21 @@ export function createTempleViewer(
     canvas.dataset.environment = night ? 'night' : 'day';
     invalidate();
   }
+  let floorShade: ((section: boolean) => void) | undefined;
   function visibility() {
     if (!root) return;
     for (const group of root.children) group.visible = !settings.hidden.some((id) => id === group.name);
+    const inscription = root.getObjectByName('south_inscription');
+    if (inscription) inscription.visible = settings.view !== 'overhead';
+    const cut = settings.view === 'cutaway';
+    context.visible = camera !== parallel;
+    renderer.localClippingEnabled = cut;
+    floorShade?.(cut);
+    for (const material of sectionMaterials) {
+      material.clippingPlanes = cut ? cutPlanes : null;
+      material.clipShadows = cut;
+    }
+    canvas.dataset.section = cut ? 'north-half' : 'none';
     renderer.shadowMap.needsUpdate = true;
     canvas.dataset.hiddenLayers = settings.hidden.join(',');
     invalidate();
@@ -337,7 +379,7 @@ export function createTempleViewer(
     canvas.setAttribute('aria-label', settings.label);
     if (next.view !== previous.view || next.reset !== previous.reset) pose();
     if (next.night !== previous.night || next.view !== previous.view) light();
-    if (next.hidden !== previous.hidden) visibility();
+    if (next.hidden !== previous.hidden || next.view !== previous.view) visibility();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -362,12 +404,48 @@ export function createTempleViewer(
         throw new Error('Invalid Temple of Heaven assembly');
       }
       root = model;
-      for (const group of model.children) batchSectors(group);
+      // Split materials shared with the intact floor and terraces. Keeping the
+      // cut local leaves the altar, sun shadows, court and horizon in place.
+      const intact = new Set(['interior', 'terraces', 'balustrades']);
+      const uncut = new Set<Material>();
+      for (const group of model.children) {
+        batchSectors(group);
+        if (intact.has(group.name))
+          group.traverse((o) => {
+            if (o instanceof Mesh) uncut.add(o.material);
+          });
+      }
+      const copies = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+      for (const group of model.children) {
+        if (intact.has(group.name)) continue;
+        group.traverse((o) => {
+          if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return;
+          const original = o.material;
+          if (uncut.has(original)) {
+            if (!copies.has(original)) copies.set(original, original.clone());
+            o.material = copies.get(original)!;
+          }
+          sectionMaterials.add(o.material);
+        });
+      }
       model.traverse((o) => {
         if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) {
           materials.add(o.material);
           if (o.material.map) o.material.map.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
         }
+      });
+      // The floor has baked pillar contact shading. Restore the exposed
+      // southern half to stone when those posts are removed for section A–A.
+      model.getObjectByName('interior')?.traverse((o) => {
+        if (!(o instanceof Mesh) || o.material.name !== 'Flagstone') return;
+        const original = o.geometry.getAttribute('color');
+        if (!original) return;
+        const cut = original.clone(),
+          positions = o.geometry.getAttribute('position');
+        for (let i = 0; i < positions.count; i++) {
+          if (positions.getZ(i) > 0) cut.setXYZ(i, 0.93, 0.93, 0.93);
+        }
+        floorShade = (section) => o.geometry.setAttribute('color', section ? cut : original);
       });
       const stone = [...materials].find((m) => m.name === 'Flagstone');
       if (stone) {
@@ -381,7 +459,7 @@ export function createTempleViewer(
         court.position.y = -0.014;
         court.rotation.x = -Math.PI / 2;
         court.receiveShadow = true;
-        scene.add(court);
+        context.add(court);
         const stonePath = material.clone();
         stonePath.color.set(0xe2daca);
         // Pale stone approaches continue the four stair axes into the court.
@@ -395,7 +473,7 @@ export function createTempleViewer(
           strip.rotation.order = 'YXZ';
           strip.rotation.set(-Math.PI / 2, a, 0);
           strip.receiveShadow = true;
-          scene.add(strip);
+          context.add(strip);
         }
       }
       scene.add(model);

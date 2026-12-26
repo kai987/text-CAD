@@ -33,6 +33,7 @@ test('switch from the apartment to Qinian Hall and back through Downloads', asyn
 });
 
 test('inspect the Qinian Hall timber frame, languages, cameras and night lighting', async ({ page }) => {
+  test.setTimeout(180_000);
   const errors = trackErrors(page);
   await page.goto('?model=temple-of-heaven&view=3d&environment=day');
   await page.locator('.language-control select').selectOption('en');
@@ -45,7 +46,7 @@ test('inspect the Qinian Hall timber frame, languages, cameras and night lightin
   await page.locator('.language-control select').selectOption('zh');
   await expect(canvas).toHaveAccessibleName('祈年殿');
   await page.locator('.language-control select').selectOption('ja');
-  await expect(page.locator('.temple-views button').last()).toHaveText('藻井');
+  await expect(page.locator('.temple-views button').nth(4)).toHaveText('藻井');
   await page.locator('.language-control select').selectOption('en');
   await page.getByRole('button', { name: 'Layers', exact: true }).click();
   const toggles = page.locator('.temple-layers input');
@@ -62,25 +63,37 @@ test('inspect the Qinian Hall timber frame, languages, cameras and night lightin
     await idle();
   }
   await expect(page).toHaveURL(/camera=ceiling/);
+  for (const [i, name] of ['overhead', 'cutaway', 'iso'].entries()) {
+    await page
+      .locator('.temple-views button')
+      .nth(i + 5)
+      .click();
+    await idle();
+    await expect(canvas).toHaveAttribute('data-camera', name);
+    await expect(canvas).toHaveAttribute('data-projection', 'orthographic');
+    await expect(canvas).toHaveAttribute('data-hidden-layers', i === 0 ? 'roofs,brackets,ceiling' : '');
+    await expect(canvas).toHaveAttribute('data-section', i === 1 ? 'north-half' : 'none');
+  }
   await page.locator('.scene-time').last().click();
   await expect(canvas).toHaveAttribute('data-environment', 'night');
   await page.locator('.temple-tools button').last().click();
   await expect(canvas).toHaveAttribute('data-camera', 'south');
+  await expect(canvas).toHaveAttribute('data-projection', 'perspective');
   await idle();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Downloads', exact: true }).click();
   await expect(canvas).toHaveCount(0);
-  await expect(page.locator('.download-file')).toHaveCount(5);
+  await expect(page.locator('.download-file')).toHaveCount(17);
   expect(errors).toEqual([]);
 });
 
 test('direct temple downloads avoid loading the renderer and deliver the exact GLB', async ({ page }) => {
   const requests: string[] = [];
-  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('?model=temple-of-heaven&view=files');
-  await expect(page.locator('.download-file a.download-row')).toHaveCount(5);
+  await expect(page.locator('.download-file a.download-row')).toHaveCount(17);
   await expect(page.locator('canvas')).toHaveCount(0);
-  expect(requests.filter(path => /\.glb(\.gz)?$|\/(temple-viewer|ResidentialApp)-.*\.js$/.test(path))).toEqual([]);
+  expect(requests.filter((path) => /\.glb(\.gz)?$|\/(temple-viewer|ResidentialApp)-.*\.js$/.test(path))).toEqual([]);
   const pending = page.waitForEvent('download');
   await page.locator('.download-file[data-file$=".glb"] .download-row').click();
   const saved = await pending;
@@ -90,4 +103,48 @@ test('direct temple downloads avoid loading the renderer and deliver the exact G
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(
     (await metadata.json()).sha256[saved.suggestedFilename()],
   );
+});
+
+test('inspect all four CAD sheets without loading 3D and verify the downloaded issue', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('text-cad.locale', 'en'));
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  const issue = await (await page.request.get('artifacts/models/temple_of_heaven/cad_manifest.json')).json();
+  await page.goto('?model=temple-of-heaven&view=plan');
+  const image = page.locator('.q-scroll img');
+  const getFile = async (path: string, selector: string) => {
+    const pending = page.waitForEvent('download');
+    await page.locator(selector).click();
+    const file = await pending;
+    expect(file.suggestedFilename()).toBe(path.split('/').pop());
+    expect(
+      createHash('sha256')
+        .update(await readFile(await file.path()))
+        .digest('hex'),
+    ).toBe(issue.sha256[path]);
+  };
+  for (const [i, sheet] of ['hall', 'terraces', 'elevation', 'section'].entries()) {
+    if (i === 1) await page.getByRole('button', { name: 'Terrace plan' }).click();
+    if (i > 1) await page.locator('.nav-tab').nth(i).click();
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', new RegExp('temple_' + sheet + '\\.svg'));
+    await expect(page.locator('.q-links a[target="_blank"]')).toHaveAttribute(
+      'href',
+      new RegExp('#page=' + (i + 1) + '$'),
+    );
+    await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    await expect(page.locator('output')).toHaveText('150%');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+    await page.getByRole('button', { name: 'Fit to window' }).click();
+    await expect(page.locator('output')).toHaveText('100%');
+    if (info.project.name === 'desktop')
+      await getFile('DXF/temple_of_heaven/temple_' + sheet + '.dxf', '.q-links .download-file a');
+  }
+  await page.reload();
+  await expect(image).toHaveAccessibleName('Section A–A');
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  for (const file of ['STEP/temple_of_heaven/temple_of_heaven.step', 'output/pdf/temple_of_heaven/qinian_hall.pdf']) {
+    await getFile(file, '[data-file="' + file + '"] .download-row');
+  }
+  expect(requests.filter((p) => /\.glb(\.gz)?$|\/temple-viewer-.*\.js$/.test(p))).toEqual([]);
 });

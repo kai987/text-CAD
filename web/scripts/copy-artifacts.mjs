@@ -1,3 +1,4 @@
+import { cadIndex, cadFiles, templeFolder } from '../src/temple-model.ts';
 import { copyFile, mkdir, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -25,16 +26,23 @@ const analysisReport = await validateAnalysisReport(root);
 const riverArtifacts = await validateRiverArtifacts(root);
 const towerArtifacts = await validateTowerArtifacts(root);
 const bridgeArtifacts = await validateBridgeArtifacts(root);
-// This is a visual reconstruction, with an independent source and mesh
-// manifest. Keep the native CAD catalog and its validation gate unchanged.
-const templeRoot = 'models/temple_of_heaven';
-const templeManifest = templeRoot + '/manifest.json';
+// Qinian Hall has its own two linked releases. Check only the approved
+// source and drawing paths, including the model digest in the drawing issue.
+const templeManifest = templeFolder + 'manifest.json';
 const temple = JSON.parse(await readFile(resolve(root, templeManifest), 'utf8'));
-const templeFiles = ['temple_of_heaven.glb', 'generate.py', 'paint.py', 'mesh.py'];
-for (const file of templeFiles) {
-  const content = await readFile(resolve(root, templeRoot, file));
-  if (createHash('sha256').update(content).digest('hex') !== temple.sha256[file]) {
-    throw new Error(`Stale temple asset ${file}. Run python models/temple_of_heaven/generate.py`);
+const issue = JSON.parse(await readFile(resolve(root, cadIndex), 'utf8'));
+const templeFiles = ['temple_of_heaven.glb', 'generate.py', 'paint.py', 'mesh.py', 'hall_geometry.py'];
+if (issue.model !== temple.model.revision) throw new Error('Temple drawing and GLB revisions disagree');
+for (const source of templeFiles) {
+  const bytes = await readFile(resolve(root, templeFolder, source));
+  if (createHash('sha256').update(bytes).digest('hex') !== temple.sha256[source]) {
+    throw new Error('Stale temple model source: ' + source + '. Run generate.py and cad.py');
+  }
+}
+for (const file of cadFiles) {
+  const content = await readFile(resolve(root, file));
+  if (createHash('sha256').update(content).digest('hex') !== issue.sha256[file]) {
+    throw new Error('Stale temple drawing source: ' + file + '. Run python models/temple_of_heaven/cad.py');
   }
 }
 // Display metadata comes from the same verified, downloadable CAD manifests.
@@ -69,7 +77,7 @@ export const artifacts = [
   ...riverArtifacts.paths,
   ...towerArtifacts.paths,
   ...bridgeArtifacts.paths,
-  templeManifest, ...templeFiles.map(file => templeRoot + '/' + file),
+  ...new Set([cadIndex, ...cadFiles, ...templeFiles.map(file => templeFolder + file)]),
   'src/lib/seto_bridge_geometry.py', 'src/lib/seto_bridge_activity.py', 'src/seto_bridge_3d.py', 'src/generate_seto_bridge_plans.py',
   'src/lib/step_transport.py',
   'src/towers_3d.py', 'src/generate_tower_plans.py', 'src/lib/tower_geometry.py', 'src/lib/tower_parameters.py', 'src/lib/tokyo_tower_parameters.py', 'src/lib/skytree_parameters.py', 'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_equipment.py', 'src/lib/tokyo_tower_builtup.py', 'src/lib/tokyo_tower_integrated.py', 'src/lib/tokyo_tower_grid.py', 'src/lib/tokyo_tower_envelope.py', 'src/lib/skytree_detail.py', 'src/lib/skytree_outline.py',

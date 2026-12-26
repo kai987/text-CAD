@@ -50,7 +50,7 @@ test('the exported scene matches the three platforms, roof rings, 28 pillars and
   for (const [i, bay] of bays.entries()) {
     assert.equal(bay.name, 'lattice_bay_' + String(i + 1).padStart(2, '0'));
     const axis = new Vector3(0, 0, 1).applyQuaternion(bay.quaternion);
-    const angle = i * Math.PI / 6;
+    const angle = (i * Math.PI) / 6;
     assert.ok(axis.distanceTo(new Vector3(Math.sin(angle), 0, Math.cos(angle))) < 1e-6);
     if (i === 0) continue;
     for (const [j, mesh] of bay.children.entries()) {
@@ -78,4 +78,28 @@ test('switching to Beijing retains the base path and day/night selection only', 
     templeUrl('https://example.org/text-CAD/?model=house&walk=living&environment=night&mode=structure'),
     'https://example.org/text-CAD/?model=temple-of-heaven&view=3d&environment=night',
   );
+});
+
+test('the Qinian CAD issue binds the editable drawings, projections, common geometry and solid assembly', async () => {
+  const { cadFiles, cadIndex, sheets, templePage } = await import('../src/temple-model.ts');
+  const issue = JSON.parse(await readFile(new URL(cadIndex, root), 'utf8'));
+  assert.deepEqual(Object.keys(issue.sha256).sort(), [...cadFiles].sort());
+  assert.equal(issue.model, document.asset.extras.revision);
+  assert.equal(issue.unit, 'mm');
+  assert.deepEqual(
+    issue.sheets.map((s) => s.key),
+    [...sheets],
+  );
+  for (const path of cadFiles) {
+    const data = await readFile(new URL(path, root));
+    assert.equal(createHash('sha256').update(data).digest('hex'), issue.sha256[path], path);
+    if (path.endsWith('.dxf')) assert.match(data.toString(), /\nDIMENSION\r?\n/);
+    if (path.endsWith('.svg')) assert.match(data.toString(), /viewBox="0 0 420 297"/);
+  }
+  assert.deepEqual(issue.sheets[1].dimensions_mm, [90300, 79300, 68200]);
+  assert.ok(issue.sheets[3].dimensions_mm.includes(19200));
+  for (const view of ['plan', 'terraces', 'elevation', 'section', 'files', '3d'])
+    assert.equal(templePage('?view=' + view), view);
+  assert.equal(templePage('?view=1f'), 'plan');
+  assert.equal(templePage('?view=not-a-sheet'), '3d');
 });

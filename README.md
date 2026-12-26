@@ -17,7 +17,7 @@
 | 近郊河流 · RIVER-R01 | 南北投影长度180,000 mm、宽80,000 mm。护岸、步道、人行桥、树木、长椅与照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 濑户大桥双桥 · BRIDGE-R06 | 北桥、南桥主跨分别为 990 m、1,100 m。可查看四座主塔、两端锚碇、吊索节点与公铁双层桁架，切换昼夜观察 24 辆车、4 艘游船和两列四节电车。 | [海上视角](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea) · [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [横断面DXF](DXF/seto_ohashi_section.dxf) · [PDF](output/pdf/seto_ohashi_sheets.pdf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [来源与假设](docs/seto_ohashi_R06.md) |
 | 东京地标 · 东京塔 R12 / 晴空塔 R06 | 东京塔333 m、展望台150/250 m；晴空塔634 m、展望台350/450 m。参考外观模型 | [东京塔STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [晴空塔STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [晴空塔R06与来源](docs/tokyo_skytree_R06.md) · [地标总览](docs/tokyo_landmarks_R01.md) |
-| 北京天坛 · T01 | 祈年殿与三层祈谷坛。可查看蓝色琉璃瓦、斗拱彩画、28 根木柱和藻井，支持昼夜切换及分层查看。 | [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [参数、参考资料与生成程序](models/temple_of_heaven/README.md) |
+| 北京天坛 · T01 | 祈年殿平面、祈谷坛总平面、南立面、东西剖面及八种三维视角，包括敞顶俯视、剖切和等轴测。 | [PDF](output/pdf/temple_of_heaven/qinian_hall.pdf) · [DXF](DXF/temple_of_heaven/) · [STEP](STEP/temple_of_heaven/temple_of_heaven.step) · [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [参数、参考资料与生成程序](models/temple_of_heaven/README.md) |
 
 查看器支持中、日、英三种语言，提供构件选择和显隐、水平剖切、家具、昼夜与照明、浅色和深色主题。住宅还可比较东京、大阪、京都、名古屋及W造、轻钢S造、RC造的概念方案。CAD使用毫米，GLB使用米、Y轴向上。DXF保留可编辑文字和尺寸，SVG和PDF用于查看与打印。
 

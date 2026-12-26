@@ -25,6 +25,18 @@ const analysisReport = await validateAnalysisReport(root);
 const riverArtifacts = await validateRiverArtifacts(root);
 const towerArtifacts = await validateTowerArtifacts(root);
 const bridgeArtifacts = await validateBridgeArtifacts(root);
+// This is a visual reconstruction, with an independent source and mesh
+// manifest. Keep the native CAD catalog and its validation gate unchanged.
+const templeRoot = 'models/temple_of_heaven';
+const templeManifest = templeRoot + '/manifest.json';
+const temple = JSON.parse(await readFile(resolve(root, templeManifest), 'utf8'));
+const templeFiles = ['temple_of_heaven.glb', 'generate.py', 'paint.py', 'mesh.py'];
+for (const file of templeFiles) {
+  const content = await readFile(resolve(root, templeRoot, file));
+  if (createHash('sha256').update(content).digest('hex') !== temple.sha256[file]) {
+    throw new Error(`Stale temple asset ${file}. Run python models/temple_of_heaven/generate.py`);
+  }
+}
 // Display metadata comes from the same verified, downloadable CAD manifests.
 const landmarkCatalog = buildLandmarkCatalog(towerArtifacts.models.map(({ manifest }) => manifest));
 const bridgeSummary = buildBridgeSummary(await readFile(resolve(root, bridgeManifestPath)));
@@ -57,6 +69,7 @@ export const artifacts = [
   ...riverArtifacts.paths,
   ...towerArtifacts.paths,
   ...bridgeArtifacts.paths,
+  templeManifest, ...templeFiles.map(file => templeRoot + '/' + file),
   'src/lib/seto_bridge_geometry.py', 'src/lib/seto_bridge_activity.py', 'src/seto_bridge_3d.py', 'src/generate_seto_bridge_plans.py',
   'src/lib/step_transport.py',
   'src/towers_3d.py', 'src/generate_tower_plans.py', 'src/lib/tower_geometry.py', 'src/lib/tower_parameters.py', 'src/lib/tokyo_tower_parameters.py', 'src/lib/skytree_parameters.py', 'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_equipment.py', 'src/lib/tokyo_tower_builtup.py', 'src/lib/tokyo_tower_integrated.py', 'src/lib/tokyo_tower_grid.py', 'src/lib/tokyo_tower_envelope.py', 'src/lib/skytree_detail.py', 'src/lib/skytree_outline.py',
@@ -92,7 +105,7 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
       const encoded = transport.records[`${source}.gz`];
       if (encoded) console.log(`${source}: ${bytes.length} -> ${encoded.bytes} transport bytes (${Math.round(100 * encoded.bytes / bytes.length)}%).`);
       else console.log(`${source}: ${bytes.length} raw bytes retained; gzip would not reduce transfer size.`);
-      if (!source.endsWith('river_demo.glb') && !source.endsWith('seto_ohashi.glb') && !/\/tokyo_(tower|skytree)\.glb$/.test(source)) {
+      if (/^GLB\/(house_3d|apartment_2ldk|structure_(W|S|RC))\.glb$/.test(source)) {
         // Display-only edges are pinned to the exact downloadable model bytes.
         const outlines = await buildStaticOutlines(bytes);
         const cachePath = `${source}.edges.bin`;

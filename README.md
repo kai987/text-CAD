@@ -17,6 +17,7 @@
 | 近郊河流 · RIVER-R01 | 南北投影长度180,000 mm、宽80,000 mm。护岸、步道、人行桥、树木、长椅与照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 濑户大桥双桥 · BRIDGE-R06 | 北桥、南桥主跨分别为 990 m、1,100 m。可查看四座主塔、两端锚碇、吊索节点与公铁双层桁架，切换昼夜观察 24 辆车、4 艘游船和两列四节电车。 | [海上视角](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea) · [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [横断面DXF](DXF/seto_ohashi_section.dxf) · [PDF](output/pdf/seto_ohashi_sheets.pdf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [来源与假设](docs/seto_ohashi_R06.md) |
 | 东京地标 · 东京塔 R12 / 晴空塔 R06 | 东京塔333 m、展望台150/250 m；晴空塔634 m、展望台350/450 m。参考外观模型 | [东京塔STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [晴空塔STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [晴空塔R06与来源](docs/tokyo_skytree_R06.md) · [地标总览](docs/tokyo_landmarks_R01.md) |
+| 北京天坛 · T01 | 祈年殿与三层祈谷坛。可查看蓝色琉璃瓦、斗拱彩画、28 根木柱和藻井，支持昼夜切换及分层查看。 | [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [参数、参考资料与生成程序](models/temple_of_heaven/README.md) |
 
 查看器支持中、日、英三种语言，提供构件选择和显隐、水平剖切、家具、昼夜与照明、浅色和深色主题。住宅还可比较东京、大阪、京都、名古屋及W造、轻钢S造、RC造的概念方案。CAD使用毫米，GLB使用米、Y轴向上。DXF保留可编辑文字和尺寸，SVG和PDF用于查看与打印。
 
@@ -45,6 +46,12 @@ R22 室内采用浅橡木和暖灰色柜体，搭配亚麻质感沙发、石纹�
 从「入户门」直行上楼，在平台向左折返即可进入「**二楼走廊**」。站在靠近楼梯的一侧，抬头点击天花板上的检修口或按 **F** 放下阁楼梯。选择「爬上阁楼」或再按 **F** 上楼。在阁楼里选择「下到二楼」或按 **F** 返回，再点击梯子或按 **R** 收起。以上操作都可以使用屏幕按钮完成，也可通过「**前往**」直接跳转到各处。
 
 [配置图](DXF/house_site_plan.dxf)标出两个并列的 3,000 × 6,000 mm 车位和独立的 1,500 mm 入户步道。演示地块向南延长了 1,000 mm。[日产 GT-R R35](https://history.nissan.co.jp/GT-R/R35/1904/www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/gt-r/2203/pdf/gt-r_specsheet.pdf#page=2) 和 [丰田 Century SUV](https://global.toyota/en/newsroom/toyota/39708909.html) 使用厂家公布的车身尺寸与轴距，外形为简化示意。静态停放按后视镜折叠计算，车门开启及转弯轨迹尚未验证。道路与远处树木仅在漫游时显示，车辆、室内装修及家具均包含在 [STEP](STEP/house_3d.step) 和 [GLB](GLB/house_3d.glb) 中。
+
+### 2LDK 公寓第一人称漫游
+
+在公寓三维视图里选择「**第一人称漫游**」，从北侧公共走廊开始。点击入户门或按 **F** 开门，沿走廊进入客餐厅。打开南侧任一组移门和对应窗帘，即可走到阳台。「**前往**」提供 13 个位置，包括两间卧室、洗面脱衣室和储物间。支持鼠标环视和触屏操作，也可用 **WASD** 移动，**L** 开关房间灯光，**V** 开关窗户或阳台移门，**C** 开合窗帘或升降卷帘。
+
+公寓有 9 个照明分区，客厅、餐厅和厨房共用一组。公共走廊、窗外景观、灯具、窗帘和饰面仅用于漫游演示。退出漫游后恢复原视图，下载的 CAD 文件保持不变。
 
 ## 快速开始
 

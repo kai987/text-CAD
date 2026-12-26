@@ -1,0 +1,66 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+test('visit Qinian Hall, inspect the timber frame, change language and download the same scene', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto('?model=apartment&view=files&environment=day');
+  await page.locator('.language-control select').selectOption('en');
+  await page.locator('#model-choice').selectOption('temple-of-heaven');
+  await expect(page).toHaveURL(/model=temple-of-heaven/);
+  const canvas = page.locator('.temple-scene canvas');
+  const idle = () => expect(canvas).toHaveAttribute('data-render-state', 'idle');
+  await idle();
+  await expect(canvas).toHaveAttribute('data-camera', 'south');
+  await expect(canvas).toHaveAccessibleName('Hall of Prayer for Good Harvests');
+  await expect(page.locator('.temple-loading')).toHaveCount(0);
+  await page.locator('.language-control select').selectOption('zh');
+  await expect(canvas).toHaveAccessibleName('祈年殿');
+  await page.locator('.language-control select').selectOption('ja');
+  await expect(page.locator('.temple-views button').last()).toHaveText('藻井');
+  await page.locator('.language-control select').selectOption('en');
+  await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  const toggles = page.locator('.temple-layers input');
+  await expect(toggles).toHaveCount(8);
+  await toggles.first().uncheck();
+  await expect(canvas).toHaveAttribute('data-hidden-layers', 'roofs');
+  await idle();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(canvas).toHaveAttribute('data-hidden-layers', '');
+  await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  for (const [i, name] of ['south', 'aerial', 'eaves', 'hall', 'ceiling'].entries()) {
+    await page.locator('.temple-views button').nth(i).click();
+    await expect(canvas).toHaveAttribute('data-camera', name);
+    await idle();
+  }
+  await expect(page).toHaveURL(/camera=ceiling/);
+  await page.locator('.scene-time').last().click();
+  await expect(canvas).toHaveAttribute('data-environment', 'night');
+  await page.locator('.temple-tools button').last().click();
+  await expect(canvas).toHaveAttribute('data-camera', 'south');
+  await idle();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await expect(canvas).toHaveCount(0);
+  await expect(page.locator('.download-file')).toHaveCount(5);
+  if (info.project.name === 'desktop') {
+    const pending = page.waitForEvent('download');
+    await page.locator('.download-file[data-file$=".glb"] .download-row').click();
+    const saved = await pending;
+    expect(saved.suggestedFilename()).toBe('temple_of_heaven.glb');
+    const bytes = await readFile(await saved.path());
+    const metadata = await page.request.get('artifacts/models/temple_of_heaven/manifest.json');
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      (await metadata.json()).sha256[saved.suggestedFilename()],
+    );
+  }
+  await page.locator('#model-choice').selectOption('apartment');
+  await expect(page).toHaveURL(/model=apartment/);
+  expect(errors).toEqual([]);
+});

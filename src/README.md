@@ -1,6 +1,6 @@
 # Model catalog / 模型源码 / モデルソース
 
-[简体中文](../README.md) | [日本語](../README.ja.md) | [English](../README.en.md)
+[简体中文](../README.zh.md) | [日本語](../README.ja.md) | [English](../README.md)
 
 The current house revisions are recorded in [`design_manifest.json`](../output/review/design_manifest.json) (`drawing_revision`) and [`house_3d_assumptions_R01.json`](../output/review/house_3d_assumptions_R01.json) (`revision`). Apartment revisions are independent in [`apartment_2ldk_manifest.json`](../output/review/apartment_2ldk_manifest.json). R05/R06/R10 output filenames are compatibility paths, not the current revision. / 当前一户建版本以以上清单字段为准，公寓版本独立；R05/R06/R10文件名是兼容路径。 / 戸建ての現行改訂は上記メタデータで確認し、マンションは別改訂です。R05/R06/R10のファイル名は互換パスです。
 

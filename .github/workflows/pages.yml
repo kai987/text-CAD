@@ -9,6 +9,7 @@ on:
       - 'README.md'
       - 'README.en.md'
       - 'README.ja.md'
+      - 'README.zh.md'
       - 'docs/guides/*.md'
   pull_request:
     paths-ignore: *guides

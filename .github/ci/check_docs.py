@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 from package_release import MODELS
 
-LANGUAGES = ('README.md', 'README.ja.md', 'README.en.md')
+LANGUAGES = {'README.md': 'English', 'README.ja.md': '日本語', 'README.zh.md': '简体中文'}
 RELEASE = 'https://github.com/kai987/text-CAD/releases/latest/download/'
 VIEWER = 'https://kai987.github.io/text-CAD/?model='
 # The sparse index lists files whose contents are not checked out.
@@ -28,15 +28,21 @@ def check(path):
         dest = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(url.path)))
         if dest not in targets:
             errors.append(f'{path} links to missing path {dest}')
-    for other in LANGUAGES:
-        if other != Path(path).name and other not in links:
-            errors.append(f'{path} has no language switch for {other}')
+    selector = text.partition("\n\n")[2].partition("\n")[0]
+    for other, language in LANGUAGES.items():
+        switch = f'**{language}**' if other == Path(path).name else f'[{language}]({other})'
+        if switch not in selector:
+            errors.append(f'{path} is missing {switch} in its language selector')
     return links
 
 
 for model, files in MODELS.items():
     for name in set(files) - tracked:
         errors.append(f'Missing {model} release file {name}')
+
+# README.md is GitHub's default. Keep older English links fully readable.
+if Path('README.en.md').read_bytes() != Path('README.md').read_bytes():
+    errors.append('Copy README.md to README.en.md after editing the English overview.')
 
 shared = None
 for doc in LANGUAGES:

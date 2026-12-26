@@ -135,7 +135,7 @@ test('Skytree R06 facade, relay shelves, gallery lighting and preloaded drawings
   expect(errors).toEqual([]);
 });
 
-for (const model of ['house', 'apartment', 'river']) test(`${model} opens its real 3D model and drawing`, async ({ page }) => {
+for (const model of ['house', 'apartment', 'river']) test(`${model} opens its real 3D model and drawing`, { tag: `@${model}` }, async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(`?model=${model}&view=3d&environment=day`);
   const canvas = page.locator('main canvas').first(); await expect(canvas).toBeVisible();

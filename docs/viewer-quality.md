@@ -1,6 +1,6 @@
 # ビューアーの比較・回帰テスト・性能計測
 
-[日本語 README](../README.ja.md) · [简体中文](../README.md) · [English](../README.en.md)
+[日本語 README](../README.ja.md) · [简体中文](../README.zh.md) · [English](../README.md)
 
 ## 写真との比較
 

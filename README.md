@@ -1,38 +1,38 @@
-# text-CAD · 参数化 CAD 与交互式三维模型
+# text-CAD · Parametric CAD and interactive 3D models
 
-**简体中文** · [日本語](README.ja.md) · [English](README.en.md)
+**English** · [日本語](README.ja.md) · [简体中文](README.zh.md)
 
-在浏览器里走进日本住宅，查看东京两座高塔的钢结构，或剖开北京天坛祈年殿。七个模型都提供可编辑的二维图纸、三维装配体和网页预览。
+Walk through a Japanese home, examine the steelwork of Tokyo’s towers or cut through Beijing’s Hall of Prayer for Good Harvests. Each of the seven models comes with editable drawings, a 3D assembly and a browser viewer.
 
-**[GitHub Pages](https://kai987.github.io/text-CAD/)** · [ChatGPT Sites](https://text-cad-house-viewer.huamengdiqidiguo.chatgpt.site/) · [下载最新版本](https://github.com/kai987/text-CAD/releases/latest) · [CI](https://github.com/kai987/text-CAD/actions/workflows/pages.yml) · [MIT](LICENSE)
+**[GitHub Pages](https://kai987.github.io/text-CAD/)** · [ChatGPT Sites](https://text-cad-house-viewer.huamengdiqidiguo.chatgpt.site/) · [Latest release](https://github.com/kai987/text-CAD/releases/latest) · [CI](https://github.com/kai987/text-CAD/actions/workflows/pages.yml) · [MIT](LICENSE)
 
-[![从海面看南、北备赞濑户大桥](web/e2e/snapshots/desktop/bisan-sea.png)](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea)
+[![North and South Bisan-Seto bridges from sea level](web/e2e/snapshots/desktop/bisan-sea.png)](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea)
 
-## 浏览与下载
+## Explore and download
 
-点击模型名称打开三维视图。每个 ZIP 都有 GLB、STEP、DXF 和矢量图，可独立下载，无需 Git LFS。
+Select a model to open it in 3D. Each ZIP includes GLB, STEP, DXF and vector drawings. You can download any one of them without Git LFS.
 
-| 模型 | 看点 | 单个文件 | 整套文件 |
+| Model | What to explore | Individual files | Bundle |
 | --- | --- | --- | --- |
-| [两层一户建](https://kai987.github.io/text-CAD/?model=house&view=3d) · R22 | 三间卧室、储物阁楼、双车位。可切换木造、轻钢和钢筋混凝土方案。 | [DXF](DXF/house_1f_plan.dxf) · [STEP](STEP/house_3d.step) · [GLB](GLB/house_3d.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/house.zip) |
-| [2LDK 公寓](https://kai987.github.io/text-CAD/?model=apartment&view=3d) · A01 | 约 65 m²。从共用走廊穿过玄关、客餐厅，走到南侧阳台。 | [DXF](DXF/apartment_2ldk_plan.dxf) · [STEP](STEP/apartment_2ldk.step) · [GLB](GLB/apartment_2ldk.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/apartment.zip) |
-| [近郊河流](https://kai987.github.io/text-CAD/?model=river&view=3d) · RIVER-R01 | 约 180 m 的示范河段，可对照护岸、步道和人行桥的横断面。 | [DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/river.zip) |
-| [东京塔](https://kai987.github.io/text-CAD/?model=tokyo-tower&view=3d) · R12 | 从塔脚拱架放大到钢结构节点，再查看两座展望台。 | [DXF](DXF/tokyo_tower_steel_nodes.dxf) · [STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/tokyo-tower.zip) |
-| [东京晴空塔](https://kai987.github.io/text-CAD/?model=tokyo-skytree&view=3d) · R06 | 查看塔身从三角形向圆形过渡的钢管结构和天望回廊。 | [DXF](DXF/tokyo_skytree_structure_zones.dxf) · [STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/tokyo-skytree.zip) |
-| [濑户大桥](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d) · BRIDGE-R06 | 南、北备赞濑户大桥。观察上下层的公路、铁路和桥下船只。 | [DXF](DXF/seto_ohashi_elevation.dxf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/seto-ohashi.zip) |
-| [北京天坛 · 祈年殿](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=3d) · T01-D01 | 祈年殿与祈谷坛。八个三维视角、四张 A3 图纸和 502 个实体。 | [DXF](DXF/temple_of_heaven/temple_hall.dxf) · [STEP](STEP/temple_of_heaven/temple_of_heaven.step) · [GLB](models/temple_of_heaven/temple_of_heaven.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/temple-of-heaven.zip) |
+| [Detached house](https://kai987.github.io/text-CAD/?model=house&view=3d) · R22 | Three bedrooms, a storage attic and two parking bays. Compare timber, light steel and reinforced concrete. | [DXF](DXF/house_1f_plan.dxf) · [STEP](STEP/house_3d.step) · [GLB](GLB/house_3d.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/house.zip) |
+| [2LDK apartment](https://kai987.github.io/text-CAD/?model=apartment&view=3d) · A01 | About 65 m². Walk from the shared corridor through the living area to the south balcony. | [DXF](DXF/apartment_2ldk_plan.dxf) · [STEP](STEP/apartment_2ldk.step) · [GLB](GLB/apartment_2ldk.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/apartment.zip) |
+| [Suburban river](https://kai987.github.io/text-CAD/?model=river&view=3d) · RIVER-R01 | Study the banks, paths and footbridge along a 180 m demonstration reach. | [DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/river.zip) |
+| [Tokyo Tower](https://kai987.github.io/text-CAD/?model=tokyo-tower&view=3d) · R12 | Inspect the arches, steel connections and both observation decks. | [DXF](DXF/tokyo_tower_steel_nodes.dxf) · [STEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/tokyo-tower.zip) |
+| [Tokyo Skytree](https://kai987.github.io/text-CAD/?model=tokyo-skytree&view=3d) · R06 | Follow the steel lattice from a triangular base to a circular shaft and the upper gallery. | [DXF](DXF/tokyo_skytree_structure_zones.dxf) · [STEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/tokyo-skytree.zip) |
+| [Seto Ohashi](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d) · BRIDGE-R06 | Explore the North and South Bisan-Seto spans, highway deck, railway and passing boats. | [DXF](DXF/seto_ohashi_elevation.dxf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/seto-ohashi.zip) |
+| [Temple of Heaven](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=3d) · T01-D01 | The Hall of Prayer for Good Harvests and its terraces. Eight views, four A3 sheets and 502 solids. | [DXF](DXF/temple_of_heaven/temple_hall.dxf) · [STEP](STEP/temple_of_heaven/temple_of_heaven.step) · [GLB](models/temple_of_heaven/temple_of_heaven.glb) | [ZIP](https://github.com/kai987/text-CAD/releases/latest/download/temple-of-heaven.zip) |
 
-**图纸与单位**　DXF 和 STEP 使用毫米，GLB 使用米。住宅和河道尺寸是演示假设，地标包含根据资料推定的细节。这些模型适合学习和方案比较，不能用于施工、承载力判定或法规审批。
+**Units and scope.** DXF and STEP use millimetres. GLB uses metres. Residential and river dimensions are illustrative. Landmark details include estimates. Use the models for study and comparison only. Construction, structural checks and regulatory approval require independent work.
 
-## 从这里开始
+## Try the viewer
 
-**住宅漫游**　从[一户建客厅](https://kai987.github.io/text-CAD/?model=house&view=3d&walk=living)或[公寓玄关](https://kai987.github.io/text-CAD/?model=apartment&view=3d&walk=entry)开始。点击场景，用鼠标转向、WASD 移动。触屏可滑动转向并按住方向键移动。按 F 操作门或阁楼梯，L 控制房间灯光，V 开窗，C 操作窗帘。按 Esc 释放鼠标，再按一次退出。
+**Walk through a home.** Start in the [house living room](https://kai987.github.io/text-CAD/?model=house&view=3d&walk=living) or at the [apartment entrance](https://kai987.github.io/text-CAD/?model=apartment&view=3d&walk=entry). Click to look with the mouse and move with WASD. On touchscreens, swipe and hold the arrow buttons. Use F for doors or the attic ladder, L for lights, V for windows and C for curtains. Press Esc once to release the mouse and again to exit.
 
-**祈年殿**　对照[平面图](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=plan)和[三维剖切](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=3d&camera=cutaway)，查看 28 根柱子与三重屋面的关系。[四页 A3 图纸](output/pdf/temple_of_heaven/qinian_hall.pdf)含大殿平面、祈谷坛总平面、南立面和东西剖面。[建模依据](models/temple_of_heaven/README.md)
+**Read the hall in section.** Compare the [floor plan](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=plan) and [3D cutaway](https://kai987.github.io/text-CAD/?model=temple-of-heaven&view=3d&camera=cutaway) to see how 28 columns relate to the three roof tiers. The [four A3 sheets](output/pdf/temple_of_heaven/qinian_hall.pdf) cover the hall, terraces, south elevation and east–west section. [Sources and assumptions](models/temple_of_heaven/README.md)
 
-## 本地运行
+## Run locally
 
-需要 Node.js 24、npm、Python 3（推荐 3.13）和 [Git LFS](https://git-lfs.com/)。构建网页时要读取东京两座塔和濑户大桥的完整 STEP 文件。已有仓库可在根目录运行 `git lfs pull`。
+Install Node.js 24, npm, Python 3 (3.13 recommended) and [Git LFS](https://git-lfs.com/). The build reads the full STEP files for both towers and the bridge. In an existing clone, run `git lfs pull` at the repository root.
 
 ```sh
 git lfs install
@@ -42,13 +42,13 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的 `/text-CAD/` 地址。在 `web/` 下运行 `npm test` 检查网页，运行 `npm run build` 构建，再用 `npm run preview` 预览。
+Open the `/text-CAD/` URL printed by the terminal. From `web/`, run `npm test` for unit tests, then `npm run build` and `npm run preview` for the production build.
 
-## 开发与验证
+## Development and verification
 
-Python 生成几何与图纸。React、TypeScript 和 Three.js 负责网页显示。Rust 为剖切、轮廓线和部分空间检查提供加速。只运行网页无需安装 CAD 库或 Rust。
+Python generates geometry and drawings. React, TypeScript and Three.js render the viewer. Rust accelerates sections, outlines and selected spatial checks. Running the viewer requires neither the CAD libraries nor a Rust installation.
 
-在仓库根目录使用 Python 3.13 和 [uv](https://docs.astral.sh/uv/) 检查现有 CAD 文件。重新生成含中日文标注的图纸时，可用 `TEXT_CAD_CJK_FONT` 指定 TrueType 字体。
+To verify the existing CAD files, use Python 3.13 and [uv](https://docs.astral.sh/uv/) at the repository root. Set `TEXT_CAD_CJK_FONT` to a TrueType font when regenerating Chinese or Japanese labels.
 
 ```sh
 uv venv --python 3.13 .venv
@@ -57,4 +57,4 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python models/temple_of_heaven/cad.py --check
 ```
 
-[模型、开发与版本记录](docs/guides/README.md) · [分模型生成](docs/scoped_cad_generation.md) · [验证流程](docs/cad_development_validation.md) · [网页测试](docs/viewer-quality.md) · [打包脚本](tools/package_release.py)
+[Model notes, development and revision history](docs/guides/README.md) · [Regeneration](docs/scoped_cad_generation.md) · [Validation](docs/cad_development_validation.md) · [Browser tests](docs/viewer-quality.md) · [Release packager](tools/package_release.py)

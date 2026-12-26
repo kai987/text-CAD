@@ -1,6 +1,6 @@
 # text-CAD · Parametric CAD and interactive 3D models
 
-[简体中文](README.md) · [日本語](README.ja.md) · **English**
+**English** · [日本語](README.ja.md) · [简体中文](README.zh.md)
 
 Walk through a Japanese home, examine the steelwork of Tokyo’s towers or cut through Beijing’s Hall of Prayer for Good Harvests. Each of the seven models comes with editable drawings, a 3D assembly and a browser viewer.
 
@@ -57,4 +57,4 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python models/temple_of_heaven/cad.py --check
 ```
 
-[Model notes, development and revision history](docs/guides/README.en.md) · [Regeneration](docs/scoped_cad_generation.md) · [Validation](docs/cad_development_validation.md) · [Browser tests](docs/viewer-quality.md) · [Release packager](tools/package_release.py)
+[Model notes, development and revision history](docs/guides/README.md) · [Regeneration](docs/scoped_cad_generation.md) · [Validation](docs/cad_development_validation.md) · [Browser tests](docs/viewer-quality.md) · [Release packager](tools/package_release.py)

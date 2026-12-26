@@ -1,6 +1,6 @@
 # text-CAD · モデル解説・開発手順・変更履歴
 
-[简体中文](README.md) · **日本語** · [English](README.en.md)
+[English](README.md) · **日本語** · [简体中文](README.zh.md)
 
 [← プロジェクト概要](../../README.ja.md)
 

@@ -1,3 +1,4 @@
+import ModelSelect from './ModelSelect';
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { asset, repository } from './data';
@@ -6,9 +7,7 @@ import { useTheme } from './ThemeContext';
 import { isLocale, languageNames, locales } from './localization';
 import { isThemePreference } from './theme-preferences';
 import { initialSceneLighting, saveSceneLighting, sceneLightingUrl } from './scene-lighting-settings';
-import { riverCopy, residentialUrl, riverUrl } from './river-copy';
-import { bridgeCopy, bridgeUrl } from './bridge-copy';
-import { initialLandmarkCamera, initialLandmarkView, isLandmarkId, landmarkCameraOptions, landmarkCopy, landmarkDownloadFiles, landmarkGroupIds, landmarkIds, landmarkModels, landmarkUrl, landmarkViews } from './landmark-copy';
+import { initialLandmarkCamera, initialLandmarkView, landmarkCameraOptions, landmarkCopy, landmarkDownloadFiles, landmarkGroupIds, landmarkModels, landmarkUrl, landmarkViews } from './landmark-copy';
 import type { LandmarkCamera, LandmarkGroupId, LandmarkId, LandmarkView } from './landmark-copy';
 import type { LandmarkViewer } from './landmark-viewer';
 import type { LandmarkSteelNode, SteelMicroMode } from './landmark-steel-nodes';
@@ -136,12 +135,6 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
     return () => { active = false; };
   }, []);
   function navigate(next: LandmarkView) { if (next !== 'files') setPreload(true); setPage(next); history.replaceState(null, '', landmarkUrl(location.href, model, next)); }
-  function changeModel(id: string) {
-    if (id === 'seto-ohashi') location.assign(bridgeUrl(location.href, '3d'));
-    else if (isLandmarkId(id)) location.assign(landmarkUrl(location.href, id, '3d'));
-    else if (id === 'river') location.assign(riverUrl(location.href, '3d'));
-    else if (id === 'house' || id === 'apartment') location.assign(residentialUrl(location.href, id));
-  }
   const ready = phase === 'ready';
   const metres = (value: number) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value / 1000)} m`;
   return <div className="app-shell landmark-app">
@@ -163,11 +156,7 @@ export default function LandmarkPage({ model }: { model: LandmarkId }) {
       </div>
     </header>
     <div className="model-switcher"><label htmlFor="model-choice">{copy.modelLabel}</label>
-      <select id="model-choice" value={model} onChange={event => changeModel(event.target.value)}>
-        <option value="house">{base.models.house}</option><option value="apartment">{base.models.apartment}</option><option value="river">{riverCopy[locale].modelName}</option>
-        {landmarkIds.map(id => <option key={id} value={id}>{landmarkModels[id].names[locale]}</option>)}
-        <option value="seto-ohashi">{bridgeCopy[locale].modelName}</option>
-      </select><span>{metadata.revision} · {copy.subtitle}</span>
+      <ModelSelect value={model} /><span>{metadata.revision} · {copy.subtitle}</span>
     </div>
     <main id="main-content">
       <div className="model-page-cache" hidden={page !== '3d'}><div className="landmark-workspace">

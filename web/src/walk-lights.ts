@@ -20,9 +20,9 @@ const plates:Record<string,[number,number,number,number]>={
   'F3:attic':[5935,3830,6410,-90],
 };
 
-export function roomCircuit(level:number,room:string) {
+export function roomCircuit(level:number,room:string,mounts:typeof plates=plates) {
   const id='F'+level+':'+room;
-  return Object.hasOwn(plates,id) ? id : null;
+  return Object.hasOwn(mounts,id) ? id : null;
 }
 
 // Include the indirect strips, vanity and bedside shades in the same circuit
@@ -35,7 +35,7 @@ export function fixtureCircuit(name:string) {
   return floor+':'+(id==='hall_vanity'?'hall':id);
 }
 
-export function walkLights(objects:ReadonlyMap<string,Object3D>) {
+export function walkLights(objects:ReadonlyMap<string,Object3D>,mounts:typeof plates=plates) {
   const group=new Group();
   const hit=new Map<Object3D,string>();
   const geometry=new BoxGeometry();
@@ -48,7 +48,7 @@ export function walkLights(objects:ReadonlyMap<string,Object3D>) {
   const exceptions=new Set<string>();
   function enabled(id:string) { return master!==exceptions.has(id); }
 
-  for (const [id,[x,y,z,yaw]] of Object.entries(plates)) {
+  for (const [id,[x,y,z,yaw]] of Object.entries(mounts)) {
     const mount=new Group();
     mount.name='switch:'+id;
     mount.position.set(x,z,-y).multiplyScalar(.001);
@@ -83,6 +83,7 @@ export function walkLights(objects:ReadonlyMap<string,Object3D>) {
   refresh();
   return {
     group,hit,enabled,
+    circuit:(level:number,room:string)=>roomCircuit(level,room,mounts),
     powered:(name:string)=>enabled(fixtureCircuit(name)),
     reset(value:boolean) {
       if (master===value) return;

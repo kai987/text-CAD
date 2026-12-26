@@ -1,0 +1,29 @@
+{
+  "model": {
+    "landmarkId": "temple-of-heaven",
+    "revision": "T01",
+    "unit": "metre",
+    "location": "Beijing",
+    "scope": "Hall of Prayer for Good Harvests and Qigu altar. Interpretive reconstruction.",
+    "height": 36.8,
+    "terraceHeight": 5.2,
+    "terraceDiameters": [
+      90.3,
+      79.3,
+      68.2
+    ],
+    "columns": [
+      4,
+      12,
+      12
+    ],
+    "south": "+Z",
+    "reference": "https://gygl.beijing.gov.cn/mlgy/mlgy_gyjg01/201912/t20191211_1048233.html"
+  },
+  "sha256": {
+    "temple_of_heaven.glb": "51ce38b96e86e0b3ef16791b68f7b24d52e34f51d579cbe1b85c77ce2011d932",
+    "generate.py": "01d304879243a9651db90b3a98dcaf971a0a8ec37110bd81881cdf64d5ab4e47",
+    "paint.py": "e4da5a68f360a30b5a7d0986263214b17e95a0d48af2a6668ef0529d18955795",
+    "mesh.py": "d13e8362eb2449afa19e0bc3943e281dd7f725ecb7b972cee0349ac00f3a53c0"
+  }
+}

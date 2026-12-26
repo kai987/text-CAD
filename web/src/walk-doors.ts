@@ -1,16 +1,17 @@
 import { Vector3 } from 'three';
 import type { Object3D, Ray } from 'three';
-import { currentRoom, doors, storeyHeight } from './walk-layout.ts';
+import { houseRoute, storeyHeight } from './walk-layout.ts';
 import type { Obstacles, WalkPose, WalkRect } from './walk-layout.ts';
 
-export function walkDoors(objects: ReadonlyMap<string,Object3D>) {
+export function walkDoors(objects: ReadonlyMap<string,Object3D>,
+  {doors,currentRoom,entryHinge,proximity}:Pick<typeof houseRoute,'doors'|'currentRoom'|'entryHinge'> & {proximity?:number}=houseRoute) {
   const rotatedHinge = new Vector3();
   const parts=doors.filter(d=>d.kind!=='open').map(door=>{
     const prefix='F'+door.level+':'+door.id;
     const names=door.kind==='bypass' ? [prefix+'_slider_frame_2',prefix+'_slider_glass_2']
       : [prefix+'_door_'+door.kind, prefix+'_slide_pull', prefix+':handle'];
     const leaves=names.flatMap(n=>objects.get(n) ?? []);
-    const hinge=new Vector3((door.start+(door.hinge_at_end ? door.width : 0))/1000,0,-(door.id==='D01'?18:door.at)/1000);
+    const hinge=new Vector3((door.start+(door.hinge_at_end ? door.width : 0))/1000,0,-(door.id==='D01'?entryHinge:door.at)/1000);
     const lower=(door.level-1)*storeyHeight/1000;
     return {door,leaves,hinge,lower,open:0,target:0,manual:null as number|null};
   });
@@ -51,6 +52,8 @@ export function walkDoors(objects: ReadonlyMap<string,Object3D>) {
     for (const part of parts) {
       const {door}=part;
       if (door.level!==pose.level || (door.a!==room && door.b!==room)) continue;
+      const facingWall=door.horizontal?Math.cos(pose.yaw):Math.sin(pose.yaw);
+      if (proximity && Math.abs(facingWall)<.25) continue;
       const {dx,dy,distance}=offset(part,pose);
       if (distance>=(part.manual===null?1800:3250) || distance>=closest || (part.target && atThreshold(part,pose))) continue;
       if (dx*Math.sin(pose.yaw)+dy*Math.cos(pose.yaw)<.62*distance) continue;
@@ -106,7 +109,9 @@ export function walkDoors(objects: ReadonlyMap<string,Object3D>) {
         // A manual override wins even inside the auto-open radius. Restore
         // proximity mode after leaving the vicinity or choosing a new stop.
         if (instant || pose.level!==door.level || distance>3500) part.manual=null;
-        const range=open===1 ? 1490 : 1320;
+        // A short trigger distance prevents opening both bedroom doors
+        // while passing between them in the narrow apartment hall.
+        const range=(door.a==='outside'?1320:proximity??1320)+(open===1?170:0);
         const target=part.manual ?? Number(pose.level===door.level && distance<range);
         part.target=target;
         if (target!==open) {

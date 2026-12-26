@@ -7,9 +7,10 @@ interface Props {
   settings: ModelSettings;
   setSettings: Dispatch<SetStateAction<ModelSettings>>;
   ready: boolean;
+  walk?: boolean;
 }
 
-export default function SceneLightingControls({ settings, setSettings, ready }: Props) {
+export default function SceneLightingControls({ settings, setSettings, ready, walk=false }: Props) {
   const { copy, layout } = useModel();
   return <div className="scene-lighting-controls">
     <div className="scene-environment" role="group" aria-label={copy.sceneLighting.label} title={copy.sceneLighting.help}>
@@ -34,7 +35,7 @@ export default function SceneLightingControls({ settings, setSettings, ready }: 
         <span className="switch-track" aria-hidden="true" />
       </span>
     </label> : null}
-    {layout.id === 'house' ? <label className="scene-outdoor-lights" title={copy.sceneLighting.indoorHelp}>
+    {layout.id === 'house' || walk ? <label className="scene-outdoor-lights" title={copy.sceneLighting.indoorHelp}>
       <span>{copy.sceneLighting.indoor}</span><span className="switch-control">
         <input type="checkbox" role="switch" aria-label={copy.sceneLighting.indoor} checked={settings.indoorLights} disabled={!ready}
           onChange={event => setSettings(previous => ({ ...previous, indoorLights: event.target.checked }))} />

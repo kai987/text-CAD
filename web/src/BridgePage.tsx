@@ -1,3 +1,4 @@
+import ModelSelect from './ModelSelect';
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
@@ -16,8 +17,6 @@ import { loadDownloadManifest } from './download-resource';
 import type { ArtifactManifest } from './download-resource';
 import { formatDownloadBytes } from './download-copy';
 import DownloadFile from './DownloadFile';
-import { riverCopy, residentialUrl, riverUrl } from './river-copy';
-import { isLandmarkId, landmarkIds, landmarkModels, landmarkUrl } from './landmark-copy';
 import './bridge.css';
 
 const allVisible = () => Object.fromEntries(bridgeGroups.map(id => [id, true])) as Record<BridgeGroupId, boolean>;
@@ -111,11 +110,6 @@ export default function BridgePage() {
   function environment(nextNight: boolean) {
     setNight(nextNight); const url = new URL(location.href); url.searchParams.set('environment', nextNight ? 'night' : 'day'); history.replaceState(null, '', url.href);
   }
-  function changeModel(id: string) {
-    if (isLandmarkId(id)) location.assign(landmarkUrl(location.href, id, '3d'));
-    else if (id === 'river') location.assign(riverUrl(location.href, '3d'));
-    else if (id === 'house' || id === 'apartment') location.assign(residentialUrl(location.href, id));
-  }
   const ready = phase === 'ready', dimension = (key: string) => metadata ? `${new Intl.NumberFormat(locale).format(metadata.parameters[key] / 1000)} m` : '—';
   const anyVisible = bridgeGroups.some(id => visibility[id] && (id !== 'environment' || surroundings.sea || surroundings.terrain));
   return <div className="app-shell bridge-app">
@@ -128,10 +122,7 @@ export default function BridgePage() {
         <a className="repo-link" href={repository} target="_blank" rel="noreferrer">GitHub</a>
       </div>
     </header>
-    <div className="model-switcher"><label htmlFor="model-choice">{copy.modelLabel}</label><select id="model-choice" value="seto-ohashi" onChange={event => changeModel(event.target.value)}>
-      <option value="house">{base.models.house}</option><option value="apartment">{base.models.apartment}</option><option value="river">{riverCopy[locale].modelName}</option>
-      {landmarkIds.map(id => <option key={id} value={id}>{landmarkModels[id].names[locale]}</option>)}<option value="seto-ohashi">{copy.modelName}</option>
-    </select><span>{bridgeRevision}</span></div>
+    <div className="model-switcher"><label htmlFor="model-choice">{copy.modelLabel}</label><ModelSelect value="seto-ohashi" /><span>{bridgeRevision}</span></div>
     <main id="main-content">
       <div className="model-page-cache" hidden={page !== '3d'}><div className="bridge-workspace">
         <aside className="bridge-sidebar"><section><h2>{copy.parts}</h2><div className="bridge-components">

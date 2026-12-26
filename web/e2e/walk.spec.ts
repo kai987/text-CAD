@@ -80,6 +80,9 @@ test('click to look freely, walk in the new direction, and release the mouse ind
 });
 
 test('house walkthrough opens doors, traverses the stair and restores the cutaway', async ({page}, info) => {
+  // Desktop covers the entire street-to-stairs walk without teleporting.
+  // Allow for software WebGL while keeping the individual waypoint deadlines.
+  if (info.project.name === 'desktop') test.setTimeout(270_000);
   await page.addInitScript(()=>localStorage.setItem('text-cad.locale','en'));
   const errors:string[]=[];
   page.on('pageerror',error=>errors.push(error.message));

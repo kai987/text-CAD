@@ -4,6 +4,7 @@ import { Footprints, RotateCcw, View, X } from 'lucide-react';
 import { WalkBar, walkCopy } from './HouseWalk';
 import type { WalkRequest } from './HouseWalk';
 import { parseStop } from './walk-layout';
+import { apartmentRoute } from './apartment-walk-layout';
 import type { WalkStop } from './walk-layout';
 import { useModel } from './ModelContext';
 import { useLanguage } from './LanguageContext';
@@ -33,7 +34,7 @@ export default function ModelPage({ settings, setSettings }: Props) {
   const { design } = useStructuralDesign();
   const [ready, setReady] = useState(false);
   const [walk,setWalk]=useState<WalkRequest|null>(()=>{
-    const stop=layout.id==='house' && parseStop(new URLSearchParams(location.search).get('walk'));
+    const stop=parseStop(new URLSearchParams(location.search).get('walk'),layout.id==='apartment'?apartmentRoute.stops:undefined);
     return stop ? {stop,seq:0} : null;
   });
   const changeWalk=useCallback((stop:WalkStop|null)=>{
@@ -83,13 +84,13 @@ export default function ModelPage({ settings, setSettings }: Props) {
     <section className="viewer-panel" aria-label={copy.model.region}>
       {walk ? <div className="walk-header">
         <WalkBar onGo={changeWalk} onExit={()=>changeWalk(null)}/>
-        <SceneLightingControls settings={settings} setSettings={setSettings} ready={ready}/>
+        <SceneLightingControls walk settings={settings} setSettings={setSettings} ready={ready}/>
       </div> : <div className="viewer-toolbar">
         <h1>{copy.model.title}</h1>
         <div className="toolbar-actions">
           <FurnitureToggle settings={settings} setSettings={setSettings} ready={ready} />
-          {layout.id==='house' && <button type="button" className="outline-button walk-enter" disabled={!ready}
-            onClick={()=>changeWalk('approach')}><Footprints size={16} aria-hidden/>{walkCopy[locale].enter}</button>}
+          <button type="button" className="outline-button walk-enter" disabled={!ready}
+            onClick={()=>changeWalk(layout.id==='house'?'approach':'entry')}><Footprints size={16} aria-hidden/>{walkCopy[locale].enter}</button>
           <button type="button" className="outline-button" title={copy.model.top} aria-label={copy.model.top} disabled={!ready} onClick={() =>
             setCameraRequest(s => ({ mode: 'top', seq: s.seq + 1 }))}><View size={16} aria-hidden="true" />{copy.model.top}</button>
           <button type="button" className="outline-button" title={copy.model.reset} aria-label={copy.model.reset} disabled={!ready} onClick={() =>

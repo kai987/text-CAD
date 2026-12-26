@@ -172,7 +172,7 @@ jobs:
         project: [desktop, mobile]
         # Keep a single WebGL worker per runner. Desktop walkthroughs are
         # GPU-bound on SwiftShader, so separate motion from interaction tests.
-        suite: [bridge, walk, viewer]
+        suite: [bridge, walk, viewer, apartment-temple]
         include:
           - project: desktop
             suite: interactions
@@ -217,13 +217,15 @@ jobs:
           bridge='bridge(-metadata)?\.spec\.ts'
           walk='walk\.spec\.ts'
           interactions='walk-(actions|rooms)\.spec\.ts'
+          scenes='(walk-apartment|temple)\.spec\.ts'
           case "${{ matrix.suite }}" in
             bridge) filter=(--grep "$bridge") ;;
             interactions) filter=(--grep "$interactions") ;;
+            apartment-temple) filter=(--grep "$scenes") ;;
             walk)
               if [[ "${{ matrix.project }}" == mobile ]]; then walk="$walk|$interactions"; fi
               filter=(--grep "$walk") ;;
-            viewer) filter=(--grep-invert "$bridge|$walk|$interactions") ;;
+            viewer) filter=(--grep-invert "$bridge|$walk|$interactions|$scenes") ;;
           esac
           npm run test:e2e -- --project=${{ matrix.project }} "${filter[@]}"
       - uses: actions/upload-artifact@v7

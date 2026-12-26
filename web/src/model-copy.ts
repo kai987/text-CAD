@@ -88,7 +88,7 @@ export function modelCopy(copy: Messages, locale: Locale, id: ModelId): Messages
   return {
     ...copy,
     app: { ...copy.app, title: text.title, description: text.description, tabs: { ...copy.app.tabs, '1f': text.plan } },
-    model: { ...copy.model, title: text.title },
+    model: { ...copy.model, title: text.title, canvas: text.title+' · '+copy.model.region, fallback: text.title },
     groups: { ...copy.groups, F1: text.interior },
     rooms: { ...copy.rooms, master: text.bedroom1 },
     presets: { ...copy.presets, exterior: text.complete },

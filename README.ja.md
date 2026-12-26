@@ -15,6 +15,7 @@
 | 近郊河川 · RIVER-R01 | 南北投影延長180,000 mm、幅80,000 mm。護岸、歩道、人道橋、樹木、ベンチ、照明 | [平面DXF](DXF/river_demo_plan.dxf) · [横断面DXF](DXF/river_demo_section.dxf) · [STEP](STEP/river_demo.step) · [GLB](GLB/river_demo.glb) |
 | 瀬戸大橋の連続2橋 · BRIDGE-R06 | 北橋・南橋の中央支間は990 m・1,100 m。4基の主塔、両端のアンカレイジ、ハンガー定着部、道路・鉄道の2層トラスを収録。昼夜を切り替えて車24台、遊覧船4隻、4両編成の電車2本を追えます。 | [海上から見る](https://kai987.github.io/text-CAD/?model=seto-ohashi&view=3d&camera=sea) · [平面DXF](DXF/seto_ohashi_plan.dxf) · [立面DXF](DXF/seto_ohashi_elevation.dxf) · [断面DXF](DXF/seto_ohashi_section.dxf) · [PDF](output/pdf/seto_ohashi_sheets.pdf) · [STEP](STEP/seto_ohashi.step) · [GLB](GLB/seto_ohashi.glb) · [出典と仮定](docs/seto_ohashi_R06.md) |
 | 東京のランドマーク · 東京タワー R12 / スカイツリー R06 | 東京タワー333 m・展望台150/250 m、東京スカイツリー634 m・展望台350/450 m。参考外観モデル | [東京タワーSTEP](STEP/tokyo_tower.step) · [GLB](GLB/tokyo_tower.glb) · [スカイツリーSTEP](STEP/tokyo_skytree.step) · [GLB](GLB/tokyo_skytree.glb) · [スカイツリーR06・出典](docs/tokyo_skytree_R06.md) · [地標の概要](docs/tokyo_landmarks_R01.md) |
+| 北京天壇 · T01 | 祈年殿と三層の祈穀壇。青い瑠璃瓦、彩色された組物、28本の柱と藻井を、昼夜の切り替えと部材別表示で確認できます。 | [GLB](models/temple_of_heaven/temple_of_heaven.glb) · [寸法・参考資料・生成方法](models/temple_of_heaven/README.md) |
 
 ビューアーは日本語・中国語・英語に対応し、部材の選択・表示切替、水平断面、家具、昼夜・照明、ライト／ダークテーマを操作できます。住宅では東京・大阪・京都・名古屋とW造・軽量S造・RC造の概念案も比較できます。CADの単位はmm、GLBはm・Y-upです。DXFの文字と寸法は編集可能で、閲覧・印刷用にSVGとPDFも用意しています。
 
@@ -43,6 +44,12 @@ LDKの照明はまとめて操作します。全14系統の設定は「移動先
 「玄関前」から直進して階段を上り、踊り場で左に折り返すと「**2階ホール**」に着きます。階段側から天井の点検口を見上げ、クリックするか **F** を押してはしごを下ろします。「小屋裏に上る」または **F** で上り、「2階に下りる」または **F** で戻ります。2階ではしごをクリックするか **R** を押すと収納できます。画面のボタンでも操作できます。「**移動先**」から各場所へ直接移動することもできます。
 
 [配置図](DXF/house_site_plan.dxf)には並列2台分の駐車区画（各3,000 × 6,000 mm）と独立した幅1,500 mmの玄関アプローチを記載しました。敷地を南側に1,000 mm広げたデモ案です。[日産GT-R R35](https://history.nissan.co.jp/GT-R/R35/1904/www-asia.nissan-cdn.net/content/dam/Nissan/jp/vehicles/gt-r/2203/pdf/gt-r_specsheet.pdf#page=2) と [トヨタ センチュリー SUV](https://global.toyota/en/newsroom/toyota/39708909.html) は公表された車体寸法とホイールベースに合わせた簡略モデルです。ミラーを格納した駐車時の納まりを確認しました。ドア開閉と旋回軌跡は未検証です。道路と遠景の樹木は見学用で、車両と内装・家具は [STEP](STEP/house_3d.step) と [GLB](GLB/house_3d.glb) にも含まれます。
+
+### 2LDKマンションの見学
+
+3D画面の「**一人称で歩く**」を選ぶと、北側の共用廊下から見学できます。玄関扉をクリックするか **F** で開け、廊下を進むとLDKです。南側の引き戸とカーテンを開けると、左右どちらからでもバルコニーに出られます。「**移動先**」には洋室2室、洗面脱衣室、納戸など13か所があります。マウスやタッチで操作でき、**WASD** で移動、**L** で照明、**V** で窓・引き戸、**C** でカーテン・ブラインドを操作できます。
+
+照明は9系統で、LDKはまとめて操作します。共用廊下、周辺風景、照明、カーテン、内装仕上げは見学用の表現です。終了すると元の表示に戻り、ダウンロード用のCADデータは変わりません。
 
 ## クイックスタート
 

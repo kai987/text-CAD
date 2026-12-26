@@ -3,7 +3,7 @@ import { createHouseViewer } from './viewer';
 import type { ViewerCameraState } from './viewer';
 import type { ModelProgress } from './model-resource';
 import type { HouseViewer } from './viewer';
-import { WalkHUD } from './HouseWalk';
+import { WalkHUD, walkCopy } from './HouseWalk';
 import type { WalkRequest, WalkHUDHandle } from './HouseWalk';
 import type { ModelSettings } from './model-state';
 import { activePreset } from './model-state';
@@ -62,8 +62,9 @@ export default function ThreeScene({ settings, walk, cameraRequest, onReady, sel
     return () => { alive = false; viewer.current?.dispose(); viewer.current = null; };
   }, [onReady, onSelection, onOverlayState, layout, glb, attempt]);
   useEffect(() => {
-    host.current?.querySelector('canvas')?.setAttribute('aria-label', copy.model.canvas);
-  }, [copy, status]);
+    host.current?.querySelector('canvas')?.setAttribute('aria-label',
+      walk ? copy.model.title+' · '+walkCopy[locale].enter : copy.model.canvas);
+  }, [copy, locale, status, walk]);
   // Theme changes only recolor the canvas and outlines; the existing viewer stays mounted.
   useEffect(() => { viewer.current?.setTheme(theme); }, [theme, status]);
   // Visibility and selection must update together when isolation hides the previous selection.

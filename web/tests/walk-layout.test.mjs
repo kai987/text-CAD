@@ -128,6 +128,14 @@ test('walkthrough shading stays on the finished floor and is removed on exit', (
   assert.equal(geometry.getAttribute('uv1'),undefined);
 });
 
+test('a severe frame stall reduces fill cost immediately without upscaling small buffers', () => {
+  const ratio = walkResolution(2);
+  assert.equal(ratio(.2), .45);
+  assert.equal(ratio(0), 2);
+  assert.equal(ratio(.016), .45);
+  assert.equal(walkResolution(.4)(.2), .4);
+});
+
 test('walking resolution recovers after a slowdown and always rests at native resolution', () => {
   const resolution = walkResolution(2);
   assert.equal(resolution(.06),1.5);

@@ -54,13 +54,17 @@ export interface WalkFrame extends WalkPose {
  * upwards to avoid oscillating between two drawing buffer sizes. */
 export function walkResolution(full: number) {
   let ratio = full;
+  const minimum = Math.min(.45, full);
   let fastFrames = 0;
   return (seconds: number) => {
     if (seconds === 0) {
       fastFrames = 0;
       return full;
     }
-    if (seconds > .045) ratio = Math.min(full, Math.max(.45, ratio * .75));
+    // Below 10 fps, avoid spending several more frames resizing the buffer
+    // through intermediate resolutions. Stationary frames still use full.
+    if (seconds >= .1) ratio = minimum;
+    else if (seconds > .045) ratio = Math.max(minimum, ratio * .75);
     fastFrames = seconds < .023 && ratio < full ? fastFrames + 1 : 0;
     if (fastFrames >= 30) {
       ratio = Math.min(full, ratio * 1.2);

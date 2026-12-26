@@ -1,6 +1,9 @@
 import { AmbientLight, Box3, PerspectiveCamera, PointLight, Raycaster, Vector2, Vector3 } from 'three';
 import { visibleMeshes } from './model-scene.ts';
 import { walkDoors } from './walk-doors.ts';
+import { roomCircuit, walkLights } from './walk-lights.ts';
+import { walkOpenings } from './walk-openings.ts';
+import type { RoomControl } from './walk-openings.ts';
 import { atticTour, betweenRungs, ladderModel, ladderBlock } from './walk-attic.ts';
 import type { LadderAction, LadderState } from './walk-attic.ts';
 import { walkSurroundings } from './walk-surroundings.ts';
@@ -39,6 +42,7 @@ export function walkObstacles(objects: ReadonlyMap<string,Object3D>, root:Object
 export interface WalkFrame extends WalkPose {
   room:string; height:number; mouseLook:MouseLook; ladder:LadderState;
   action:LadderAction|'openDoor'|'closeDoor'|null;
+  roomLight:boolean|null; openings:RoomControl[];
 }
 
 /** Back off quickly on slow GPUs. Require sustained headroom before resizing
@@ -62,7 +66,8 @@ export function walkResolution(full: number) {
 }
 
 export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, root:Object3D,
-  objects:Map<string,Object3D>, invalidate:()=>void, report:(frame:WalkFrame)=>void) {
+  objects:Map<string,Object3D>, invalidate:()=>void, report:(frame:WalkFrame)=>void,
+  refreshLighting:()=>void, refreshShadows:()=>void) {
   const camera=new PerspectiveCamera(70,1,.032,95);
   const blocks=walkObstacles(objects,root), panels=walkDoors(objects);
   const finishes=walkFinishes(objects);
@@ -72,6 +77,12 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   ladder.group.position.copy(root.position);
   scene.add(ladder.group);
   const tour=atticTour(ladder);
+  const lights=walkLights(objects), openings=walkOpenings(objects);
+  for(const group of [lights.group,openings.group]) {
+    group.position.copy(root.position);
+    scene.add(group);
+  }
+  let listedRoom='',listedParts:RoomControl[]=[];
   context.group.position.copy(root.position);
   const bounce=new PointLight(0xffdfb7,0,4.6,2);
   const fill=new AmbientLight(0xffddb2,0);
@@ -86,7 +97,7 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   }
   scene.add(bounce,fill,bedside);
   const held=new Set<string>();
-  let pose={...stops.approach},last=0,eye=0,night=false,indoor=true;
+  let pose={...stops.approach},last=0,eye=0,night=false;
   let mouseLook:MouseLook='drag', looked=false;
   function resize() {
     camera.aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
@@ -105,8 +116,28 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
       invalidate();
     }
   }
+  function switchLight(id:string) {
+    lights.toggle(id);
+    refreshLighting();
+    invalidate();
+  }
+  function openingsChanged() {
+    listedRoom='';
+    invalidate();
+  }
   function key(code:string,pressed:boolean) {
     if (tour.busy()) return;
+    if (code==='KeyL' || code==='KeyV' || code==='KeyC' || code.startsWith('room/')) {
+      if (!pressed) return;
+      const room=currentRoom(pose);
+      const circuit=roomCircuit(pose.level,room);
+      if (code==='KeyL') {
+        if(circuit) switchLight(circuit);
+      } else if (openings.command('F'+pose.level+':'+room,code.replace(/^room\//,''),pose)) {
+        openingsChanged();
+      }
+      return;
+    }
     if (code==='KeyF' || code==='KeyR') {
       if (!pressed) return;
       const command=tour.action(pose);
@@ -122,7 +153,7 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   function stopMoving() { held.clear(); last=0; looked=false; }
   function suspend() { stopMoving(); releaseLook(); }
   function keyboard(e:KeyboardEvent) {
-    if (!['KeyA','KeyD','KeyW','KeyS','KeyQ','KeyE','KeyF','KeyR','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) return;
+    if (!['KeyA','KeyD','KeyW','KeyS','KeyQ','KeyE','KeyF','KeyR','KeyL','KeyV','KeyC','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) return;
     if (e.type==='keyup' && held.has(e.code)) { key(e.code,false);return; }
     if (e.repeat||e.altKey||e.metaKey||e.ctrlKey||!canvas.getClientRects().length ||
         (e.type==='keydown' && e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]'))) return;
@@ -130,23 +161,37 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   }
   const events=new AbortController(), options={signal:events.signal};
   const caster=new Raycaster();
-  caster.far=3.25;
+  const reach=3.25;
   function pick(x:number,y:number,locked:boolean) {
     if (tour.busy()) return true;
     const rect=canvas.getBoundingClientRect();
     const aim=locked ? new Vector2() : new Vector2(
       2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height);
     camera.updateMatrixWorld();
+    // The north bedroom and living room stops face glazing beyond the
+    // furniture. Allow a clear line of sight across the current room.
+    caster.far=currentRoom(pose)==='outside' ? reach : 7.5;
     caster.setFromCamera(aim,camera);
-    const hit=caster.intersectObjects([...visibleMeshes(root),...visibleMeshes(ladder.group)],false)[0];
+    const hits=[root,ladder.group,lights.group,openings.group].flatMap(visibleMeshes);
+    const hit=caster.intersectObjects(hits,false)[0];
     const localRay=caster.ray.clone();
     localRay.origin.sub(root.position);
     const limit=hit?.distance??caster.far;
-    if ((hit && ladder.group.getObjectById(hit.object.id)) || (tour.state==='deployed' && betweenRungs(localRay,limit))) {
+    if (openings.pick(hit?.object,localRay,limit,pose)) {
+      openingsChanged();
+      return true;
+    }
+    const circuit=hit && lights.hit.get(hit.object);
+    if (circuit) {
+      switchLight(circuit);
+      return true;
+    }
+    const near=hit && hit.distance<=reach ? hit.object : undefined;
+    if ((near && ladder.group.getObjectById(near.id)) || (tour.state==='deployed' && betweenRungs(localRay,Math.min(limit,reach)))) {
       useLadder(pose.level===3?'descend':tour.state==='stowed'?'lower':'retract');
       return true;
     }
-    if (panels.opening(pose,localRay,limit) || (hit && panels.interact(pose,hit.object))) {
+    if (panels.opening(pose,localRay,Math.min(limit,reach)) || (near && panels.interact(pose,near))) {
       invalidate();
       return true;
     }
@@ -166,11 +211,14 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     const turn=input('ArrowRight','KeyE')-input('ArrowLeft','KeyQ');
     const beforeX=pose.x,beforeY=pose.y;
     const travel=tour.step(pose,dt);
+    const animating=openings.step(dt);
+    if (animating && !night) refreshShadows();
     pose.yaw+=turn*dt*1.7;
     if(f||s) {
       blocks[1].length=fixed[1];
       blocks[2].length=fixed[2];
       panels.blockClosed(blocks);
+      openings.blockClosed(blocks[2]);
       if (tour.state==='deployed') blocks[2].push(ladderBlock);
       const speed=currentRoom(pose)==='outside'?2350:1420;
       const distance=speed*dt/Math.hypot(f,s), sin=Math.sin(pose.yaw),cos=Math.cos(pose.yaw);
@@ -178,6 +226,13 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     }
     const floor=travel?.floor??walkHeight(pose.x,pose.y,pose.level);
     const room=currentRoom(pose);
+    const circuit=roomCircuit(pose.level,room);
+    const indoor=circuit ? lights.enabled(circuit) : null;
+    const area='F'+pose.level+':'+room;
+    if (listedRoom!==area) {
+      listedRoom=area;
+      listedParts=openings.controls(area);
+    }
     const target=floor+(pose.level===3 ? 980 : room==='under_stairs' ? 1370 : 1550);
     eye=travel?.eye??(instant ? target : eye+(target-eye)*(1-Math.exp(-dt*18)));
     camera.position.set(pose.x/1000,eye/1000,-pose.y/1000).add(root.position);
@@ -191,12 +246,12 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     fill.intensity=inside && night && indoor ? .45 : 0;
     const {moving,opened}=panels.update(pose,dt,instant);
     const action=tour.busy() ? null : tour.action(pose)??panels.prompt(pose);
-    const frame={...pose,room,height:floor,mouseLook,ladder:tour.state,action};
+    const frame={...pose,room,height:floor,mouseLook,ladder:tour.state,action,roomLight:indoor,openings:listedParts};
     canvas.dataset.walkPose=JSON.stringify(frame);
     const openIds=opened.join(',');
     if (canvas.dataset.openDoors!==openIds) canvas.dataset.openDoors=openIds;
     report(frame);
-    const active=tour.busy()||looked||moving||turn||beforeX!==pose.x||beforeY!==pose.y||Math.abs(target-eye)>.5;
+    const active=animating||tour.busy()||looked||moving||turn||beforeX!==pose.x||beforeY!==pose.y||Math.abs(target-eye)>.5;
     looked=false;
     last=active ? time : 0;
     if (active) invalidate();
@@ -204,10 +259,11 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
   }
   resize();
   return {
-    camera,resize,step,suspend,key,
-    environment(isNight:boolean,lights:boolean) {
-      night=isNight; indoor=lights;
-      finishes.illuminate(night,indoor);
+    camera,resize,step,suspend,key,powered:lights.powered,
+    environment(isNight:boolean,master:boolean) {
+      night=isNight;
+      lights.reset(master);
+      finishes.illuminate(night,lights.enabled('F1:ldk'));
       context.sky(night);
     },
     jump(stop:WalkStop) {
@@ -220,6 +276,7 @@ export function createWalkController(canvas: HTMLCanvasElement, scene:Scene, roo
     },
     dispose() {
       events.abort();panels.close();ladder.dispose();finishes.dispose();context.dispose();
+      openings.dispose();lights.dispose();
       scene.remove(bounce,fill,bedside);
       delete canvas.dataset.walkPose;delete canvas.dataset.openDoors;
     },

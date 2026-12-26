@@ -170,9 +170,12 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop, mobile]
-        # Keep the three slow WebGL workloads on independent runners, each
-        # using the same tested Pages artifact and a single browser worker.
+        # Keep a single WebGL worker per runner. Desktop walkthroughs are
+        # GPU-bound on SwiftShader, so separate motion from interaction tests.
         suite: [bridge, walk, viewer]
+        include:
+          - project: desktop
+            suite: interactions
     defaults:
       run:
         working-directory: web
@@ -212,11 +215,15 @@ jobs:
           # Playwright matches full test titles, including the source file.
           # The complement picks up new suites without a workflow change.
           bridge='bridge(-metadata)?\.spec\.ts'
-          walk='walk(-actions)?\.spec\.ts'
+          walk='walk\.spec\.ts'
+          interactions='walk-(actions|rooms)\.spec\.ts'
           case "${{ matrix.suite }}" in
             bridge) filter=(--grep "$bridge") ;;
-            walk)   filter=(--grep "$walk") ;;
-            viewer) filter=(--grep-invert "$bridge|$walk") ;;
+            interactions) filter=(--grep "$interactions") ;;
+            walk)
+              if [[ "${{ matrix.project }}" == mobile ]]; then walk="$walk|$interactions"; fi
+              filter=(--grep "$walk") ;;
+            viewer) filter=(--grep-invert "$bridge|$walk|$interactions") ;;
           esac
           npm run test:e2e -- --project=${{ matrix.project }} "${filter[@]}"
       - uses: actions/upload-artifact@v7

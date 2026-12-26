@@ -2,6 +2,7 @@ import { useCallback, useImperativeHandle, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronsDown, ChevronsUp, DoorClosed, DoorOpen, Map as MapIcon, X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { WalkRoomControls } from './WalkRoomControls';
 import { atticDeck, doors, floors, hatch, site, stops } from './walk-layout';
 import type { WalkStop } from './walk-layout';
 import type { WalkFrame } from './walk-controller';
@@ -11,6 +12,7 @@ export const walkCopy={
   en:{
     enter:'Walk through', exit:'Exit walk',jump:'Go to',destination:'Choose a stop',map:'Floor map', level:['Outside','1F','2F','Attic'],
     hint:'Click the scene to look around · WASD to walk · Click a door to open or close it',
+    roomHint:'WASD to walk · L lights · V windows · C curtains or blinds',
     actions:{lower:'Lower ladder',climb:'Climb up',descend:'Climb down',retract:'Retract ladder',openDoor:'Open door',closeDoor:'Close door'},
     motion:{lowering:'Lowering ladder…',retracting:'Retracting ladder…',ascending:'Climbing to the attic…',descending:'Returning to the upstairs hall…'},
     back:'Move toward the stairs to lower the ladder',
@@ -24,6 +26,7 @@ export const walkCopy={
   ja:{
     enter:'一人称で歩く', exit:'見学を終了',jump:'移動先',destination:'場所を選択',map:'フロアマップ',level:['屋外','1階','2階','小屋裏'],
     hint:'画面をクリックしてマウスで見回す · WASDで移動 · 扉をクリックして開閉',
+    roomHint:'WASDで移動 · L 照明 · V 窓 · C カーテン・ブラインド',
     actions:{lower:'はしごを下ろす',climb:'小屋裏に上る',descend:'2階に下りる',retract:'はしごを収納',openDoor:'扉を開ける',closeDoor:'扉を閉める'},
     motion:{lowering:'はしごを下ろしています…',retracting:'はしごを収納しています…',ascending:'小屋裏に上っています…',descending:'2階に下りています…'},
     back:'階段の方へ移動するとはしごを下ろせます',
@@ -37,6 +40,7 @@ export const walkCopy={
   zh:{
     enter:'第一人称漫游',exit:'退出漫游',jump:'前往',destination:'选择位置',map:'楼层地图',level:['室外','一楼','二楼','阁楼'],
     hint:'点击场景后用鼠标环视 · WASD 移动 · 点击门扇开关门',
+    roomHint:'WASD 移动 · L 房间灯光 · V 窗户 · C 窗帘或百叶帘',
     actions:{lower:'放下阁楼梯',climb:'爬上阁楼',descend:'下到二楼',retract:'收起阁楼梯',openDoor:'开门',closeDoor:'关门'},
     motion:{lowering:'正在放下阁楼梯…',retracting:'正在收起阁楼梯…',ascending:'正在爬上阁楼…',descending:'正在返回二楼…'},
     back:'往楼梯方向退几步，即可放下阁楼梯',
@@ -63,7 +67,7 @@ export function WalkBar({onGo,onExit}:{onGo:(id:WalkStop)=>void;onExit:()=>void}
   </div>;
 }
 export interface WalkHUDHandle { update: (frame: WalkFrame) => void }
-type WalkLocation = Pick<WalkFrame,'level'|'room'|'mouseLook'|'ladder'|'action'> & { label: string; ascending: boolean };
+type WalkLocation = Pick<WalkFrame,'level'|'room'|'mouseLook'|'ladder'|'action'|'roomLight'|'openings'> & { label: string; ascending: boolean };
 const actionIcons={lower:ChevronsDown,climb:ArrowUp,descend:ArrowDown,retract:ChevronsUp,openDoor:DoorOpen,closeDoor:DoorClosed};
 const [west,south,east,north]=site.lot_bounds_mm;
 
@@ -81,7 +85,7 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
   // The camera advances on every frame. Only the SVG marker needs those
   // coordinates. Keep React updates for room, label and guidance changes.
   useImperativeHandle(ref,()=>({
-    update({x,y,yaw,level,room,mouseLook,ladder,action}) {
+    update({x,y,yaw,level,room,mouseLook,ladder,action,roomLight,openings}) {
       const outside=room==='outside';
       const factor=outside ? 1.65 : level===3 ? .75 : 1;
       const next=`translate(${x} ${-y}) rotate(${yaw*180/Math.PI}) scale(${factor})`;
@@ -92,8 +96,8 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
       const label=outside && y<south ? 'approach' : outside && y<0 && x>2800 ? 'parking' : room;
       const ascending=level===1 && room==='stairs' && Math.cos(yaw)>.5;
       if (place?.level!==level || place.room!==room || place.label!==label || place.ascending!==ascending ||
-          place.mouseLook!==mouseLook || place.ladder!==ladder || place.action!==action) {
-        setPlace({level,room,label,ascending,mouseLook,ladder,action});
+          place.mouseLook!==mouseLook || place.ladder!==ladder || place.action!==action || place.roomLight!==roomLight || place.openings!==openings) {
+        setPlace({level,room,label,ascending,mouseLook,ladder,action,roomLight,openings});
       }
     },
   }),[place]);
@@ -109,6 +113,7 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
   const rooms:Record<string,string>={...copy.rooms,...copy.names};
   const map=outside?'-6400 -9150 21000 24750':level===3?'1960 -7360 4260 7620':'-270 -7680 8730 8990';
   return <>
+    {!motion && <WalkRoomControls light={place.roomLight} items={place.openings} steer={steer}/>}
     <div className="walk-location">
       <button type="button" aria-label={copy.map} aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>
         <MapIcon size={15}/><span>{copy.level[outside?0:level]}</span>{rooms[place.label]}
@@ -141,7 +146,7 @@ export function WalkHUD({ref,steer}:{ref:Ref<WalkHUDHandle>;steer:(key:string,pr
     <div className={action?'walk-actions':'walk-guidance'} role="status">
       {action ? <>{command(action,'F')}{action==='climb' && command('retract','R')}</> :
         motion ?? (current==='hall' && ladder==='stowed' ? copy.back : ascending ? copy.turn :
-        mouseLook==='drag' ? <><span>{copy.hint}</span><span>{copy.touch}</span></> : copy[mouseLook])}
+        mouseLook==='drag' ? <><span>{place.openings.length>1 && current!=='attic' && current!=='balcony' ? copy.roomHint : copy.hint}</span><span>{copy.touch}</span></> : copy[mouseLook])}
     </div>
     <div className="walk-pad">
       {[ArrowUp,ArrowLeft,ArrowDown,ArrowRight].map((Icon,i)=>{

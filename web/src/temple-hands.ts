@@ -175,6 +175,23 @@ function skinMaterial() {
   return material;
 }
 
+// For the two-handed salute, each thumb faces the viewer and the index
+// pad supports the bundle from behind. Directions in the right-hand
+// grip frame, ordered from the first moving joint to the fingertip.
+// The left arm mirrors this pose. Bone lengths stay in the source rig.
+const salutePalm = new Quaternion()
+  .setFromEuler(new Euler(0.36, -1.375, 0.01, 'ZXY'))
+  .multiply(new Quaternion().setFromEuler(new Euler(-Math.PI / 2, 0, Math.PI / 2)));
+const saluteWrist = new Vector3(110.25, 5, 56);
+// prettier-ignore
+const saluteDigits = [
+  [[-1, -0.38, -0.166], [-1, 0.035, -0.55], [-0.9, 0.015, -0.34]],
+  [[-1, -0.035, -0.254], [-0.91, -0.085, 0.4], [-0.8, -0.085, 0.6]],
+  [[-1, -0.054, -0.219], [-0.82, -0.024, 0.58], [-0.69, -0.01, 0.74]],
+  [[-1, -0.025, -0.28], [-0.8, -0.027, 0.61], [-0.6, -0.025, 0.8]],
+  [[-1, 0.075, -0.19], [-0.85, 0.02, 0.51], [-0.69, 0.04, 0.7]],
+];
+
 // Build a connected chain for each finger. The source uses absolute joint
 // locations, so every bone starts in the same frame in the open pose.
 function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
@@ -210,7 +227,19 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
     chain = new Quaternion();
   const axis = new Vector3(0, 0, 1);
   const links = joints.map((p, i) => joints[i + 1]?.clone().sub(p).normalize());
-  function pose(pinch: number, dip: number, release: number, hold: number) {
+  const saluteJoints = saluteDigits.flatMap((digit, d) => {
+    const parent = salutePalm.clone();
+    return digit.map((v, j) => {
+      const i = 5 * d + 1 + j;
+      const local = new Vector3(...v).normalize().applyQuaternion(parent.clone().invert());
+      const rotation = new Quaternion().setFromUnitVectors(links[i], local);
+      // Roll the thumb nail outward as the pad meets the front of the stem.
+      if (d === 0 && j > 0) rotation.multiply(new Quaternion().setFromAxisAngle(links[i], -0.32));
+      parent.multiply(rotation);
+      return { bone: bones[i], rotation };
+    });
+  });
+  function pose(pinch: number, dip: number, release: number, hold: number, salute = 0) {
     hand.position.set(57, -95, 12);
     hand.quaternion.copy(rest);
     if (dip) {
@@ -250,6 +279,11 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
       direction.normalize().applyQuaternion(bend.copy(chain).invert());
       bones[i].quaternion.setFromUnitVectors(links[i], direction);
       chain.multiply(bones[i].quaternion);
+    }
+    if (salute) {
+      hand.position.lerp(saluteWrist, salute);
+      hand.quaternion.slerp(salutePalm, salute);
+      for (const { bone, rotation } of saluteJoints) bone.quaternion.slerp(rotation, salute);
     }
   }
   return { hand, pose, wrist };

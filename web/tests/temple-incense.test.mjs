@@ -12,7 +12,11 @@ import {
   bowInterval,
   bowNumber,
   firstBow,
-  frameInsertion,
+  saluteAt,
+  saluteEnd,
+  saluteInterval,
+  standingBend,
+  frameOffering,
   leaveBowl,
   stroke,
   obeisance,
@@ -32,7 +36,7 @@ function atTable() {
   function frame(age, reduced = false, skippedAt) {
     camera.position.set(x, ground(x, z) + eyeHeight, z);
     camera.rotation.set(pitch, 0, 0, 'YXZ');
-    frameInsertion(camera, age);
+    frameOffering(camera, age);
     camera.updateMatrixWorld();
     const lit = update(age, camera, reduced, skippedAt);
     vessel.updateMatrixWorld(true);
@@ -78,13 +82,21 @@ test('the offering progresses from washing and drying to lighting, a two-handed 
     camera.fov = aspect < 1 ? 82 : 65;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    frame(takeAt + 4.35);
+    frame(saluteAt - 0.1);
     assert.equal(stageAt(takeAt + 4.35), 'raise');
     assert.ok(hands.visible && !lamp.visible && smoke.every((s) => s.visible));
-    const palms = hands.children.map((hand) => hand.localToWorld(new Vector3(34, 0, 0)).project(camera).x);
+    const palms = hands.children.map(
+      (arm) =>
+        arm.children
+          .find((mesh) => mesh.isSkinnedMesh)
+          .skeleton.getBoneByName('wrist')
+          .getWorldPosition(new Vector3())
+          .project(camera).x,
+    );
     assert.ok(palms[0] > -1 && palms[1] < 1);
     for (const base of bases) {
-      const { x, y } = base.parent.getWorldPosition(new Vector3()).project(camera);
+      // The pinch is just below the junction of the red handle and coating.
+      const { x, y } = base.localToWorld(new Vector3(0, base.geometry.parameters.height / 2, 0)).project(camera);
       assert.ok(x > palms[0] && x < palms[1] && Math.abs(y) < 0.1);
     }
   }
@@ -92,6 +104,56 @@ test('the offering progresses from washing and drying to lighting, a two-handed 
   assert.deepEqual(obeisance(firstBow + 2), { retreat: 1, kneel: 1, bend: 1 });
   assert.deepEqual(obeisance(ritualDuration), { retreat: 0, kneel: 0, bend: 0 });
   assert.equal(stageAt(ritualDuration), null);
+});
+
+test('three measured standing bows move the eyes and lit incense as a unit before the first insertion', () => {
+  const { frame, camera, bases, hands, tips } = atTable();
+  assert.equal(bowCount, 3);
+  assert.ok(saluteInterval >= 3.5);
+  assert.ok(saluteAt > ignition && saluteEnd < insertions[0].at);
+  assert.equal(stageAt(saluteAt - 0.05), 'raise');
+  assert.equal(stageAt(saluteEnd), 'centre');
+  assert.equal(bowNumber(saluteEnd), 0);
+  frame(saluteAt);
+  const startEye = camera.position.clone();
+  const centre = bases[1].parent;
+  const start = centre.getWorldPosition(new Vector3());
+  const upright = camera.rotation.x;
+  let count = 0,
+    previous = 0;
+  for (let n = 0; n < 60 * (saluteEnd - saluteAt); n++) {
+    const t = saluteAt + n / 60;
+    const bend = standingBend(t);
+    if (bend >= 0.99 && previous < 0.99) count++;
+    assert.ok(Math.abs(previous - bend) < 0.021);
+    previous = bend;
+  }
+  assert.equal(count, 3);
+  for (let i = 0; i < bowCount; i++) {
+    const t = saluteAt + i * saluteInterval;
+    for (const phase of [0, 0.65, 1.45, 1.84, 2.7, 3.65]) {
+      frame(t + phase);
+      assert.equal(stageAt(t + phase), 'salute');
+      assert.equal(bowNumber(t + phase), i + 1);
+      assert.equal(obeisance(t + phase).kneel, 0);
+      assert.ok(hands.visible && tips.every((tip) => tip.visible));
+      const anchor = centre.getWorldPosition(new Vector3());
+      const up = centre
+        .localToWorld(new Vector3(0, 1, 0))
+        .sub(anchor)
+        .normalize();
+      close(up.y, 1);
+      if (phase === 1.45 || phase === 1.84) {
+        assert.ok(camera.rotation.x < upright - 0.5 && camera.position.y < startEye.y - 0.1);
+        assert.ok(anchor.y < start.y - 0.25);
+      }
+      if (phase === 0 || phase === 3.65) {
+        close(camera.position.distanceTo(startEye), 0);
+        close(camera.rotation.x, upright);
+        close(anchor.distanceTo(start), 0);
+      }
+    }
+  }
 });
 
 test('both hands alternate on the towel, then lower it before picking up the incense', () => {
@@ -154,6 +216,9 @@ test('one ignition burns all three sticks evenly in 60 seconds, stopping at the 
   for (const age of [
     ignition,
     ignition + 1,
+    saluteAt,
+    saluteAt + 2,
+    saluteEnd,
     ...insertions.map((x) => x.at),
     firstBow,
     ignition + 30,
@@ -196,7 +261,7 @@ test('one ignition burns all three sticks evenly in 60 seconds, stopping at the 
 
 test('skipping before or after ignition preserves the same burn time on all three sticks', () => {
   const { frame, sticks, tips } = atTable();
-  for (const skip of [dryAt + 1, ignition + 1, insertions[0].at + 1, firstBow + 5]) {
+  for (const skip of [dryAt + 1, ignition + 1, saluteAt + 2, insertions[0].at + 1, firstBow + 5]) {
     frame(skip);
     const before = sticks.map((stick) => stick.scale.y);
     const end = ritualDuration + 60 - Math.max(0, skip - ignition);

@@ -28,6 +28,10 @@ import {
   takeAt,
   ignition,
   lampDown,
+  saluteAt,
+  saluteEnd,
+  standingBend,
+  passAt,
   leaveBowl,
   returnTime,
   stroke,
@@ -219,12 +223,15 @@ export function makeIncense() {
   const pad = 0.0046;
   const pinchDepth = 0.00058;
   // Leave room above the fingers as the lit bundle shortens in the hand.
-  const transferHeight = 0.137;
+  const transferHeight = 0.118;
   const handRotation = new Quaternion(),
     turn = new Quaternion(),
     up = new Vector3(0, 1, 0);
   const flexion = new Quaternion(),
     across = new Vector3(1, 0, 0);
+  // The two hands share this frame, so the stems cannot slide under the
+  // fingertips as the eye pitches forward. Fan only after the grip closes.
+  let fan = 0;
   const pressHeight = 0.105;
   const seatedY = -0.024;
 
@@ -253,48 +260,68 @@ export function makeIncense() {
     if (age < takeAt) return towel.dry(age - dryAt, left, right);
     const t = age - takeAt;
     inverse.copy(camera.quaternion).invert();
+    fan = ease(age, lampDown + 1.54, saluteAt) - ease(age, saluteEnd, saluteEnd + 0.5);
     const take = ease(t, 0, 1.02);
     const light = ease(t, 1.26, 1.93) - ease(t, 2.34, 2.91);
     const wave = ease(t, 2.45, 2.82) - ease(t, 3.14, 3.36);
-    const salute = ease(t, 3.29, 4.09) - ease(t, 4.94, 5.58);
-    const pass = ease(t, 5.1, 5.85);
-    const lower = ease(age, lastInsertion - 1.59, lastInsertion - 0.64);
+    const salute = ease(age, lampDown + 0.64, saluteAt - 0.22) - ease(age, saluteEnd, passAt - 0.16);
+    const bend = standingBend(age);
+    const after = age - passAt;
+    const pass = ease(after, 0.07, 0.82);
     grip.set(
       -0.094 * light + 0.102 * pass,
-      -0.125 - 0.55 * (1 - take) + 0.141 * salute + 0.021 * wave * Math.sin((t - 2.48) * 17),
-      -0.49 - 0.032 * salute,
+      -0.125 - 0.55 * (1 - take) + 0.046 * salute - 0.043 * bend + 0.021 * wave * Math.sin((t - 2.48) * 17),
+      -0.49 + (0.096 + 0.04 * ease(camera.aspect, 0.8, 1.4)) * salute - 0.018 * bend,
     );
     tilt.setFromAxisAngle(axis, -0.94 * light);
-
-    const leftClose = 1 - ease(t, 3.04, 3.58);
-    const exchange = ease(t, 5.14, 5.66);
-    const apart = 0.052 * Math.sin(Math.PI * exchange) + 0.003 * Math.sin(Math.PI * ease(t, 5.47, 5.87));
-    left.position
-      .set(-pitch + pad, -0.002, -pinchDepth)
-      .applyQuaternion(tilt)
-      .add(grip);
-    left.rotation.set(0, 0, -0.94 * light);
-    left.position.y += exchange * (transferHeight + 0.002);
-    left.position.x -= apart;
-    left.pose(leftClose + ease(t, 5.47, 5.87), 0, 0, 1);
-
-    // The lamp and its holding hand enter and leave as a unit.
-    right.rotation.set(0, 0, 0);
     if (age < lampDown) {
+      left.position
+        .set(-pitch + pad, -0.002, -pinchDepth)
+        .applyQuaternion(tilt)
+        .add(grip);
+      left.quaternion.copy(tilt);
+      left.pose(1, 0, 0, 1);
+      right.rotation.set(0, 0, 0);
       right.position.copy(props.lamp.position);
       right.position.y -= 0.133;
       right.position.z -= 0.003;
       right.position.x -= 0.0009;
       right.pose(0.61, 0, 0, 1);
-    } else {
-      const lift = ease(t, 2.95, 3.47);
-      right.position.copy(grip);
-      right.position.x += pitch - pad + 0.131 * (1 - lift) + 0.085 * lower;
-      right.position.y += 0.002 - 0.62 * (1 - lift + lower);
-      right.position.z -= pinchDepth;
-      const letGo = ease(age, lastInsertion - 1.78, lastInsertion - 1.61);
-      right.pose(ease(t, 5.03, 5.48) * (1 - letGo), 0, letGo, 1 - letGo);
+      return;
     }
+
+    // The right hand holds the remaining sticks until the left has taken
+    // the last one. Keep a small stagger at the thumbs as in a real pinch.
+    const join = ease(age, lampDown, lampDown + 0.82);
+    const takeBundle = ease(age, lampDown + 0.84, lampDown + 1.54);
+    const exchange = ease(after, 0, 0.82);
+    const turnLeft = takeBundle - exchange;
+    const apart = Math.sin(Math.PI * turnLeft);
+    tilt.setFromAxisAngle(across, -camera.rotation.x * fan);
+    left.position
+      .set(
+        (-pitch + pad) * (1 - turnLeft) - 0.076 * apart,
+        -0.002 * (1 - takeBundle) - 0.0035 * fan + transferHeight * exchange,
+        -pinchDepth * (1 - turnLeft) + 0.021 * apart,
+      )
+      .applyQuaternion(tilt)
+      .add(grip);
+    left.quaternion.copy(tilt);
+    left.pose(1, 0, 0, 1, turnLeft);
+
+    // Clear the last stick with the index pad before dropping the wrist.
+    const release = age - (lastInsertion - approach);
+    const lower = ease(release, 0.1, 1.05);
+    right.position
+      .set(
+        0.125 * (1 - join) + 0.109 * ease(release, 0, 0.44),
+        -0.62 * (1 - join + lower) + 0.0035 * fan,
+        -0.003 * Math.sin(Math.PI * ease(release, 0, 0.12)),
+      )
+      .applyQuaternion(tilt)
+      .add(grip);
+    right.quaternion.copy(tilt);
+    right.pose(1, 0, 0, 1, 1 - ease(release, 0.18, 1.35));
   }
 
   function carry(t: number, camera: PerspectiveCamera, rod: Group, index: number, side: number, at: number) {
@@ -303,7 +330,8 @@ export function makeIncense() {
     const openAt = at + stroke.hold;
     const open = ease(t, openAt, openAt + 0.2);
     const withdraw = ease(t, openAt + 0.14, at + returnTime);
-    const offset = (index - 1) * pitch;
+    // Spread the tips slightly above a close grip at the red bases.
+    const offset = (index - 1) * (pitch - 0.0022 * fan);
     const returning = index < insertions.length - 1;
 
     // One rigid path for the pinch and stick. First line up vertically,
@@ -319,6 +347,7 @@ export function makeIncense() {
     rod.position.copy(wrist).applyQuaternion(camera.quaternion).add(carried.position);
     rod.quaternion.copy(camera.quaternion).multiply(tilt).slerp(upright, reach);
 
+    if (fan) rod.quaternion.multiply(turn.setFromAxisAngle(axis, (1 - index) * 0.048 * fan));
     if (t < at - approach || t >= at + returnTime) return;
     const relax = open - (returning ? ease(t, at + returnTime - 0.23, at + returnTime) : 0);
     // Tip the palm forward around the thumb and index pads as the arm extends.

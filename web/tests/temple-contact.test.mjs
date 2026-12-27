@@ -6,10 +6,15 @@ import { makeIncense } from '../src/temple-incense.ts';
 import { burner, eyeHeight, ground, visitStops } from '../src/temple-path.ts';
 import {
   dryAt,
-  takeAt,
   dryDuration,
+  takeAt,
+  saluteAt,
+  saluteInterval,
+  saluteEnd,
+  bowCount,
+  passAt,
   insertions,
-  frameInsertion,
+  frameOffering,
   leaveBowl,
   offeringView,
   ritualDuration,
@@ -50,7 +55,7 @@ function fixture() {
     const view = offeringView(t, x, z, y, yaw, pitch);
     camera.position.set(x, y, z);
     camera.rotation.set(view.pitch, -view.yaw, 0, 'YXZ');
-    frameInsertion(camera, t);
+    frameOffering(camera, t);
     update(t, camera, false);
     vessel.updateMatrixWorld(true);
     const active = bodies.filter(({ mesh }) => visible(mesh));
@@ -89,6 +94,7 @@ function fixture() {
   return {
     check,
     dipped,
+    rods: offering.getObjectsByProperty('name', 'red_base').map((m) => m.parent),
     skins: bodies.filter(({ mesh }) => mesh.isSkinnedMesh),
     cloth: bodies.find(({ mesh }) => mesh === towel),
   };
@@ -127,6 +133,33 @@ test('both hands stay within a millimetre of the folded towel as the hem swings'
   }
 });
 
+test('thumb and index pads oppose one another across the red handles throughout each bow', () => {
+  const { check, skins, rods } = fixture();
+  const point = new Vector3();
+  for (let i = 0; i < bowCount; i++) {
+    for (const phase of [0, 0.7, 1.65, 2.7, 3.75]) {
+      const t = saluteAt + i * saluteInterval + phase;
+      check(t);
+      for (const [index, { mesh, geometry }] of skins.entries()) {
+        const rod = rods[index * 2];
+        const local = rod.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+        const { position, skinIndex } = geometry.attributes;
+        const base = rod.getObjectByName('red_base').geometry.parameters;
+        const contacts = new Set();
+        for (let j = 0; j < position.count; j++) {
+          const name = mesh.skeleton.bones[skinIndex.getX(j)].name.split('-')[0];
+          if (name !== 'thumb' && name !== 'index') continue;
+          point.fromBufferAttribute(position, j).applyMatrix4(local);
+          if (point.y < 0 || point.y > base.height) continue;
+          const clearance = (Math.hypot(point.x, point.z) - base.radiusTop) * rod.scale.x;
+          if (clearance < 0.001 && (name === 'thumb' ? point.z > 0 : point.z < 0)) contacts.add(name);
+        }
+        assert.deepEqual([...contacts].sort(), ['index', 'thumb'], mesh.parent.name + ' grip at ' + t);
+      }
+    }
+  }
+});
+
 test('lateral approaches face the censer during handoff and restore the original view', () => {
   const { check } = fixture();
   for (const side of [-1, 1]) {
@@ -140,9 +173,10 @@ test('lateral approaches face the censer during handoff and restore the original
     assert.ok(Math.cos(view.yaw - angle) > 0.999999);
     for (const t of [
       dryAt + 1,
-      takeAt + 4.7,
-      takeAt + 5.3,
-      takeAt + 5.8,
+      saluteAt + 1.65,
+      saluteEnd + 0.6,
+      passAt,
+      passAt + 0.7,
       ...insertions.flatMap(({ at }) => [at - 0.7, at, at + 0.18, at + 0.5]),
     ])
       check(t, x, z, yaw, pitch);
@@ -154,8 +188,21 @@ test('wrist flexion, thumb opposition and finger curls leave no intersecting ski
   const { check, skins } = fixture();
   const identity = new Matrix4();
   assert.equal(skins.length, 2);
-  const held = [2.75, 3.9, 6.4, 7.65, 8.56, 8.98, 9.16, 11.65, 12.35, 14.6, 15.22];
-  for (const t of [0.55, 1.05, dryAt + 0.96, dryAt + 1.65, dryAt + 2.35, ...held.map((t) => t + dryDuration)]) {
+  const poses = [
+    0.55,
+    1.05,
+    dryAt + 0.96,
+    dryAt + 1.65,
+    dryAt + 2.35,
+    takeAt + 0.65,
+    takeAt + 1.8,
+    saluteAt - 1.35,
+    saluteAt,
+    saluteAt + 1.65,
+    passAt + 0.42,
+    ...insertions.flatMap(({ at }) => [at - 0.45, at + 0.18, at + 0.55]),
+  ];
+  for (const t of poses) {
     check(t);
     for (const { group, geometry } of skins) {
       const tree = geometry.boundsTree,

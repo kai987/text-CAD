@@ -18,7 +18,18 @@ import { burner } from './temple-path.ts';
 
 // A visitor's virtual sequence, timed in seconds. Sides are the visitor's
 // left and right when facing the tablet from the south.
-export const stages = ['wash', 'dry', 'take', 'light', 'raise', 'centre', 'right', 'left', 'kneel'] as const;
+export const stages = [
+  'wash',
+  'dry',
+  'take',
+  'light',
+  'raise',
+  'salute',
+  'centre',
+  'right',
+  'left',
+  'kneel',
+] as const;
 export type Stage = (typeof stages)[number];
 export const dryAt = 2.1;
 export const dryDuration = 4;
@@ -26,17 +37,24 @@ export const takeAt = dryAt + dryDuration;
 export const ignition = takeAt + 1.92;
 export const lampDown = takeAt + 2.95;
 
+// Three standing bows with both hands still on the lit bundle. The left
+// hand starts transferring the sticks only after the last upright pause.
+export const bowCount = 3;
+export const saluteAt = lampDown + 2.5;
+export const saluteInterval = 4;
+export const saluteEnd = saluteAt + bowCount * saluteInterval;
+export const passAt = saluteEnd + 1.48;
+
 // A hand closes, reaches over the ash, presses, pauses and opens before
 // returning to the bundle. "at" is when the downward stroke ends.
 export const stroke = { reach: 0.97, press: 0.72, hold: 0.12, withdraw: 0.69 };
 export const approach = stroke.reach + stroke.press;
 export const returnTime = stroke.hold + stroke.withdraw;
 const interval = approach + returnTime;
-const firstSeat = takeAt + 5.88 + approach;
+const firstSeat = passAt + 0.85 + approach;
 export const insertions = [0, 1, -1].map((side, i) => ({ side, at: firstSeat + i * interval }));
 export const lastInsertion = insertions[2].at;
 export const leaveBowl = lastInsertion + returnTime;
-export const bowCount = 3;
 export const bowInterval = 4.6;
 export const firstBow = leaveBowl + 2.5;
 const rise = firstBow + bowCount * bowInterval;
@@ -55,7 +73,8 @@ export function stageAt(t: number): Stage | null {
   if (t < takeAt) return 'dry';
   if (t < takeAt + 1.2) return 'take';
   if (t < takeAt + 3.3) return 'light';
-  if (t < takeAt + 5.55) return 'raise';
+  if (t < saluteAt) return 'raise';
+  if (t < saluteEnd) return 'salute';
   if (t < insertions[0].at + returnTime / 2) return 'centre';
   if (t < insertions[1].at + returnTime / 2) return 'right';
   if (t < leaveBowl) return 'left';
@@ -63,13 +82,14 @@ export function stageAt(t: number): Stage | null {
 }
 
 export function bowNumber(t: number) {
+  if (t >= saluteAt && t < saluteEnd) return Math.floor((t - saluteAt) / saluteInterval) + 1;
   return t < firstBow || t >= rise ? 0 : Math.floor((t - firstBow) / bowInterval) + 1;
 }
 
 export function obeisance(t: number) {
   const retreat = ease(t, leaveBowl, leaveBowl + 1.4) - ease(t, rise + 0.85, ritualDuration);
   const kneel = ease(t, leaveBowl + 1.4, firstBow) - ease(t, rise, rise + 0.95);
-  const number = bowNumber(t);
+  const number = t >= firstBow ? bowNumber(t) : 0;
   const phase = t - firstBow - (number - 1) * bowInterval;
   // Remain kneeling. Each 4.6 s cycle ends with a pause sitting upright.
   const bend = number ? ease(phase, 0, 1.6) - ease(phase, 2.35, 4.0) : 0;
@@ -263,11 +283,29 @@ export function offeringView(age: number, x: number, z: number, eye: number, yaw
   };
 }
 
-// Lean over the burner for the three insertions. This is a temporary eye
-// position only. The visitor's walking position and collision hull stay put.
+export function standingBend(t: number) {
+  if (t < saluteAt || t >= saluteEnd) return 0;
+  const phase = (t - saluteAt) % saluteInterval;
+  return ease(phase, 0, 1.35) - ease(phase, 1.95, 3.4);
+}
+
+// The bows and close-up change the eye position only. Keep the visitor's
+// walking position and collision hull fixed, and return the amount of
+// motion so the renderer can invalidate its cached background.
 const closeEye = new Vector3(0, burner.y + 0.615, burner.z + 0.65);
-export function frameInsertion(camera: PerspectiveCamera, t: number) {
-  const blend = ease(t, takeAt + 4.5, firstSeat - approach) - ease(t, leaveBowl, leaveBowl + 1.4);
+export function frameOffering(camera: PerspectiveCamera, t: number) {
+  const bend = standingBend(t);
+  if (bend) {
+    // Pivot the eyes around the waist, without changing the walking pose.
+    const angle = bend * 0.62;
+    const forward = Math.sin(angle) * 0.64;
+    camera.position.x -= Math.sin(camera.rotation.y) * forward;
+    camera.position.z -= Math.cos(camera.rotation.y) * forward;
+    camera.position.y -= (1 - Math.cos(angle)) * 0.64;
+    camera.rotation.x -= angle;
+    return bend;
+  }
+  const blend = ease(t, saluteEnd + 0.5, firstSeat - approach) - ease(t, leaveBowl, leaveBowl + 1.4);
   if (blend > 0) {
     camera.position.lerp(closeEye, blend);
     const yaw = camera.rotation.y;

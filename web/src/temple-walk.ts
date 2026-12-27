@@ -16,7 +16,7 @@ import {
 import { extinguishAt, makeIncense } from './temple-incense';
 import {
   bowNumber,
-  frameInsertion,
+  frameOffering,
   obeisance,
   offeringView,
   ritualDuration,
@@ -55,7 +55,7 @@ export function createTempleWalk(
     skippedAt: number | undefined,
     bowTime = bowDuration;
   const projectedBowl = new Vector3();
-  let previousCloseUp = 0;
+  let previousMotion = 0;
   let changed = true;
   let look: MouseLook = 'drag',
     previous: VisitState | undefined;
@@ -247,9 +247,9 @@ export function createTempleWalk(
       mat.position.set(x + dx * 0.09, ground(x, z), z + dz * 0.09).sub(incense.vessel.position);
       mat.rotation.y = -yaw;
     }
-    const closeUp = frameInsertion(camera, age);
-    if (closeUp !== previousCloseUp) changed = true;
-    previousCloseUp = closeUp;
+    const offeringMotion = frameOffering(camera, age);
+    if (offeringMotion !== previousMotion) changed = true;
+    previousMotion = offeringMotion;
     const bow = bowNumber(age);
     const lit = incense.update(age, camera, reduced.matches, skippedAt);
     const area = visitArea(position),

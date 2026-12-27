@@ -170,6 +170,8 @@ test('walk the hall, offer incense, bow and restore the open plan', async ({ pag
   if (touch) await button('Offer incense').tap();
   else await canvas.click();
   const progress = page.locator('.visit-ritual [role="status"]');
+  for (const n of [1, 2, 3]) await expect(progress).toHaveText(`Bow with incense · ${n} / 3`);
+  await expect(progress).toHaveText('Left hand · Centre');
   for (const n of [1, 2, 3]) await expect(progress).toHaveText(`Three bows · ${n} / 3`);
   await expect(canvas).toHaveAttribute('data-incense', 'lit');
   expect(await pose()).toEqual(initial);

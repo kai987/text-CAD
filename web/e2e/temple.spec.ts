@@ -166,14 +166,39 @@ test('walk the hall, offer incense, bow and restore the open plan', async ({ pag
   await expect(button('Offer incense')).toBeEnabled();
   const initial = await pose();
   expect(initial.area).toBe('altar');
+  // Software WebGL can take longer than an entire bow to render a frame.
+  // Sample the actual animation at fixed times so no short status is missed.
+  const startTime = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: startTime });
+  await page.clock.pauseAt(startTime + 60_000);
   // The centre of this eye-level view is on the bowl itself.
   if (touch) await button('Offer incense').tap();
   else await canvas.click();
   const progress = page.locator('.visit-ritual [role="status"]');
-  for (const n of [1, 2, 3]) await expect(progress).toHaveText(`Bow with incense · ${n} / 3`);
-  await expect(progress).toHaveText('Left hand · Centre');
-  for (const n of [1, 2, 3]) await expect(progress).toHaveText(`Three bows · ${n} / 3`);
+  let elapsed = 0;
+  const at = async (ms: number, label?: string) => {
+    await page.clock.fastForward(ms - elapsed);
+    elapsed = ms;
+    if (label) await expect(progress).toHaveText(label);
+  };
+  await at(3_200, 'Dry hands with a towel');
+  for (let i = 0; i < 3; i++) {
+    await at(13_100 + i * 4_000, `Bow with incense · ${i + 1} / 3`);
+    const bowed = await pose();
+    expect(bowed.tilt).toBeLessThan(-0.45);
+    await at(15_350 + i * 4_000);
+    expect((await pose()).eye).toBeGreaterThan(bowed.eye + 0.1);
+  }
+  await at(27_100, 'Left hand · Centre');
+  await at(29_400, 'Left hand · Right');
+  await at(32_000, 'Left hand · Left');
+  for (let i = 0; i < 3; i++) {
+    await at(37_600 + i * 4_600, `Three bows · ${i + 1} / 3`);
+    expect((await pose()).tilt).toBeLessThan(-1);
+  }
+  await at(52_000);
   await expect(canvas).toHaveAttribute('data-incense', 'lit');
+  await page.clock.resume();
   expect(await pose()).toEqual(initial);
   await expect(button('Offer again')).toBeEnabled();
   if (touch) await button('Bow').tap();

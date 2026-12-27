@@ -14,7 +14,10 @@ import { buildStaticOutlines } from './static-outlines.mjs';
 import { artifactTransport } from './artifact-transport.mjs';
 import { buildLandmarkCatalog, catalogText } from './landmark-catalog.mjs';
 import { buildBridgeSummary, bridgeManifestPath, bridgeSummaryPath } from './bridge-summary.mjs';
-import { preparationInputPaths, preparationSnapshot, preparationCacheMatches, savePreparationCache } from './artifact-preparation-cache.mjs';
+import {
+  preparationInputPaths, preparationSnapshot, preparationCacheMatches,
+  reusableTransports, pruneRestoredArtifacts, savePreparationCache,
+} from './artifact-preparation-cache.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dest = resolve(root, 'web/public/artifacts');
@@ -93,24 +96,31 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
 } else {
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');
   const manifest = {};
+  const reusable = await reusableTransports(root, inputs, generatedMetadata, artifacts);
+  console.log(`Reused ${reusable.size} verified gzip transports. Regenerating the current release and derived metadata.`);
   for (const source of artifacts) {
+    const cached = reusable.get(source);
+    if (cached) Object.assign(manifest, cached);
+    if (cached && !source.endsWith('.glb')) continue;
     const bytes = await readFile(resolve(root, source));
     if (!bytes.length) throw new Error(`Empty artifact: ${source}`);
     const out = resolve(dest, source);
     await mkdir(dirname(out), { recursive: true });
-    const transport = artifactTransport(source, bytes);
-    Object.assign(manifest, transport.records);
-    if (transport.records[source].transport === 'gzip') await rm(out, { force: true });
-    if (!transport.records[`${source}.gz`] || transport.records[`${source}.gz`].transport === 'chunks') await rm(`${out}.gz`, { force: true });
-    const chunkPrefix = `${basename(out)}.gz.part-`;
-    for (const oldPart of await readdir(dirname(out))) {
-      if (oldPart.startsWith(chunkPrefix) && /^\d{3}$/.test(oldPart.slice(chunkPrefix.length))) {
-        await rm(resolve(dirname(out), oldPart), { force: true });
+    if (!cached) {
+      const transport = artifactTransport(source, bytes);
+      Object.assign(manifest, transport.records);
+      if (transport.records[source].transport === 'gzip') await rm(out, { force: true });
+      if (!transport.records[`${source}.gz`] || transport.records[`${source}.gz`].transport === 'chunks') await rm(`${out}.gz`, { force: true });
+      const chunkPrefix = `${basename(out)}.gz.part-`;
+      for (const oldPart of await readdir(dirname(out))) {
+        if (oldPart.startsWith(chunkPrefix) && /^\d{3}$/.test(oldPart.slice(chunkPrefix.length))) {
+          await rm(resolve(dirname(out), oldPart), { force: true });
+        }
       }
+      for (const [path, payload] of transport.files) await writeFile(resolve(dest, path), payload);
     }
-    for (const [path, payload] of transport.files) await writeFile(resolve(dest, path), payload);
     if (source.endsWith('.glb')) {
-      const encoded = transport.records[`${source}.gz`];
+      const encoded = manifest[`${source}.gz`];
       if (encoded) console.log(`${source}: ${bytes.length} -> ${encoded.bytes} transport bytes (${Math.round(100 * encoded.bytes / bytes.length)}%).`);
       else console.log(`${source}: ${bytes.length} raw bytes retained; gzip would not reduce transfer size.`);
       if (/^GLB\/(house_3d|apartment_2ldk|structure_(W|S|RC))\.glb$/.test(source)) {
@@ -131,6 +141,9 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
   await mkdir(dirname(resolve(dest, bridgeSummaryPath)), { recursive: true });
   await writeFile(resolve(dest, bridgeSummaryPath), bridgeSummary.bytes);
   manifest[bridgeSummaryPath] = { bytes: bridgeSummary.bytes.length, sha256: sha(bridgeSummary.bytes) };
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.RESTORED_CAD_CACHE) {
+    await pruneRestoredArtifacts(root, manifest);
+  }
   await writeFile(resolve(dest, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const plan = JSON.parse(await readFile(resolve(root, 'output/review/design_manifest.json'), 'utf8'));
   const model = JSON.parse(await readFile(resolve(root, 'output/review/house_3d_assumptions_R01.json'), 'utf8'));

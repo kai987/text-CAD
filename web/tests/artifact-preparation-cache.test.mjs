@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { preparationInputPaths, preparationSnapshot, preparationCacheMatches, savePreparationCache } from '../scripts/artifact-preparation-cache.mjs';
+import { artifactTransport } from '../scripts/artifact-transport.mjs';
+import {
+  preparationInputPaths, preparationSnapshot, preparationCacheMatches, savePreparationCache,
+  reusableTransports, pruneRestoredArtifacts,
+} from '../scripts/artifact-preparation-cache.mjs';
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'text-cad-prepare-cache-'));
@@ -12,8 +16,10 @@ async function fixture(t) {
     'src/model.py': 'parameter = 1',
     'GLB/model.glb': 'native model',
     'web/scripts/copy-artifacts.mjs': 'prepare()',
+    'web/scripts/artifact-transport.mjs': 'encode()',
     'web/scripts/nested/validation.mjs': 'validate()',
     'web/package-lock.json': '{}',
+    'web/src/temple-model.ts': 'temple file list',
     'web/src/cad-outlines.ts': 'outlines',
     'web/src/static-outline-cache.ts': 'cache format',
     'web/public/artifacts/manifest.json': '{}',
@@ -42,7 +48,7 @@ test('prepared output is reused only after every input and generated output hash
   await f.save();
   assert.equal(await f.matches(), true);
   for (const path of ['src/model.py', 'GLB/model.glb', 'web/scripts/nested/validation.mjs',
-    'web/package-lock.json', 'web/src/cad-outlines.ts', 'web/src/static-outline-cache.ts']) {
+    'web/package-lock.json', 'web/src/temple-model.ts', 'web/src/cad-outlines.ts', 'web/src/static-outline-cache.ts']) {
     await f.write(path, 'changed input');
     assert.equal(await f.matches(), false, path);
     await f.write(path, f.files[path]);
@@ -98,4 +104,71 @@ test('new helper dependencies change the exact input catalog', async t => {
     sources: { 'src/model.py': 'verified hash' }, artifacts: { 'GLB/model.glb': 'verified hash' },
   });
   assert.equal(await preparationCacheMatches(f.root, await preparationSnapshot(f.root, paths), f.metadata), false);
+});
+
+async function transportFixture(t) {
+  const f = await fixture(t);
+  const root = 'web/public/artifacts/';
+  const sources = ['STEP/tower.step', 'GLB/model.glb'];
+  const release = 'output/review/cad_release.json';
+  const inputs = [...f.inputs, sources[0], release];
+  const manifest = {};
+  await f.write(release, 'previous release');
+  for (const source of sources) {
+    const bytes = Buffer.from('original CAD payload'.repeat(1024));
+    await f.write(source, bytes);
+    const transport = artifactTransport(source, bytes, source.endsWith('.step') ? 40 : 1024);
+    Object.assign(manifest, transport.records);
+    for (const [name, data] of transport.files) await f.write(root + name, data);
+  }
+  await f.write(root + 'manifest.json', JSON.stringify(manifest));
+  const snapshot = () => preparationSnapshot(f.root, inputs);
+  const save = async () => savePreparationCache(f.root, await snapshot(), f.metadata);
+  const reuse = async () => reusableTransports(f.root, await snapshot(), f.metadata, [...sources, release]);
+  await save();
+  return { ...f, directory: root, sources, release, manifest, snapshot, save, reuse };
+}
+
+test('a validation-only refresh reuses verified chunked STEP and GLB bytes in catalog order', async t => {
+  const f = await transportFixture(t);
+  await f.write(f.release, 'new validation hashes');
+  assert.equal(await preparationCacheMatches(f.root, await f.snapshot(), f.metadata), false);
+  const cached = await f.reuse();
+  assert.deepEqual([...cached.keys()], f.sources);
+  assert.equal(JSON.stringify(Object.assign({}, ...cached.values())), JSON.stringify(f.manifest));
+  await f.write(f.sources[0], 'changed STEP');
+  assert.deepEqual([...(await f.reuse()).keys()], [f.sources[1]]);
+  await f.write('web/scripts/artifact-transport.mjs', 'different encoder');
+  assert.equal((await f.reuse()).size, 0);
+});
+
+test('damaged, missing or incompatible cached transports fall back to native data', async t => {
+  const f = await transportFixture(t);
+  const part = f.directory + 'STEP/tower.step.gz.part-001';
+  const original = await readFile(join(f.root, part));
+  await f.write(part, 'corrupt chunk');
+  assert.equal((await f.reuse()).size, 0);
+  // Even a consistent snapshot must pass the independent transport verifier.
+  await f.save();
+  assert.equal((await f.reuse()).size, 0);
+  await rm(join(f.root, part));
+  assert.equal((await f.reuse()).size, 0);
+  await f.write(part, original);
+  await f.save();
+  const cache = 'web/.artifact-preparation-cache.json';
+  const record = JSON.parse(await readFile(join(f.root, cache)));
+  await f.write(cache, JSON.stringify({ ...record, nodeVersion: 'obsolete' }));
+  assert.equal((await f.reuse()).size, 0);
+  await f.write(cache, '{broken');
+  assert.equal((await f.reuse()).size, 0);
+});
+
+test('a prefix restore cannot publish retired files or prune outside the generated directory', async t => {
+  const f = await transportFixture(t);
+  await f.write(f.directory + 'STEP/retired.step.gz', 'stale');
+  await pruneRestoredArtifacts(f.root, f.manifest);
+  await assert.rejects(readFile(join(f.root, f.directory, 'STEP/retired.step.gz')), { code: 'ENOENT' });
+  await f.save();
+  assert.equal((await f.reuse()).size, 2);
+  assert.equal(await readFile(join(f.root, f.release), 'utf8'), 'previous release');
 });

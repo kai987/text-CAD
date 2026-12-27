@@ -182,7 +182,7 @@ test('Seto drawing entry preloads the model and fits it when the 3D tab is first
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
 });
 
-test('boats and left-hand traffic move independently, pause, and stop hidden work', async ({ page }, info) => {
+test('boats and left-hand traffic move independently, pause, and stop hidden work', { tag: '@bridge-motion' }, async ({ page }, info) => {
   await page.goto('?model=seto-ohashi&view=3d');
   const canvas = page.locator('.bridge-canvas canvas');
   await expect(canvas).toHaveAttribute('data-model-ready', 'true'); await canvas.scrollIntoViewIfNeeded();
@@ -205,8 +205,6 @@ test('boats and left-hand traffic move independently, pause, and stop hidden wor
     }
   };
   await assertTrainSpacing();
-  if (initial.vessels[2] > 0) await expect.poll(async () => (await poses()).vessels[2], { timeout: 60_000 }).toBeLessThan(0);
-  expect((await poses()).vessels[0]).toBe(initial.vessels[0]);
   await page.getByRole('button', { name: 'Follow vehicles', exact: true }).click(); await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-camera-view', 'traffic');
   await expect(canvas).toHaveAttribute('data-following-actor', /.+/);
@@ -220,10 +218,6 @@ test('boats and left-hand traffic move independently, pause, and stop hidden wor
   await page.getByRole('button', { name: 'Follow train', exact: true }).click(); await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-camera-view', 'train'); await assertTrainSpacing();
   await info.attach('seto-moving-train-closeup', { body: await canvas.screenshot(), contentType: 'image/png' });
-  const area = (await canvas.boundingBox())!;
-  await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2); await page.mouse.down();
-  await page.mouse.move(area.x + area.width / 2 + 50, area.y + area.height / 2 + 15, { steps: 4 }); await page.mouse.up();
-  await expect(canvas).toHaveAttribute('data-following-actor', '');
   await page.getByRole('button', { name: 'Pause traffic animation', exact: true }).click(); await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-motion-state', 'paused'); await expect(canvas).toHaveAttribute('data-render-state', 'idle');
   const paused = await poses(), pausedWater = await canvas.getAttribute('data-water-time'), pausedTrain = await trainPoses();
@@ -241,14 +235,26 @@ test('boats and left-hand traffic move independently, pause, and stop hidden wor
   await expect(canvas).toHaveAttribute('data-render-state', 'idle'); const hidden = await poses();
   await page.getByRole('checkbox', { name: 'Cruise boats', exact: true }).check(); await canvas.scrollIntoViewIfNeeded();
   await expect.poll(async () => (await poses()).vessels[2]).not.toBe(hidden.vessels[2]);
+  // Each frame advances the boat by at most 100 ms. Count the real frames
+  // rendered during camera and playback checks toward the crossing too.
+  if (initial.vessels[2] > 0) await expect.poll(async () => (await poses()).vessels[2], { timeout: 60_000 }).toBeLessThan(0);
+  expect((await poses()).vessels[0]).toBe(initial.vessels[0]);
   expect((await poses()).traffic).toEqual(hidden.traffic);
+  // A drag has its own camera inertia. Check traffic idle states before
+  // starting that separate animation, then verify dragging ends follow mode.
+  await page.getByRole('button', { name: 'Follow cruise boat', exact: true }).click(); await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-following-actor', /.+/);
+  const area = (await canvas.boundingBox())!;
+  await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2); await page.mouse.down();
+  await page.mouse.move(area.x + area.width / 2 + 50, area.y + area.height / 2 + 15, { steps: 4 }); await page.mouse.up();
+  await expect(canvas).toHaveAttribute('data-following-actor', '');
   await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await expect(canvas).toHaveAttribute('data-motion-state', 'hidden');
   const inactive = await canvas.getAttribute('data-actor-poses'), inactiveWater = await canvas.getAttribute('data-water-time');
   await page.waitForTimeout(250); expect(await canvas.getAttribute('data-actor-poses')).toBe(inactive); expect(await canvas.getAttribute('data-water-time')).toBe(inactiveWater);
 });
 
-test('reduced-motion starts at the native static pose and accepts an explicit play action', async ({ page }) => {
+test('reduced-motion starts at the native static pose and accepts an explicit play action', { tag: '@bridge-motion' }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('?model=seto-ohashi&view=3d');
   const canvas = page.locator('.bridge-canvas canvas'); await expect(canvas).toHaveAttribute('data-model-ready', 'true'); await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-motion-state', 'paused'); await expect(canvas).toHaveAttribute('data-render-state', 'idle');
@@ -261,7 +267,7 @@ test('reduced-motion starts at the native static pose and accepts an explicit pl
 });
 
 
-test('procedural water changes rendered pixels, freezes independently, and switches to night colours', async ({ page }, info) => {
+test('procedural water changes rendered pixels, freezes independently, and switches to night colours', { tag: '@bridge-motion' }, async ({ page }, info) => {
   await page.goto('?model=seto-ohashi&view=3d&environment=day');
   const canvas = page.locator('.bridge-canvas canvas'); await expect(canvas).toHaveAttribute('data-model-ready', 'true');
   await page.getByRole('button', { name: 'Follow cruise boat', exact: true }).click();

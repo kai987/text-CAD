@@ -32,7 +32,7 @@ jobs:
     outputs:
       run-cad: ${{ steps.scope.outputs.run-cad }}
       groups: ${{ steps.catalog.outputs.groups }}
-      lfs-key: ${{ steps.catalog.outputs.lfs-key }}
+      lfs-key: ${{ steps.lfs.outputs.key }}
     steps:
       # LFS scans the complete Git tree, including small non-pointer blobs.
       - uses: actions/checkout@v7
@@ -48,15 +48,19 @@ jobs:
       - name: Read the authoritative validation catalog
         id: catalog
         shell: bash
-        run: |
-          PYTHONPATH=src python -S -c 'import json; from cad_pipeline import VALIDATION_GROUPS; print("groups=" + json.dumps(VALIDATION_GROUPS))' >> "$GITHUB_OUTPUT"
-          git lfs ls-files --long HEAD | cut -d' ' -f1 | sort | sha256sum | awk '{print "lfs-key=cad-lfs-v1-" $1}' >> "$GITHUB_OUTPUT"
+        run: PYTHONPATH=src python -S -c 'import json; from cad_pipeline import VALIDATION_GROUPS; print("groups=" + json.dumps(VALIDATION_GROUPS))' >> "$GITHUB_OUTPUT"
+      - &lfs-key
+        name: Identify the exact LFS object set
+        id: lfs
+        working-directory: .
+        shell: bash
+        run: git lfs ls-files --long HEAD | cut -d' ' -f1 | sort | sha256sum | awk '{print "key=cad-lfs-v1-" $1}' >> "$GITHUB_OUTPUT"
       # Warm one exact object set before the matrix fans out. Cache only
       # Git LFS objects. Every consumer still validates the checked-out files.
       - uses: actions/cache@v6
         with:
           path: .git/lfs/objects
-          key: ${{ steps.catalog.outputs.lfs-key }}
+          key: ${{ steps.lfs.outputs.key }}
       - run: git lfs fetch origin HEAD && git lfs fsck --objects HEAD
 
   cad:
@@ -126,10 +130,22 @@ jobs:
       - run: npm ci
       # Check real Playwright test IDs off the build-to-browser critical path.
       - run: node ci/check-browser-matrix.mjs
-      - run: node --test "$SECTION_PARITY_TEST"
+      - name: Compare all house and apartment sections in parallel
+        shell: bash
+        run: |
+          # These CPU-bound tests live in one file, so Node otherwise runs
+          # them serially. Complementary filters also include new cases.
+          apartment='^apartment '
+          node --test --test-name-pattern "$apartment" "$SECTION_PARITY_TEST" &
+          pid=$!
+          status=0
+          node --test --test-skip-pattern "$apartment" "$SECTION_PARITY_TEST" || status=1
+          wait "$pid" || status=1
+          exit "$status"
 
   build:
-    needs: cad-plan
+    # Start alongside the planner, before the CAD matrix competes for runners.
+    # Only the planner saves LFS objects. A cold build can pull independently.
     outputs:
       browser-matrix: ${{ steps.browser-matrix.outputs.matrix }}
     runs-on: ubuntu-latest
@@ -142,10 +158,7 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache/restore@v6
-        with: *lfs-cache
-      - run: git lfs install --local && git lfs pull
-        working-directory: .
+      - *lfs-key
       - uses: actions/setup-node@v7
         id: node
         with: *node
@@ -186,6 +199,12 @@ jobs:
               cp "$RUNNER_TEMP/previous-build-size/build-size.json" .build-size.json
             fi
           fi
+      - uses: actions/cache/restore@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+      - run: git lfs install --local && git lfs pull
+        working-directory: .
       - run: npm run build
       # Build already ran prepare:artifacts. Use the same test glob as
       # npm test, with the one independent suite assigned to section-parity.

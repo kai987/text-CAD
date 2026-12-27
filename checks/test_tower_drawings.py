@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from functools import cache
 from math import sqrt
 from pathlib import Path
 import unittest
@@ -26,10 +27,28 @@ EXPECTED = {
 
 
 class TowerSavedDrawingTests(unittest.TestCase):
+    # Share only read-only views of this release. ezdxf.audit() may repair a
+    # document in place, so each audit below always loads a private copy.
+    @staticmethod
+    @cache
+    def read_only_dxf(path):
+        return ezdxf.readfile(path)
+
+    @staticmethod
+    @cache
+    def sheet_text(stem):
+        reader = PdfReader(ROOT/f'output/pdf/{stem}_sheets.pdf')
+        return tuple(page.extract_text() for page in reader.pages)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.addClassCleanup(cls.read_only_dxf.cache_clear)
+        cls.addClassCleanup(cls.sheet_text.cache_clear)
+
     def test_elevation_native_dimensions_preserve_official_mm_values(self):
         for stem, values in EXPECTED.items():
             with self.subTest(tower=stem):
-                doc=ezdxf.readfile(ROOT/f'DXF/{stem}_elevation.dxf')
+                doc=self.read_only_dxf(ROOT/f'DXF/{stem}_elevation.dxf')
                 self.assertEqual(doc.dxfversion,'AC1032')
                 self.assertEqual(doc.units,ezdxf.units.MM)
                 self.assertEqual(doc.header['$DIMASSOC'],2)
@@ -42,7 +61,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
     def test_plan_dimensions_measure_support_spacing_not_render_scale(self):
         for stem, values in EXPECTED.items():
             with self.subTest(tower=stem):
-                doc=ezdxf.readfile(ROOT/f'DXF/{stem}_plan.dxf')
+                doc=self.read_only_dxf(ROOT/f'DXF/{stem}_plan.dxf')
                 dimensions=[float(d.get_measurement()) for d in doc.modelspace().query('DIMENSION')]
                 self.assertTrue(dimensions)
                 for measure in dimensions:self.assertAlmostEqual(measure,values['base_dimension'],places=6)
@@ -69,7 +88,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
             for view in ('plan','elevation'):
                 scale=500 if view=='plan' else values['elevation_scale']
                 with self.subTest(tower=stem,view=view):
-                    doc=ezdxf.readfile(ROOT/f'DXF/{stem}_{view}.dxf')
+                    doc=self.read_only_dxf(ROOT/f'DXF/{stem}_{view}.dxf')
                     layout=doc.layouts.get(f'LANDMARK_A3_1_{scale}')
                     viewports=[v for v in layout.query('VIEWPORT') if v.dxf.id>1]
                     extra=[300,400,1250] if stem=='tokyo_tower' else [750,500]
@@ -106,7 +125,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
                     svg=ET.fromstring((ROOT/drawing['svg']).read_text())
                     self.assertEqual(svg.attrib['data-units'],'mm')
                     self.assertEqual(svg.attrib['data-revision'],values['revision'])
-                    doc=ezdxf.readfile(ROOT/drawing['dxf'])
+                    doc=self.read_only_dxf(ROOT/drawing['dxf'])
                     self.assertEqual(doc.ezdxf_metadata()['REVISION'],values['revision'])
                     text=' '.join(svg.itertext())
                     for label in drawing['required_labels']:self.assertIn(label,text)
@@ -124,16 +143,16 @@ class TowerSavedDrawingTests(unittest.TestCase):
                 reader=PdfReader(path)
                 self.assertEqual(len(reader.pages),3)
                 self.assertIn(values['revision'],reader.metadata.title)
-                for page in reader.pages:
+                texts = self.sheet_text(stem)
+                for page, text in zip(reader.pages, texts, strict=True):
                     self.assertAlmostEqual(float(page.mediabox.width)*25.4/72,420,places=2)
                     self.assertAlmostEqual(float(page.mediabox.height)*25.4/72,297,places=2)
-                    text=page.extract_text()
                     self.assertIn(values['name'],text)
                     self.assertIn('外観模式図',text)
                     self.assertIn('仮定',text)
                     self.assertIn('単位 mm',text)
                     self.assertIn(f"{values['height']:,}",text)
-                elevation=reader.pages[1].extract_text()
+                elevation=texts[1]
                 for level in [*values['decks'],*values.get('roof_levels',[])]:self.assertIn(f'{level:,}',elevation)
 
     def test_skytree_equipment_roof_has_its_own_native_dimension_and_metadata(self):
@@ -147,7 +166,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         self.assertEqual((detail['scale'],detail['view_center_mm'],detail['paper_bounds_mm']),
                          (750,[0,354000],[257,134,394,198]))
         self.assertEqual(detail['bounds_mm'],[-51375,330000,51375,378000])
-        text=PdfReader(ROOT/'output/pdf/tokyo_skytree_sheets.pdf').pages[1].extract_text()
+        text=self.sheet_text('tokyo_skytree')[1]
         for label in ('設備屋上','375,000','展望床ではない。','1:750'):
             self.assertIn(label,text)
 
@@ -168,7 +187,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
             self.assertIn(f'decks:main_gallery_{side}_0_0',detail['source_parts'])
             self.assertIn(f'decks:main_monitor_{side}_2',detail['source_parts'])
         self.assertEqual(len(set(detail['source_parts'])),len(detail['source_parts']))
-        doc=ezdxf.readfile(ROOT/row['dxf'])
+        doc=self.read_only_dxf(ROOT/row['dxf'])
         self.assertEqual(len(list(doc.modelspace().query('DIMENSION'))),3)
         layout=doc.layouts.get('LANDMARK_A3_1_1500')
         viewport=next(viewport for viewport in layout.query('VIEWPORT')
@@ -181,7 +200,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         inset=next(element for element in svg.iter() if element.attrib.get('data-detail-id')=='main_deck')
         self.assertIn('clip-path',inset.attrib)
         self.assertGreater(len(list(inset)),5)
-        text=PdfReader(ROOT/f'output/pdf/{stem}_sheets.pdf').pages[1].extract_text()
+        text=self.sheet_text(stem)[1]
         self.assertIn('1:300',text)
         self.assertIn('メインデッキ付近',text)
         self.assertIn('LANDMARK-R12',text)
@@ -202,7 +221,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
             'top_deck':(400,[0,227000],[257,65,326,120],'decks:top_'),
             'antenna':(1250,[0,285500],[334,40,394,120],'antenna:'),
         }
-        doc=ezdxf.readfile(ROOT/row['dxf'])
+        doc=self.read_only_dxf(ROOT/row['dxf'])
         viewports=[v for v in doc.layouts.get('LANDMARK_A3_1_1500').query('VIEWPORT') if v.dxf.id>1]
         for ident,(scale,center,paper,prefix) in expected.items():
             with self.subTest(detail=ident):
@@ -227,7 +246,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         metadata=json.loads((ROOT/'output/review/tokyo_skytree_drawings.json').read_text())
         row=next(row for row in metadata['drawings'] if row['id']=='elevation')
         self.assertEqual({detail['id'] for detail in row['details']},{'tembo_deck','tembo_galleria'})
-        doc=ezdxf.readfile(ROOT/row['dxf'])
+        doc=self.read_only_dxf(ROOT/row['dxf'])
         self.assertEqual(len(list(doc.modelspace().query('DIMENSION'))),4)
         layout=doc.layouts.get('LANDMARK_A3_1_3000')
         detail_viewports=[v for v in layout.query('VIEWPORT')
@@ -330,7 +349,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
         svg=ET.fromstring((ROOT/row['svg']).read_text())
         ids={element.attrib['data-detail-id'] for element in svg.iter() if 'data-detail-id' in element.attrib}
         self.assertEqual(ids,{'node-index','TT-N01','TT-N05','TT-N13','TT-N17'})
-        pdf_text=PdfReader(ROOT/'output/pdf/tokyo_tower_sheets.pdf').pages[2].extract_text()
+        pdf_text=self.sheet_text('tokyo_tower')[2]
         for label in ('鋼接合部・節点詳細','解釈配置','完成面未測量','未測量・未計算'):
             self.assertIn(label,pdf_text)
         for detail in row['details']:
@@ -399,7 +418,7 @@ class TowerSavedDrawingTests(unittest.TestCase):
                 and entity.get_xdata('TOWER_PART')[0].value==wing['name']
                 for x,y in entity.get_points('xy')}
         self.assertEqual(actual,expected)
-        text=PdfReader(ROOT/'output/pdf/tokyo_skytree_sheets.pdf').pages[2].extract_text()
+        text=self.sheet_text('tokyo_skytree')[2]
         for label in ('50,000','12,500','25,000','鼎トラス全体の高さを示す寸法ではない。',
                       '方位・断面位置はモデル参照。','鋼管架構の構成','5,000 mm節間',
                       '150/250 m','モデル仮定','3面の翼架構','外周水平材は円管',

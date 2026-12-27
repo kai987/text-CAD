@@ -47,9 +47,11 @@ CIでは画面とテストだけを変更するPRに限り、CADの7グループ
 
 ブラウザー検証では、各ジョブが同じ`github-pages`アーカイブを展開します。祈年殿は両端末ともタワーなどのビューアーと別のジョブで実行します。デスクトップでは瀬戸大橋のアニメーション（`@bridge-motion`）を専用ジョブに分け、元のCADファイルとの照合は`bridge`で実行します。モバイルでは両方を同じジョブで実行します。
 
+各ジョブでnpmとChromiumのインストールを開始し、並行してPagesの成果物をダウンロードします。テストの開始前に両方の成功を確認します。CAD用Pythonパッケージはインポート時に必要なモジュールをコンパイルします。
+
 振り分けは[ブラウザー検証の一覧](../web/ci/browser-matrix.mjs)で管理します。`web/`で`node ci/check-browser-matrix.mjs`を実行すると、Playwrightが検出した全テストが端末ごとにちょうど1回ずつ割り当てられているか確認できます。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-<端末>-<グループ>`に保存されます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
 
-`main`へのプッシュ時に、検証済みの配信用CADファイルと表示用メタデータをキャッシュします。再利用時も元データと生成物のハッシュを照合し、不一致があれば再作成します。`dist/`は毎回ビルドし、圧縮ファイルの復元と容量制限を確認します。
+検証済みの配信用CADファイルと表示用メタデータは、`main`へのプッシュ時だけキャッシュに保存します。[キーの計算](../.github/ci/prepared_key.py)にはGitインデックス上の入力ファイルとLFSポインターを使います。検証日時や検証コードだけの変更ではキーを変えません。`dist/`は毎回ビルドし、圧縮ファイルの復元と容量制限を確認します。
 
 CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。
 
@@ -62,7 +64,7 @@ WebビルドはCADの実行計画と同時に開始できます。どちらも�
 .venv/bin/python src/cad_pipeline.py --validate --validation-group tokyo-r11
 ```
 
-`npm test`の前処理と`npm run build`は同じ成果物準備処理を使います。入力ソース・CAD・配信ヘルパー・依存ロックと、生成済み配信ファイル・表示メタデータのSHA-256がすべて一致する場合、圧縮と輪郭生成を再利用します。公開前のCAD鮮度検証は毎回実行し、入力・出力・カタログ・Node実行環境の変更、欠落、破損では再生成します。端末内の`web/.artifact-preparation-cache.json`はGit対象外です。
+`npm test`の前処理と`npm run build`は同じ成果物準備処理を使います。入力ソース・CAD・配信ヘルパー・依存ロックと、生成済み配信ファイル・表示メタデータのSHA-256がすべて一致する場合、圧縮と輪郭生成を再利用します。完全一致しない場合でも、同じNodeバージョンと圧縮処理で作成したgzipは、元データ、各分割ファイル、展開後のSHA-256を照合して再利用できます。リリース記録、目録、輪郭、表示用メタデータは更新し、CADの鮮度を毎回検証します。端末内の`web/.artifact-preparation-cache.json`はGit対象外です。
 
 ## 描画負荷と初期表示
 
@@ -84,7 +86,9 @@ Node計測は可視メッシュ数、三角形数、結合準備のCPU時間で�
 
 新增本地照片叠加、位置/缩放/透明度调整和PNG/JSON导出。照片不会上传；手动对比不代表实测精度。Playwright覆盖桌面/移动端、七种模型、三语言、昼夜、图纸和分块STEP。东京塔仅合并显示网格，保留CAD部件与几何。
 
-完整 CAD 验证分为 7 组，Web 构建可与 CAD 任务规划同时开始。桌面端单独运行濑户大桥动画测试，移动端仍在同一组验证整座桥。公寓与其余模型的剖面对比在同一台运行器上并行执行。所有发布检查通过后才会部署。前处理仅在所有输入与生成输出的哈希都匹配时复用，CAD鲜度检查每次执行。命令及限制见上文。
+完整 CAD 验证分为 7 组，Web 构建可与 CAD 任务规划同时开始。桌面端单独运行濑户大桥动画测试，移动端仍在同一组验证整座桥。公寓与其余模型的剖面对比在同一台运行器上并行执行。所有发布检查通过后才会部署。每个浏览器任务并行安装依赖和下载 Pages 构建包，两者均成功后才运行测试。
+
+只有 `main` 写入 CAD 资源缓存。验证时间和验证代码不影响缓存键。完整命中需核对全部输入和输出。部分命中时，构建会检查源文件、分块及解压后的哈希，只复用通过验证的压缩资源，重新生成当前发布记录、清单、轮廓和显示元数据。每次构建仍会检查 CAD 文件与源码是否一致。
 
 濑户大桥另检查船只横穿桥轴、四节列车间距、水波实际像素变化和关闭后的静止，以及昼夜显示。
 原生CAD实体检查锚碇通廊、全线电车包络和横梁穿轨的修复；显示批处理保留原GLB顶点与初始姿态。
@@ -93,7 +97,9 @@ Node計測は可視メッシュ数、三角形数、結合準備のCPU時間で�
 
 Device-local photo overlays support alignment and PNG/JSON review exports. Photos are never uploaded; manual comparison does not establish surveyed accuracy. Playwright covers desktop/mobile, seven models, localization, lighting, drawings and reconstructed STEP downloads. Display batching preserves CAD parts and geometry.
 
-The full CAD catalog runs in seven groups. The web build can start alongside CAD planning. Desktop bridge animation tests run separately from native download checks. Mobile keeps the bridge suite together. The apartment and remaining section comparisons run concurrently on one runner. Deployment requires all CAD and web checks to pass. Artifact preparation is reused only when all input and generated-output hashes match; CAD freshness is checked on each invocation. Commands and measurement limits are documented above.
+The full CAD catalog runs in seven groups. The web build can start alongside CAD planning. Desktop bridge animation tests run separately from native download checks. Mobile keeps the bridge suite together. The apartment and remaining section comparisons run concurrently on one runner. Deployment requires all CAD and web checks to pass. Each browser job installs dependencies while downloading the Pages artifact. Tests require both operations to succeed.
+
+Only `main` writes prepared CAD assets to the shared cache. Validation timestamps and validation code do not affect the lookup key. Full reuse requires all input and output hashes to match. On a partial match, the build verifies the original files, chunks and decoded hashes before reusing gzip data. It refreshes the release record, manifest, outlines and viewer metadata. CAD freshness checks run every time.
 
 Seto Ohashi additionally covers transverse boat passage, four-car consist spacing, rendered water-pixel changes,
 independent water freezing and night colours. Native CAD checks cover anchorage passage, the full railway sweep

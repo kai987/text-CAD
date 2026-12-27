@@ -97,10 +97,11 @@ jobs:
           checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_tolerates_machine_tails_and_signed_zero
           checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_rejects_coordinate_and_metadata_changes
           -v
+      # Compile Python modules on first import in each disposable runner.
       - if: matrix.group == 'analysis'
-        run: python -m pip install "$(grep '^shapely==' requirements.txt)"
+        run: python -m pip install --no-compile "$(grep '^shapely==' requirements.txt)"
       - if: matrix.group != 'analysis'
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install --no-compile -r requirements.txt
       - name: Verify the Qinian Hall drawing issue
         if: matrix.group == 'tower-artifacts'
         run: python models/temple_of_heaven/cad.py --check
@@ -166,17 +167,20 @@ jobs:
       - name: Plan browser suites
         id: browser-matrix
         run: node ci/browser-matrix.mjs >> "$GITHUB_OUTPUT"
-      # This key selects a candidate only. npm run build always rechecks the
-      # original release, input and output hashes, and all decoded transports.
+      - name: Identify CAD payloads independently of validation timestamps
+        id: payload
+        working-directory: .
+        run: python3 .github/ci/prepared_key.py >> "$GITHUB_OUTPUT"
+      # A nearby release can supply verified, byte-identical gzip payloads.
+      # Keep the v1 fallback so the first v2 run can use the existing cache.
       - name: Restore prepared CAD assets
         id: prepared
         uses: actions/cache/restore@v6
         with:
-          key: >-
-            cad-web-v1-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{
-            hashFiles('output/review/cad_release.json', 'models/temple_of_heaven/*.json',
-            'web/scripts/**/*.mjs', 'web/package-lock.json', 'web/src/temple-model.ts',
-            'web/src/cad-outlines.ts', 'web/src/static-outline-cache.ts') }}
+          key: cad-web-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ steps.payload.outputs.key }}
+          restore-keys: |
+            cad-web-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-
+            cad-web-v1-${{ runner.os }}-${{ steps.node.outputs.node-version }}-
           path: &prepared-assets |
             web/.artifact-preparation-cache.json
             web/public/artifacts
@@ -205,7 +209,22 @@ jobs:
           key: ${{ steps.lfs.outputs.key }}
       - run: git lfs install --local && git lfs pull
         working-directory: .
-      - run: npm run build
+      - name: Build and verify the viewer
+        shell: bash
+        env:
+          RESTORED_CAD_CACHE: ${{ steps.prepared.outputs.cache-matched-key }}
+          EXACT_KEY: ${{ steps.prepared.outputs.cache-hit }}
+        run: |
+          set -eo pipefail
+          npm run build | tee "$RUNNER_TEMP/viewer-build.log"
+          lookup=miss
+          if [[ -n "$RESTORED_CAD_CACHE" ]]; then lookup=fallback; fi
+          if [[ "$EXACT_KEY" == true ]]; then lookup=exact; fi
+          {
+            echo "### CAD preparation"
+            echo "Cache lookup was **$lookup**."
+            sed -n '/^Reused /p' "$RUNNER_TEMP/viewer-build.log"
+          } >> "$GITHUB_STEP_SUMMARY"
       # Build already ran prepare:artifacts. Use the same test glob as
       # npm test, with the one independent suite assigned to section-parity.
       - name: Run remaining web unit tests
@@ -271,14 +290,21 @@ jobs:
         run: git show HEAD:STEP/seto_ohashi.step | git lfs smudge STEP/seto_ohashi.step > STEP/seto_ohashi.step
       - uses: actions/setup-node@v7
         with: *node
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      # The Pages archive and the locked browser toolchain are independent.
+      # Keep the artifact action's digest verification and wait for both.
+      - name: Start installing browser dependencies
+        id: browser-setup
+        run: bash ci/browser-setup.sh start
       - name: Download the exact Pages build
         uses: actions/download-artifact@v8
         with:
           name: github-pages
           path: ${{ runner.temp }}/pages
       - run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+      - name: Require successful npm and Chromium installation
+        if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash ci/browser-setup.sh wait
       - name: Run browser suite
         env:
           PROJECT: ${{ matrix.project }}

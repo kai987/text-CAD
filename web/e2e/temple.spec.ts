@@ -148,3 +148,67 @@ test('inspect all four CAD sheets without loading 3D and verify the downloaded i
   }
   expect(requests.filter((p) => /\.glb(\.gz)?$|\/temple-viewer-.*\.js$/.test(p))).toEqual([]);
 });
+
+test('walk the hall, offer incense, bow and restore the open plan', async ({ page }, info) => {
+  test.setTimeout(210_000);
+  const errors = trackErrors(page);
+  const touch = info.project.name === 'mobile';
+  await page.addInitScript(() => localStorage.setItem('text-cad.locale', 'en'));
+  await page.goto('?model=temple-of-heaven&view=3d&camera=overhead&environment=day');
+  const canvas = page.locator('.temple-scene canvas');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const pose = async () => JSON.parse((await canvas.getAttribute('data-walk-pose'))!);
+  await expect(canvas).toHaveAttribute('data-hidden-layers', 'roofs,brackets,ceiling');
+  await button('Walk through').click();
+  await expect(canvas).toHaveAttribute('data-projection', 'first-person');
+  await expect(canvas).toHaveAttribute('data-hidden-layers', '');
+  await expect(page).toHaveURL(/walk=altar/);
+  await expect(button('Offer incense')).toBeEnabled();
+  const initial = await pose();
+  expect(initial.area).toBe('altar');
+  // The centre of this eye-level view is on the bowl itself.
+  if (touch) await button('Offer incense').tap();
+  else await canvas.click();
+  await expect(canvas).toHaveAttribute('data-incense', 'lit');
+  await expect(button('Offer again')).toBeEnabled();
+  if (touch) await button('Bow').tap();
+  else await page.keyboard.press('b');
+  await expect(canvas).toHaveAttribute('data-gesture', 'bow');
+  await expect(button('Offer again')).toBeDisabled();
+  await expect(canvas).toHaveAttribute('data-gesture', 'idle');
+  expect(await pose()).toEqual(initial);
+  await page.getByRole('combobox', { name: 'Go to', exact: true }).selectOption('hall');
+  await expect(button('Go to altar')).toBeVisible();
+  await expect(page).toHaveURL(/walk=hall/);
+  const start = await pose();
+  const moved = () => expect.poll(async () => (await pose()).z).toBeLessThan(start.z - 0.15);
+  if (touch) {
+    const box = (await button('Forward').boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    try {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+      });
+      await moved();
+    } finally {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await session.detach();
+    }
+    await button('Exit walk').tap();
+  } else {
+    await page.keyboard.down('w');
+    try {
+      await moved();
+    } finally {
+      await page.keyboard.up('w');
+    }
+    await page.keyboard.press('Escape');
+  }
+  await expect(canvas).toHaveAttribute('data-camera', 'overhead');
+  await expect(canvas).toHaveAttribute('data-projection', 'orthographic');
+  await expect(canvas).toHaveAttribute('data-hidden-layers', 'roofs,brackets,ceiling');
+  await expect(canvas).not.toHaveAttribute('data-walk-pose', /.+/);
+  await expect(page).not.toHaveURL(/walk=/);
+  expect(errors).toEqual([]);
+});

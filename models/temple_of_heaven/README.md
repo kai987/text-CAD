@@ -44,6 +44,16 @@ The STEP uses millimetres with +X east, +Y north and +Z up. It groups 502 solid 
 - The GLB contains eight named layers, shared mesh sectors and embedded textures. Its unit is the metre with +Y up, +Z south and the origin at the court centre. Sky, distant foliage, courtyard, camera presets and lights belong to the viewer.
 - All models use [hall_geometry.py](hall_geometry.py). The [GLB manifest](manifest.json) and [drawing manifest](cad_manifest.json) bind the two issues by SHA-256. The T01 drawing package is validated separately from the original R22 CAD catalog.
 
+## First-person visit
+
+Choose **Walk through** to start at the offering table. Use the location menu to visit the terraces, south entrance or hall. To start outside and walk in, append `?model=temple-of-heaven&view=3d&walk=court` to the viewer URL. Other stops are `entrance`, `hall` and `altar`.
+
+- **WASD** moves. Drag or click the scene for mouse look. Arrow keys turn and tilt the camera. On a touchscreen, swipe to look and hold the directional buttons to move.
+- Face the central censer at the offering table and click it, choose **Offer incense** or press **I**. **F** returns you to the table. **Bow** or **B** lowers your view and brings it back. The viewer respects the device’s reduced-motion setting.
+- Choose **Exit walk** to restore the previous camera and layers. If the mouse is captured, **Esc** releases it and a second **Esc** leaves the walk.
+
+The gestures are optional, illustrative interactions. They do not reconstruct a documented ceremony or imply permission to offer incense at the monument. The virtual incense is cleared when the walk ends and leaves the downloadable GLB, STEP and drawings unchanged.
+
 ## Regeneration
 
 Use a Python environment with the repository requirements, including build123d, NumPy, Pillow, ezdxf, ReportLab and pypdf. This issue used build123d 0.11.1. Keep the directory structure when extracting the downloadable package. Run the following commands from the project or extracted package root.

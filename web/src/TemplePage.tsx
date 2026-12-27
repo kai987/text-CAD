@@ -1,6 +1,6 @@
 import ModelSelect from './ModelSelect';
 import { useEffect, useRef, useState } from 'react';
-import { Layers, Moon, RotateCcw, Sun } from 'lucide-react';
+import { Footprints, Layers, Moon, RotateCcw, Sun } from 'lucide-react';
 import { asset, repository } from './data';
 import { loadDownloadManifest, type ArtifactManifest } from './download-resource';
 import { useLanguage } from './LanguageContext';
@@ -27,6 +27,9 @@ import {
 import type { TempleLayer, TempleSettings, TempleView } from './temple-model';
 import type { createTempleViewer } from './temple-viewer';
 import DownloadFile from './DownloadFile';
+import TempleVisit, { visitCopy } from './TempleVisit';
+import { visitFromSearch, type VisitStop } from './temple-path';
+import type { VisitState } from './temple-walk';
 import './temple.css';
 
 const words = {
@@ -98,7 +101,16 @@ const words = {
     parts: '部件显示',
     all: '显示全部',
     views: ['南立面', '鸟瞰', '斗拱', '殿内', '藻井', '敞顶俯视', '剖切', '等轴测'],
-    layers: ['蓝瓦与宝顶', '斗拱与彩画', '门窗与匾额', '28 根木柱', '天花与藻井', '祭台与地面', '三层祈谷坛', '石雕栏杆'],
+    layers: [
+      '蓝瓦与宝顶',
+      '斗拱与彩画',
+      '门窗与匾额',
+      '28 根木柱',
+      '天花与藻井',
+      '祭台与地面',
+      '三层祈谷坛',
+      '石雕栏杆',
+    ],
     description:
       '本模型展示天坛祈年殿与三层祈谷坛。总高 36.8 米，含 5.2 米台基。屋面曲线、彩画纹饰、陈设和灯光均为视觉复原。',
     files: ['带纹理的三维模型', '模型生成程序', '网格构建程序', '彩画与装饰', '尺寸与校验值'],
@@ -126,6 +138,8 @@ export default function TemplePage() {
   const [page, setPage] = useState<TemplePageId>(() => templePage(location.search));
   const download = page === 'files';
   const is3d = page === '3d';
+  const [walk, setWalk] = useState<VisitStop | null>(() => (is3d ? visitFromSearch(location.search) : null));
+  const [visit, setVisit] = useState<VisitState | null>(null);
   const [view, setView] = useState<TempleView>(() => {
     const camera = new URLSearchParams(location.search).get('camera');
     return views.find((v) => v === camera) ?? 'south';
@@ -159,6 +173,12 @@ export default function TemplePage() {
     setReset((n) => n + 1);
     setShow(false);
   }
+  function navigateWalk(stop: VisitStop | null) {
+    setShow(false);
+    if (!stop) setVisit(null);
+    setWalk(stop);
+    setReset((n) => n + 1);
+  }
   const [show, setShow] = useState(false);
   const [reset, setReset] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -166,11 +186,12 @@ export default function TemplePage() {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<ReturnType<typeof createTempleViewer> | null>(null);
   const night = lighting.environment === 'night';
-  const latest = useRef<TempleSettings>({ view, night, hidden, reset, label: copy.hall });
+  const label = walk ? copy.hall + ' · ' + visitCopy[locale].mode : copy.hall;
+  const latest = useRef<TempleSettings>({ view, night, hidden, reset, walk, label });
   useEffect(() => {
-    latest.current = { view, night, hidden, reset, label: copy.hall };
+    latest.current = { view, night, hidden, reset, walk, label };
     viewer.current?.update(latest.current);
-  }, [view, night, hidden, reset, copy]);
+  }, [view, night, hidden, reset, walk, label]);
   useEffect(() => {
     document.title = templeNames[locale] + ' · text-CAD';
     document.querySelector('meta[name="description"]')?.setAttribute('content', copy.description);
@@ -185,8 +206,10 @@ export default function TemplePage() {
     url.searchParams.set('view', page);
     if (view === 'south') url.searchParams.delete('camera');
     else url.searchParams.set('camera', view);
+    if (walk) url.searchParams.set('walk', walk);
+    else url.searchParams.delete('walk');
     history.replaceState(null, '', url);
-  }, [page, lighting, view]);
+  }, [page, lighting, view, walk]);
   useEffect(() => {
     if (!is3d || !host.current) return;
     const container = host.current;
@@ -200,7 +223,15 @@ export default function TemplePage() {
     // Direct download links don't need Three.js or a WebGL context.
     void import('./temple-viewer')
       .then(({ createTempleViewer }) => {
-        if (active) viewer.current = createTempleViewer(container, latest.current, () => setPhase('ready'), fail);
+        if (active)
+          viewer.current = createTempleViewer(
+            container,
+            latest.current,
+            () => setPhase('ready'),
+            fail,
+            setVisit,
+            navigateWalk,
+          );
       })
       .catch(fail);
     return () => {
@@ -241,7 +272,10 @@ export default function TemplePage() {
                 key={id}
                 className={'nav-tab' + (active ? ' active' : '')}
                 aria-current={active ? 'page' : undefined}
-                onClick={() => setPage(id)}
+                onClick={() => {
+                  if (id !== '3d' && walk) navigateWalk(null);
+                  setPage(id);
+                }}
               >
                 {t.tabs[i]}
               </button>
@@ -346,46 +380,69 @@ export default function TemplePage() {
         ) : page !== '3d' ? (
           <TempleDrawing key={page} sheet={page === 'plan' ? 'hall' : page} plan={setPage} />
         ) : (
-          <section className="temple-stage" aria-label={base.model.region} data-night={night}>
+          <section className="temple-stage" data-walk={!!walk} aria-label={base.model.region} data-night={night}>
             <div className="temple-scene" ref={host} />
-            <div className="temple-title">
-              <span>{copy.place}</span>
-              <h1>{copy.hall}</h1>
-            </div>
-            <div className="temple-tools">
-              <button aria-label={copy.parts} title={copy.parts} aria-expanded={show} onClick={() => setShow((v) => !v)}>
-                <Layers size={17} />
-                <span>{copy.parts}</span>
-              </button>
-              <button
-                aria-label={base.model.reset}
-                title={base.model.reset}
-                onClick={() => {
-                  setView('south');
-                  setReset((v) => v + 1);
-                  setHidden([]);
-                  setShow(false);
-                }}
-              >
-                <RotateCcw size={17} />
-              </button>
-            </div>
-            {show && (
-              <section className="temple-layers">
-                {layers.map((id, i) => (
-                  <label key={id}>
-                    <input
-                      type="checkbox"
-                      checked={!hidden.includes(id)}
-                      onChange={() => setHidden((old) => (old.includes(id) ? old.filter((h) => h !== id) : [...old, id]))}
-                    />
-                    {copy.layers[i]}
-                  </label>
-                ))}
-                <button className="outline-button" onClick={() => setHidden([])}>
-                  {copy.all}
-                </button>
-              </section>
+            {walk && visit && phase === 'ready' && (
+              <TempleVisit
+                state={visit}
+                go={navigateWalk}
+                move={(code, down) => viewer.current?.walk?.move(code, down)}
+                act={(a) => viewer.current?.walk?.perform(a)}
+              />
+            )}
+            {!walk && (
+              <>
+                <div className="temple-title">
+                  <span>{copy.place}</span>
+                  <h1>{copy.hall}</h1>
+                </div>
+                <div className="temple-tools">
+                  <button className="visit-enter" onClick={() => navigateWalk('altar')} disabled={phase !== 'ready'}>
+                    <Footprints size={17} aria-hidden />
+                    {visitCopy[locale].enter}
+                  </button>
+                  <button
+                    aria-label={copy.parts}
+                    title={copy.parts}
+                    aria-expanded={show}
+                    onClick={() => setShow((v) => !v)}
+                  >
+                    <Layers size={17} />
+                    <span>{copy.parts}</span>
+                  </button>
+                  <button
+                    aria-label={base.model.reset}
+                    title={base.model.reset}
+                    onClick={() => {
+                      setView('south');
+                      setReset((v) => v + 1);
+                      setHidden([]);
+                      setShow(false);
+                    }}
+                  >
+                    <RotateCcw size={17} />
+                  </button>
+                </div>
+                {show && (
+                  <section className="temple-layers">
+                    {layers.map((id, i) => (
+                      <label key={id}>
+                        <input
+                          type="checkbox"
+                          checked={!hidden.includes(id)}
+                          onChange={() =>
+                            setHidden((old) => (old.includes(id) ? old.filter((h) => h !== id) : [...old, id]))
+                          }
+                        />
+                        {copy.layers[i]}
+                      </label>
+                    ))}
+                    <button className="outline-button" onClick={() => setHidden([])}>
+                      {copy.all}
+                    </button>
+                  </section>
+                )}
+              </>
             )}
             {phase !== 'ready' && (
               <div className="temple-loading" role={phase === 'error' ? 'alert' : 'status'}>
@@ -401,13 +458,15 @@ export default function TemplePage() {
                 )}
               </div>
             )}
-            <div className="temple-views" role="group" aria-label={base.presets.region}>
-              {views.map((id, i) => (
-                <button key={id} aria-pressed={id === view} onClick={() => choose(id)}>
-                  {copy.views[i]}
-                </button>
-              ))}
-            </div>
+            {!walk && (
+              <div className="temple-views" role="group" aria-label={base.presets.region}>
+                {views.map((id, i) => (
+                  <button key={id} aria-pressed={id === view} onClick={() => choose(id)}>
+                    {copy.views[i]}
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         )}
       </main>

@@ -198,20 +198,28 @@ test('walk the hall, offer incense, bow and restore the open plan', async ({ pag
   }
   await at(52_000);
   await expect(canvas).toHaveAttribute('data-incense', 'lit');
-  await page.clock.resume();
   expect(await pose()).toEqual(initial);
   await expect(button('Offer again')).toBeEnabled();
   if (touch) await button('Bow').tap();
   else await page.keyboard.press('b');
+  await page.clock.fastForward(60);
   await expect(canvas).toHaveAttribute('data-gesture', 'bow');
   await expect(button('Offer again')).toBeDisabled();
+  // Manual bows cap the step at 340 ms so a dropped frame cannot skip a bow.
+  for (let frame = 0; frame < 8; frame++) await page.clock.fastForward(300);
   await expect(canvas).toHaveAttribute('data-gesture', 'idle');
   expect(await pose()).toEqual(initial);
   await page.getByRole('combobox', { name: 'Go to', exact: true }).selectOption('hall');
+  await page.clock.fastForward(60);
   await expect(button('Go to altar')).toBeVisible();
   await expect(page).toHaveURL(/walk=hall/);
   const start = await pose();
-  const moved = () => expect.poll(async () => (await pose()).z).toBeLessThan(start.z - 0.15);
+  const moved = async () => {
+    // The first frame starts the motion clock and the next applies the held input.
+    await page.clock.fastForward(50);
+    await page.clock.fastForward(150);
+    expect((await pose()).z).toBeLessThan(start.z - 0.15);
+  };
   if (touch) {
     const box = (await button('Forward').boundingBox())!;
     const session = await page.context().newCDPSession(page);

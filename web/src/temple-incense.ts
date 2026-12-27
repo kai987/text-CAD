@@ -3,21 +3,46 @@ import {
   CylinderGeometry,
   DoubleSide,
   Group,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   LatheGeometry,
+  type PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   ShaderMaterial,
   SphereGeometry,
   TorusGeometry,
   Vector2,
   Vector3,
 } from 'three';
-import { burner } from './temple-path';
+import { burner } from './temple-path.ts';
+import { makeTowel } from './temple-towel.ts';
+import { makeOfferingHands } from './temple-hands.ts';
 
-export const placementDuration = 1.3;
-export const smokeDuration = 24;
+import {
+  approach,
+  burnStart,
+  dryAt,
+  takeAt,
+  ignition,
+  lampDown,
+  leaveBowl,
+  returnTime,
+  stroke,
+  flame,
+  insertions,
+  lastInsertion,
+  prayerMat,
+  ritualDuration,
+  ritualProps,
+} from './temple-ritual.ts';
+const burnDuration = 60;
+export const extinguishAt = (skippedAt?: number) => burnStart(skippedAt) + burnDuration;
+const handleLength = 0.12;
+const fuelLength = 0.336;
+const ease = MathUtils.smoothstep;
 
 // The original bronze bowl is part of the exported offering table. Add only
 // the ash, gilt trim, and the temporary offering, anchored to its existing rim.
@@ -58,7 +83,7 @@ export function makeIncense() {
   }
   const ash = new Mesh(new CircleGeometry(0.238, 48), new MeshStandardMaterial({ color: 0x928475 }));
   ash.rotation.x = -Math.PI / 2;
-  ash.position.y = -0.012;
+  ash.position.y = -0.004;
   trim.add(ash);
   for (const [r, y, tube] of [
     [0.245, 0, 0.012],
@@ -72,32 +97,56 @@ export function makeIncense() {
     trim.add(rim);
   }
   const bundle = new Group();
-  bundle.visible = false;
-  offering.add(bundle);
-  const handle = new Mesh(new CylinderGeometry(0.008, 0.008, 0.12, 10), new MeshStandardMaterial({ color: 0xb62b1b }));
-  const stick = new Mesh(new CylinderGeometry(0.009, 0.009, 0.336, 10), new MeshStandardMaterial({ color: 0xb37b3a }));
-  const ember = new Mesh(
-    new SphereGeometry(0.013, 10, 8),
-    new MeshBasicMaterial({ color: 0xff7f27, toneMapped: false }),
+  offering.visible = false;
+  const { group: hands, left, right } = makeOfferingHands();
+  const props = ritualProps();
+  const towel = makeTowel();
+  const carried = new Group();
+  const mat = prayerMat();
+  carried.visible = false;
+  carried.add(hands, props.basin, towel.mesh, props.lamp);
+  offering.add(bundle, carried, mat);
+  const handle = new Mesh(
+    new CylinderGeometry(0.0048, 0.0048, handleLength, 12),
+    new MeshStandardMaterial({ color: 0xb62b1b }),
   );
-  const wisps: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
-  const ends: Mesh[] = [];
-  const plane = new PlaneGeometry(0.72, 1.09);
-  // A camera-facing plume starts at each tip. Two travelling curls spread,
-  // fold back together and become more diffuse as the smoke rises.
-  for (const side of [-1, 0, 1]) {
+  const stick = new Mesh(
+    new CylinderGeometry(0.0054, 0.0054, fuelLength, 12),
+    new MeshStandardMaterial({ color: 0xb37b3a }),
+  );
+  const ember = new Mesh(
+    new SphereGeometry(0.0063, 12, 8),
+    new MeshBasicMaterial({ color: 0xffb238, toneMapped: false }),
+  );
+  const wispPlane = new PlaneGeometry(0.72, 1.09);
+  const haloPlane = new PlaneGeometry(0.075, 0.075);
+  const spacing = 0.03;
+  const contactGeometry = new CircleGeometry(0.007, 24);
+  const contactMaterial = new MeshBasicMaterial({
+    color: 0x39291f,
+    transparent: true,
+    opacity: 0.5,
+    depthWrite: false,
+  });
+  const rods = insertions.map(({ side, at }, index) => {
     const rod = new Group();
-    rod.position.x = 0.061 * side;
-    rod.rotation.z = -0.073 * side;
+    // Keep one physical size all the way from the bundle to the censer.
+    rod.scale.setScalar(0.55);
+    const contact = new Mesh(contactGeometry, contactMaterial);
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.set(side * spacing, ash.position.y + 0.0004, 0);
+    contact.visible = false;
+    offering.add(contact);
     const stem = handle.clone(),
       wood = stick.clone(),
       tip = ember.clone();
-    stem.position.y = 0.06;
-    wood.position.y = 0.288;
-    tip.position.y = 0.457;
+    stem.name = 'red_base';
+    wood.name = 'incense_coating';
+    tip.name = 'ember';
+    stem.position.y = handleLength / 2;
     // A soft ember halo, with a bright core in the actual stick geometry.
     const halo = new Mesh(
-      new PlaneGeometry(0.145, 0.145),
+      haloPlane,
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -106,24 +155,24 @@ export function makeIncense() {
         vertexShader: `varying vec2 st;
         void main(){
           st=uv-.5;
-          gl_Position = projectionMatrix * (modelViewMatrix*vec4(0.,0.,0.,1.)+vec4(position.xy,0.,0.));
+          gl_Position = projectionMatrix * (modelViewMatrix*vec4(0.,0.,0.,1.)+vec4(position.xy*length(modelMatrix[0].xyz),0.,0.));
         }`,
         fragmentShader: `varying vec2 st;
-        void main(){gl_FragColor=vec4(1.,.34,.03,.56*exp(-19.*dot(st,st)));}`,
+        void main(){gl_FragColor=vec4(1.,.28,.02,.5*exp(-21.*dot(st,st)));}`,
       }),
     );
+    tip.scale.y = 0.64;
     tip.add(halo);
     rod.add(stem, wood, tip);
-    ends.push(tip);
     bundle.add(rod);
     const smoke = new Mesh(
-      plane,
+      wispPlane,
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: DoubleSide,
         toneMapped: false,
-        uniforms: { age: { value: 0 }, seed: { value: side * 1.94 } },
+        uniforms: { age: { value: 0 }, opacity: { value: 0 }, seed: { value: side * 1.94 } },
         vertexShader: `
         varying vec2 tex;
         void main(){
@@ -132,7 +181,7 @@ export function makeIncense() {
         }`,
         fragmentShader: `
         varying vec2 tex;
-        uniform float age,seed;
+        uniform float age,seed,opacity;
         void main(){
           float h=tex.y, t=age*1.7;
           float d=h*9.-t;
@@ -142,46 +191,245 @@ export function makeIncense() {
           float w=x/width;
           float curl=(x+h*.052*sin(16.*h-t*1.6+seed))/(width*.7);
           float a=(.52*exp(-w*w)+.27*exp(-curl*curl))*(1.-smoothstep(.05,1.,h));
-          a*=smoothstep(0.,.035,h)*smoothstep(h*2.1,h*2.1+.6,age+.9)*(1.-smoothstep(19.,22.5,age));
+          a*=smoothstep(0.,.035,h)*smoothstep(h*2.1,h*2.1+.6,age+.9)*opacity;
           gl_FragColor=vec4(.89,.90,.91,a);
         }`,
       }),
     );
     smoke.visible = false;
     offering.add(smoke);
-    wisps.push(smoke);
-  }
+    smoke.name = 'smoke';
+    const spark = flame();
+    spark.visible = false;
+    offering.add(spark);
+    return { side, at, index, rod, wood, tip, smoke, spark, contact };
+  });
 
-  const near = new Vector3(),
-    angled = new Vector3();
-  function update(age: number, eye: Vector3, reduced: boolean) {
-    bundle.visible = age >= 0;
-    if (!bundle.visible) return;
-    const t = Math.min(1, age / placementDuration);
-    const progress = t * t * (3 - 2 * t);
-    // Lift from the visitor's side and plant the three sticks in the censer.
-    near.copy(eye).sub(vessel.position).multiplyScalar(0.63);
-    near.x += 0.18;
-    near.y = -0.32;
-    bundle.position.copy(near).multiplyScalar(1 - progress);
-    bundle.position.y += 0.46 * Math.sin(Math.PI * progress);
-    bundle.rotation.z = 0.23 * (1 - progress);
-    const burning = age < smokeDuration;
-    const remaining = Math.max(0, 1 - age / smokeDuration);
-    // Leave a short spent stick in the ash after the smoke dissipates.
-    bundle.scale.y = 0.42 + 0.58 * remaining;
-    ember.material.color.setRGB(1.9, 0.19 + 0.28 * remaining, 0.027);
-    for (const [i, fume] of wisps.entries()) {
-      ends[i].visible = burning;
-      fume.visible = !reduced && burning && t === 1;
-      if (!fume.visible) continue;
-      angled.copy(ends[i].position).applyMatrix4(ends[i].parent!.matrix);
-      fume.position.copy(angled).multiply(bundle.scale);
-      fume.position.y += 0.544;
-      fume.rotation.y = Math.atan2(eye.x - burner.x, eye.z - burner.z);
-      fume.material.uniforms.age.value = age - placementDuration;
+  const grip = new Vector3(),
+    aim = new Vector3(),
+    wrist = new Vector3();
+  const inverse = new Quaternion(),
+    upright = new Quaternion();
+  const tilt = new Quaternion(),
+    axis = new Vector3(0, 0, 1);
+
+  // Dimensions in eye space (metres). The stick lies between the opposing
+  // pads of the thumb and index finger, not on the wrist axis.
+  const pitch = 0.008;
+  const pad = 0.0046;
+  const pinchDepth = 0.00058;
+  // Leave room above the fingers as the lit bundle shortens in the hand.
+  const transferHeight = 0.137;
+  const handRotation = new Quaternion(),
+    turn = new Quaternion(),
+    up = new Vector3(0, 1, 0);
+  const flexion = new Quaternion(),
+    across = new Vector3(1, 0, 0);
+  const pressHeight = 0.105;
+  const seatedY = -0.024;
+
+  function wash(t: number) {
+    const up = ease(t, 0, 0.54) - ease(t, 1.55, 2.1);
+    const roll = ease(t, 0.04, 0.75) - ease(t, 1.44, 2.09);
+    const dip = ease(t, 0.49, 0.85) - ease(t, 1.34, 1.7);
+    const rinse = Math.sin((t - 0.45) * 10) * dip;
+    for (const hand of [left, right]) {
+      const side = hand === left ? -1 : 1;
+      hand.position.set(
+        side * (0.084 - 0.062 * roll),
+        0.009 + 0.019 * roll - 0.47 * (1 - up) - 0.037 * dip + side * 0.003 * rinse,
+        -0.352 - 0.063 * roll + side * 0.011 * rinse,
+      );
+      hand.rotation.set(-0.085 * roll, side * 0.07 * dip, 0);
+      hand.pose(0, roll, 0, 0);
     }
   }
-  bundle.updateMatrixWorld(true);
-  return { vessel, trim, offering, update };
+
+  function prepare(age: number, camera: PerspectiveCamera) {
+    carried.position.copy(camera.position).sub(vessel.position);
+    carried.quaternion.copy(camera.quaternion);
+    props.update(age);
+    if (age < dryAt) return wash(age);
+    if (age < takeAt) return towel.dry(age - dryAt, left, right);
+    const t = age - takeAt;
+    inverse.copy(camera.quaternion).invert();
+    const take = ease(t, 0, 1.02);
+    const light = ease(t, 1.26, 1.93) - ease(t, 2.34, 2.91);
+    const wave = ease(t, 2.45, 2.82) - ease(t, 3.14, 3.36);
+    const salute = ease(t, 3.29, 4.09) - ease(t, 4.94, 5.58);
+    const pass = ease(t, 5.1, 5.85);
+    const lower = ease(age, lastInsertion - 1.59, lastInsertion - 0.64);
+    grip.set(
+      -0.094 * light + 0.102 * pass,
+      -0.125 - 0.55 * (1 - take) + 0.141 * salute + 0.021 * wave * Math.sin((t - 2.48) * 17),
+      -0.49 - 0.032 * salute,
+    );
+    tilt.setFromAxisAngle(axis, -0.94 * light);
+
+    const leftClose = 1 - ease(t, 3.04, 3.58);
+    const exchange = ease(t, 5.14, 5.66);
+    const apart = 0.052 * Math.sin(Math.PI * exchange) + 0.003 * Math.sin(Math.PI * ease(t, 5.47, 5.87));
+    left.position
+      .set(-pitch + pad, -0.002, -pinchDepth)
+      .applyQuaternion(tilt)
+      .add(grip);
+    left.rotation.set(0, 0, -0.94 * light);
+    left.position.y += exchange * (transferHeight + 0.002);
+    left.position.x -= apart;
+    left.pose(leftClose + ease(t, 5.47, 5.87), 0, 0, 1);
+
+    // The lamp and its holding hand enter and leave as a unit.
+    right.rotation.set(0, 0, 0);
+    if (age < lampDown) {
+      right.position.copy(props.lamp.position);
+      right.position.y -= 0.133;
+      right.position.z -= 0.003;
+      right.position.x -= 0.0009;
+      right.pose(0.61, 0, 0, 1);
+    } else {
+      const lift = ease(t, 2.95, 3.47);
+      right.position.copy(grip);
+      right.position.x += pitch - pad + 0.131 * (1 - lift) + 0.085 * lower;
+      right.position.y += 0.002 - 0.62 * (1 - lift + lower);
+      right.position.z -= pinchDepth;
+      const letGo = ease(age, lastInsertion - 1.78, lastInsertion - 1.61);
+      right.pose(ease(t, 5.03, 5.48) * (1 - letGo), 0, letGo, 1 - letGo);
+    }
+  }
+
+  function carry(t: number, camera: PerspectiveCamera, rod: Group, index: number, side: number, at: number) {
+    const reach = ease(t, at - approach, at - stroke.press);
+    const press = ease(t, at - stroke.press, at);
+    const openAt = at + stroke.hold;
+    const open = ease(t, openAt, openAt + 0.2);
+    const withdraw = ease(t, openAt + 0.14, at + returnTime);
+    const offset = (index - 1) * pitch;
+    const returning = index < insertions.length - 1;
+
+    // One rigid path for the pinch and stick. First line up vertically,
+    // then push straight down. The closed hand holds the stem in the ash.
+    aim
+      .set(spacing * side, seatedY + pressHeight * (1 - press), 0)
+      .sub(carried.position)
+      .applyQuaternion(inverse);
+    wrist.set(offset, 0, 0).applyQuaternion(tilt).add(grip);
+    wrist.lerp(aim, reach);
+    wrist.x -= 0.055 * Math.sin(reach * Math.PI);
+    wrist.y += 0.065 * Math.sin(reach * Math.PI);
+    rod.position.copy(wrist).applyQuaternion(camera.quaternion).add(carried.position);
+    rod.quaternion.copy(camera.quaternion).multiply(tilt).slerp(upright, reach);
+
+    if (t < at - approach || t >= at + returnTime) return;
+    const relax = open - (returning ? ease(t, at + returnTime - 0.23, at + returnTime) : 0);
+    // Tip the palm forward around the thumb and index pads as the arm extends.
+    // The stick stays vertical during the press. Small offsets follow the
+    // rounded surfaces of the two pads as the contact point rolls across them.
+    const flex = ease(reach, 0.09, 1);
+    const fromRight = side === 1;
+    const roll = (fromRight ? 1.675 : -0.22) * reach;
+    turn.setFromAxisAngle(up, roll);
+    handRotation.copy(inverse).multiply(rod.quaternion).multiply(turn);
+    const angle = fromRight ? 0.62 * flex : flex;
+    flexion.setFromAxisAngle(fromRight ? axis : across, -angle);
+    left.quaternion.copy(handRotation).multiply(flexion).slerp(upright, withdraw);
+
+    const releaseArc = open * (1 - open);
+    if (fromRight) {
+      // Side grip. Roll around the index pad so the middle finger clears
+      // the centre ember, then draw the fingertips back before retreating.
+      const slide = angle * (0.031 - 0.0136 * angle);
+      const depth = angle * (0.004 + angle * (0.011 - 0.0054 * angle));
+      left.position.set(pad * Math.cos(angle) - slide, transferHeight + 0.014 * angle, -pinchDepth - depth);
+    } else {
+      // Forward grip. Piecewise contact offsets (metres) for the three
+      // surfaces of the bent index finger as the palm pitches forward.
+      const slide = Math.min(flex * 0.01075, 0.0023 + flex * 0.005, 0.00445 + flex * 0.0007, 0.005);
+      const depth = Math.max(flex * 0.00975, flex * 0.013 - 0.0013, flex * 0.0155 - 0.00255);
+      left.position.set(
+        pad + slide,
+        transferHeight + 0.004 * flex,
+        depth - pinchDepth * Math.cos(flex) + 0.012 * releaseArc,
+      );
+    }
+    left.position.x -= 0.046 * open;
+    left.position.applyQuaternion(handRotation).add(wrist);
+    if (fromRight) {
+      left.position.x += 0.034 * open;
+      left.position.addScaledVector(aim.set(-0.008, 0, 0.016).applyQuaternion(inverse), releaseArc);
+    }
+    aim.copy(grip);
+    aim.x += offset + pitch + pad;
+    aim.y += transferHeight;
+    aim.z -= pinchDepth;
+    if (!returning) {
+      aim.y -= 0.51;
+      aim.x -= 0.16;
+      aim.z += 0.17;
+    }
+    left.position.lerp(aim, withdraw);
+    left.position.x -= 0.105 * Math.sin(withdraw * Math.PI);
+    left.position.y += (returning ? 0.095 : 0.044) * Math.sin(withdraw * Math.PI);
+    left.position.z += (returning ? 0.035 : 0.052) * Math.sin(withdraw * Math.PI);
+
+    left.pose(1 - relax, 0, relax, 1 - relax);
+  }
+
+  function update(age: number, camera: PerspectiveCamera, reduced: boolean, skippedAt?: number) {
+    offering.visible = age >= 0;
+    const preparing = age >= 0 && age < ritualDuration && skippedAt === undefined;
+    carried.visible = hands.visible = preparing && age < leaveBowl;
+    bundle.visible = age >= takeAt;
+    towel.mesh.visible = carried.visible && age >= dryAt && age < takeAt;
+    if (!offering.visible) return false;
+    if (carried.visible) prepare(age, camera);
+    const start = burnStart(skippedAt);
+    const elapsed = Math.max(0, age - start);
+    const remaining = age >= start + burnDuration ? 0 : 1 - elapsed / burnDuration;
+    const length = fuelLength * remaining;
+    const burning = age >= start && remaining > 0;
+    const flameSize = ease(age, ignition, ignition + 0.27) - ease(age, ignition + 0.9, ignition + 1.26);
+    const smokeAge = elapsed - 1.16;
+    for (const { side, at, index, rod, wood, tip, smoke, spark, contact } of rods) {
+      const planted = age >= at;
+      if (carried.visible && bundle.visible && age < at + returnTime) carry(age, camera, rod, index, side, at);
+      else {
+        rod.position.set(spacing * side, seatedY, 0);
+        rod.quaternion.identity();
+      }
+      contact.visible = age >= at - stroke.press && rod.position.y < ash.position.y + 0.025;
+      if (contact.visible)
+        contact.scale.setScalar(0.35 + 0.65 * (1 - ease(rod.position.y, ash.position.y, ash.position.y + 0.025)));
+      wood.visible = length > 0;
+      wood.scale.y = remaining;
+      wood.position.y = handleLength + length / 2;
+      tip.position.y = handleLength + length;
+      tip.visible = burning;
+
+      spark.visible = !reduced && flameSize > 0;
+      smoke.visible = burning && !reduced && smokeAge >= 0;
+      if (!spark.visible && !smoke.visible) continue;
+      const end = aim.copy(tip.position).multiply(rod.scale).applyQuaternion(rod.quaternion).add(rod.position);
+      if (spark.visible) {
+        spark.position.copy(end);
+        spark.scale.setScalar(flameSize * (0.7 + 0.09 * Math.sin(age * 34 + side)));
+        spark.quaternion.copy(camera.quaternion);
+      }
+      if (!smoke.visible) continue;
+      const size = 0.55;
+      smoke.scale.setScalar(size);
+      smoke.position.copy(end);
+      smoke.position.y += (wispPlane.parameters.height * size) / 2;
+      smoke.rotation.y = Math.atan2(camera.position.x - burner.x, camera.position.z - burner.z);
+      smoke.material.uniforms.age.value = smokeAge;
+      smoke.material.uniforms.opacity.value =
+        (planted ? 1 : 0.54) * (1 - ease(elapsed, burnDuration - 0.8, burnDuration));
+    }
+    if (carried.visible) {
+      const lift = ease(age, 0, 0.62) - ease(age, 1.46, 2.08);
+      left.follow(lift);
+      right.follow(lift);
+    }
+    return burning && age >= ritualDuration;
+  }
+  return { vessel, trim, offering, mat, update };
 }

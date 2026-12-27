@@ -24,6 +24,7 @@ import {
   RingGeometry,
   Scene,
   ShaderMaterial,
+  SkinnedMesh,
   SphereGeometry,
   WebGLRenderer,
 } from 'three';
@@ -107,6 +108,7 @@ function disposeTree(root: Object3D) {
   root.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     if (o instanceof InstancedMesh) o.dispose();
+    if (o instanceof SkinnedMesh) o.skeleton.dispose();
     geometries.add(o.geometry);
     for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
       materials.add(mat);
@@ -340,7 +342,7 @@ export function createTempleViewer(
     canvas.dataset.renderState = 'idle';
     canvas.dataset.triangles = String(renderer.info.render.triangles);
     canvas.dataset.drawCalls = String(renderer.info.render.calls);
-    if (moving?.smokeOnly) smokeFrame = window.setTimeout(invalidate, 40);
+    if (moving?.redrawAfter) smokeFrame = window.setTimeout(invalidate, moving.redrawAfter);
     else if (moving?.animate) invalidate();
   }
   function invalidate() {

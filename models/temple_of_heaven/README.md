@@ -49,10 +49,17 @@ The STEP uses millimetres with +X east, +Y north and +Z up. It groups 502 solid 
 Choose **Walk through** to start at the offering table. Use the location menu to visit the terraces, south entrance or hall. To start outside and walk in, append `?model=temple-of-heaven&view=3d&walk=court` to the viewer URL. Other stops are `entrance`, `hall` and `altar`.
 
 - **WASD** moves. Drag or click the scene for mouse look. Arrow keys turn and tilt the camera. On a touchscreen, swipe to look and hold the directional buttons to move.
-- Face the central censer at the offering table and click it, choose **Offer incense** or press **I**. **F** returns you to the table. **Bow** or **B** lowers your view and brings it back. The viewer respects the device’s reduced-motion setting.
+- Face the central censer at the offering table and click it, choose **Offer incense** or press **I**. **F** returns you to the table.
+- The virtual sequence cleanses the hands, dries them with a folded towel, picks up three sticks, lights them at a lamp and gently waves out the flame. The view turns gently toward the censer and returns to the original angle after the bow. Both hands raise the incense to brow level. The view moves in as the left hand presses each stick straight down into the ash, centre first, then right and left as seen by the visitor. The fingers release only after the stick is seated. The visitor steps back, kneels once and bows three times on the cushion before standing. Each bow takes 4.6 seconds, including pauses at the bottom and between bows.
+- The sticks are spaced 30 mm apart. All three burn at the same rate for **60 seconds from simultaneous ignition** and go out together at the red bases. **Skip animation** places the sticks immediately and preserves elapsed burn time. If skipped before ignition, the full minute starts when the sticks appear in the censer. **Offer again** starts a fresh sequence.
+- **Bow** or **B** lowers your view and brings it back. With reduced motion enabled, the sticks appear directly in the bowl and burn for the same minute without animated smoke or camera movement.
 - Choose **Exit walk** to restore the previous camera and layers. If the mouse is captured, **Esc** releases it and a second **Esc** leaves the walk.
 
 The gestures are optional, illustrative interactions. They do not reconstruct a documented ceremony or imply permission to offer incense at the monument. The virtual incense is cleared when the walk ends and leaves the downloadable GLB, STEP and drawings unchanged.
+
+The viewer uses an articulated, mirrored hand adapted from the [WebXR input profiles](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets) under the [MIT license](../../web/public/licenses/webxr-hand.txt). The rig bends the thumb and finger joints independently. Each arm follows the grip using a two-segment inverse kinematics solve. The sleeve bends around the elbow, and the wrist skin blends into the palm as the grip turns. The viewer bundles the mesh locally. To regenerate the mesh, run `node web/scripts/prepare-temple-hand.mjs /path/to/right.glb` with `dist/profiles/generic-hand/right.glb` from `@webxr-input-profiles/assets@1.0.20`. The script verifies the source hash before welding seams and subdividing the mesh.
+
+From `web/`, run `node --test tests/temple-contact.test.mjs` to sample the animated meshes for contact with the bowl, lamp, sticks and opposite hand. The tests also check the towel, sleeves and wrist and finger motion in key poses. Water contact is intentional. The collision library runs only in tests.
 
 ## Regeneration
 

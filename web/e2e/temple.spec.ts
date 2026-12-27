@@ -196,34 +196,46 @@ test('walk the hall, offer incense, bow and restore the open plan', async ({ pag
     elapsed = ms;
     if (label) await expect(progress).toHaveText(label);
   };
-  await at(3_200, 'Dry hands with a towel');
+  await at(1_700, 'Cleanse hands');
+  await at(3_200, 'Rub palms together');
+  await at(6_500, 'Rinse hands');
+  await at(9_200, 'Dry hands with a towel');
   for (let i = 0; i < 3; i++) {
-    await at(13_100 + i * 4_000, `Bow with incense · ${i + 1} / 3`);
+    await at(19_100 + i * 4_000, `Bow with incense · ${i + 1} / 3`);
     const bowed = await pose();
     expect(bowed.tilt).toBeLessThan(-0.45);
-    await at(15_350 + i * 4_000);
+    await at(21_350 + i * 4_000);
     expect((await pose()).eye).toBeGreaterThan(bowed.eye + 0.1);
   }
-  await at(27_100, 'Left hand · Centre');
-  await at(29_400, 'Left hand · Right');
-  await at(32_000, 'Left hand · Left');
+  await at(33_100, 'Left hand · Centre');
+  await at(35_400, 'Left hand · Right');
+  await at(38_000, 'Left hand · Left');
   for (let i = 0; i < 3; i++) {
-    await at(37_600 + i * 4_600, `Three bows · ${i + 1} / 3`);
+    await at(43_600 + i * 4_600, `Three bows · ${i + 1} / 3`);
     expect((await pose()).tilt).toBeLessThan(-1);
   }
-  await at(52_000);
+  await at(58_000);
   await expect(canvas).toHaveAttribute('data-incense', 'lit');
   expect(await pose()).toEqual(initial);
   await expect(button('Offer again')).toBeEnabled();
   if (touch) await button('Bow').tap();
   else await page.keyboard.press('b');
-  await page.clock.fastForward(60);
+  await at(elapsed + 60);
   await expect(canvas).toHaveAttribute('data-gesture', 'bow');
   await expect(button('Offer again')).toBeDisabled();
   // Manual bows cap the step at 340 ms so a dropped frame cannot skip a bow.
-  for (let frame = 0; frame < 8; frame++) await page.clock.fastForward(300);
+  for (let frame = 0; frame < 8; frame++) await at(elapsed + 300);
   await expect(canvas).toHaveAttribute('data-gesture', 'idle');
   expect(await pose()).toEqual(initial);
+  // Ignition is at 14.02 s. Wake the renderer after the smoke timer
+  // fires to sample both sides of the 30-minute boundary.
+  await at(1_813_900);
+  await page.clock.runFor(20);
+  await expect(canvas).toHaveAttribute('data-incense', 'lit');
+  await page.clock.fastForward(200);
+  await page.clock.runFor(20);
+  await expect(canvas).toHaveAttribute('data-incense', 'resting');
+  await expect(button('Offer incense')).toBeEnabled();
   await page.getByRole('combobox', { name: 'Go to', exact: true }).selectOption('hall');
   await page.clock.fastForward(60);
   await expect(button('Go to altar')).toBeVisible();

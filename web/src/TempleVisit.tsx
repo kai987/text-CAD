@@ -9,6 +9,8 @@ export const visitCopy = {
     skip: 'Skip animation',
     stages: {
       wash: 'Cleanse hands',
+      rub: 'Rub palms together',
+      rinse: 'Rinse hands',
       dry: 'Dry hands with a towel',
       take: 'Take three sticks',
       light: 'Light and gently wave',
@@ -40,7 +42,9 @@ export const visitCopy = {
   zh: {
     skip: '跳过动画',
     stages: {
-      wash: '净手',
+      wash: '净手 · 双手入水',
+      rub: '净手 · 交替揉洗',
+      rinse: '净手 · 清水冲洗',
       dry: '用毛巾擦手',
       take: '请香三支',
       light: '点香 · 轻晃熄火',
@@ -73,6 +77,8 @@ export const visitCopy = {
     skip: '動作をスキップ',
     stages: {
       wash: '手を清める',
+      rub: '両手をこすり洗いする',
+      rinse: '手をすすぐ',
       dry: '手ぬぐいで手を拭く',
       take: '線香を三本取る',
       light: '火をつけて静かに振る',

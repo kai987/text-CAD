@@ -4,6 +4,8 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { makeIncense, extinguishAt } from '../src/temple-incense.ts';
 import {
   insertions,
+  approach,
+  returnTime,
   dryAt,
   takeAt,
   lampDown,
@@ -182,6 +184,55 @@ test('both hands alternate on the towel, then lower it before picking up the inc
   assert.ok(!hands.visible && !towel.visible);
 });
 
+test('both hands lose their wet sheen progressively as the cloth absorbs water', () => {
+  const { frame, hands } = atTable();
+  const skin = hands.children.map((arm) => arm.children.find((m) => m.isSkinnedMesh).material);
+  const sheen = (t) => {
+    frame(t);
+    assert.equal(skin[0].roughness, skin[1].roughness);
+    return skin[0].roughness;
+  };
+  const dry = sheen(0),
+    wet = sheen(dryAt),
+    wiping = sheen((dryAt + takeAt) / 2);
+  assert.ok(wet < wiping && wiping < dry);
+  close(sheen(takeAt), dry);
+  close(sheen(dryAt), wet);
+});
+
+test('each stick approaches without backtracking and the second handoff has no lateral flick', () => {
+  const { frame, hands, bases, camera } = atTable();
+  const hand = hands.children[0].children.find((m) => m.isSkinnedMesh);
+  const world = (o) => o.getWorldPosition(new Vector3());
+  const pad = (name) => world(hand.skeleton.getBoneByName(name));
+  const second = insertions[1].at;
+  for (const [i, { at }] of insertions.entries()) {
+    let previous = Infinity;
+    for (let n = 0; n <= 60; n++) {
+      frame(at - approach + (stroke.reach * n) / 60);
+      const x = world(bases[i].parent).x;
+      assert.ok(x <= previous + 1e-7, `stick ${i + 1} changed direction`);
+      previous = x;
+    }
+  }
+  for (const [start, end, direction] of [
+    [second - approach, second - stroke.press, -1],
+    [second + stroke.hold, second + returnTime, 1],
+  ]) {
+    let previous;
+    for (let n = 0; n <= 90; n++) {
+      frame(start + ((end - start) * n) / 90);
+      const pinch = pad('thumb-tip').lerp(pad('index-tip'), 0.5);
+      const x = [pinch.x, pinch.project(camera).x, world(hand).project(camera).x];
+      if (previous) {
+        for (const [i, value] of x.entries())
+          assert.ok(direction * (value - previous[i]) >= -1e-6, `reversal on track ${i} at sample ${n}`);
+      }
+      previous = x;
+    }
+  }
+});
+
 test('the left hand plants the centre, right and left sticks upright, 30 mm apart', () => {
   const { frame, bases, hands } = atTable();
   assert.equal(bases.length, 3);
@@ -200,18 +251,18 @@ test('the left hand plants the centre, right and left sticks upright, 30 mm apar
       close(rod.position.y, -0.024);
       close(rod.position.z, 0);
       close(rod.rotation.z, 0);
-      close(rod.scale.y, 0.55);
+      close(rod.scale.y, 1);
     }
   }
   frame(leaveBowl);
   assert.ok(!hands.visible);
 });
 
-test('one ignition burns all three sticks evenly in 60 seconds, stopping at the red bases', () => {
+test('one ignition burns all three sticks evenly in 30 minutes, stopping at the red bases', () => {
   const { frame, bases, sticks, tips, smoke } = atTable();
   frame(ignition - 0.01);
   assert.ok(tips.every((tip) => !tip.visible));
-  close(extinguishAt(), ignition + 60);
+  close(extinguishAt(), ignition + 1800);
   const anchored = [];
   for (const age of [
     ignition,
@@ -221,13 +272,14 @@ test('one ignition burns all three sticks evenly in 60 seconds, stopping at the 
     saluteEnd,
     ...insertions.map((x) => x.at),
     firstBow,
-    ignition + 30,
-    ritualDuration,
-    ignition + 59.99,
     ignition + 60,
-    ignition + 85,
+    ignition + 900,
+    ritualDuration,
+    ignition + 1799.99,
+    ignition + 1800,
+    ignition + 1805,
   ]) {
-    const lit = age < ignition + 60;
+    const lit = age < ignition + 1800;
     assert.equal(frame(age), lit && age >= ritualDuration);
     for (const [i, stick] of sticks.entries()) {
       const base = bases[i],
@@ -244,7 +296,11 @@ test('one ignition burns all three sticks evenly in 60 seconds, stopping at the 
       assert.equal(plume.visible, lit && age >= ignition + 1.16);
       const boundary = base.position.y + base.geometry.parameters.height / 2;
       const length = stick.geometry.parameters.height * stick.scale.y;
-      close(length, 0.336 * Math.max(0, 1 - (age - ignition) / 60));
+      close(length, 0.144 * Math.max(0, 1 - (age - ignition) / 1800));
+      if (age === ignition) {
+        const foot = base.localToWorld(new Vector3(0, -base.geometry.parameters.height / 2, 0));
+        close(foot.distanceTo(tip.getWorldPosition(new Vector3())), 0.21);
+      }
       close(stick.position.y - length / 2, boundary);
       close(tip.position.y, boundary + length);
       if (age >= insertions[2].at)
@@ -264,7 +320,7 @@ test('skipping before or after ignition preserves the same burn time on all thre
   for (const skip of [dryAt + 1, ignition + 1, saluteAt + 2, insertions[0].at + 1, firstBow + 5]) {
     frame(skip);
     const before = sticks.map((stick) => stick.scale.y);
-    const end = ritualDuration + 60 - Math.max(0, skip - ignition);
+    const end = ritualDuration + 1800 - Math.max(0, skip - ignition);
     close(extinguishAt(skip), end);
     assert.equal(frame(ritualDuration, false, skip), true);
     for (const [i, stick] of sticks.entries()) close(stick.scale.y, before[i]);
@@ -275,13 +331,13 @@ test('skipping before or after ignition preserves the same burn time on all thre
   }
 });
 
-test('reduced motion omits hands and smoke and still allows 60 seconds of burning', () => {
+test('reduced motion omits hands and smoke and still allows 30 minutes of burning', () => {
   const { frame, hands, smoke, sticks, tips } = atTable();
-  assert.equal(frame(ritualDuration + 30, true, 0), true);
+  assert.equal(frame(ritualDuration + 900, true, 0), true);
   assert.ok(!hands.visible && smoke.every((p) => !p.visible));
   for (const stick of sticks) close(stick.scale.y, 0.5);
   assert.ok(tips.every((t) => t.visible));
-  assert.equal(frame(ritualDuration + 60, true, 0), false);
+  assert.equal(frame(ritualDuration + 1800, true, 0), false);
   assert.ok(sticks.every((s) => !s.visible) && tips.every((t) => !t.visible));
 });
 
@@ -386,7 +442,7 @@ test('all three strokes keep the left pinch locked to a vertical stick until it 
       for (const [j, pad] of pads.entries()) close(world(pad).sub(now).distanceTo(relative[j]), 0);
     }
     const seated = world(rod);
-    close(start.y - seated.y, 0.105);
+    close(start.y - seated.y, i === 1 ? 0.024 : 0.105);
     assert.ok(seated.y < burner.y - 0.004);
     frame(at + stroke.hold);
     for (const [j, pad] of pads.entries()) close(world(pad).sub(seated).distanceTo(relative[j]), 0);

@@ -1,5 +1,5 @@
 import {
-  CircleGeometry,
+  RingGeometry,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -20,6 +20,8 @@ import { burner } from './temple-path.ts';
 // left and right when facing the tablet from the south.
 export const stages = [
   'wash',
+  'rub',
+  'rinse',
   'dry',
   'take',
   'light',
@@ -31,7 +33,7 @@ export const stages = [
   'kneel',
 ] as const;
 export type Stage = (typeof stages)[number];
-export const dryAt = 2.1;
+export const dryAt = 8.1;
 export const dryDuration = 4;
 export const takeAt = dryAt + dryDuration;
 export const ignition = takeAt + 1.92;
@@ -61,6 +63,19 @@ const rise = firstBow + bowCount * bowInterval;
 export const ritualDuration = rise + 1.8;
 const ease = MathUtils.smoothstep;
 
+// The basin, water and hands share this motion even when a frame is skipped.
+export function washing(t: number) {
+  const lift = ease(t, 0, 0.72) - ease(t, dryAt - 0.76, dryAt);
+  const wet = ease(t, 0.76, 1.62);
+  const dip = wet - ease(t, 6.6, 7.32);
+  const together = ease(t, 1.92, 2.82) - ease(t, 5.64, 6.46);
+  const phase = (t - 2.82) * Math.PI * 2.5;
+  const rub = ease(t, 2.64, 3.03) - ease(t, 5.4, 5.78);
+  const slide = rub * Math.sin(phase);
+  const sway = rub * Math.cos(phase);
+  return { lift, wet, dip, together, slide, sway };
+}
+
 // One clock starts when all three tips catch. Skipping moves the animation
 // playhead to its end, preserving real burn time since ignition.
 export function burnStart(skippedAt?: number) {
@@ -69,7 +84,9 @@ export function burnStart(skippedAt?: number) {
 
 export function stageAt(t: number): Stage | null {
   if (t < 0 || t >= ritualDuration) return null;
-  if (t < dryAt) return 'wash';
+  if (t < 2.1) return 'wash';
+  if (t < 5.85) return 'rub';
+  if (t < dryAt) return 'rinse';
   if (t < takeAt) return 'dry';
   if (t < takeAt + 1.2) return 'take';
   if (t < takeAt + 3.3) return 'light';
@@ -156,42 +173,89 @@ export function ritualProps() {
   basin.add(
     turned(
       [
-        [0, -0.085],
-        [0.08, -0.085],
-        [0.08, -0.073],
-        [0.124, -0.052],
-        [0.149, -0.027],
-        [0.158, 0],
-        [0.151, 0],
-        [0.133, -0.027],
-        [0.11, -0.05],
-        [0, -0.063],
+        [0, -0.122],
+        [0.104, -0.122],
+        [0.108, -0.108],
+        [0.157, -0.087],
+        [0.189, -0.061],
+        [0.214, -0.024],
+        [0.222, -0.005],
+        [0.222, 0],
+        [0.214, 0],
+        [0.194, -0.04],
+        [0.171, -0.069],
+        [0.139, -0.087],
+        [0.096, -0.098],
+        [0, -0.104],
       ],
-      0x65b5b6,
+      0x438c94,
     ),
-    rim(0.155),
+    rim(0.218),
   );
+  const stripe = rim(0.211);
+  stripe.position.y = -0.028;
+  basin.add(stripe);
+  // Submerge the thin inner glaze line when the hands displace the water.
+  const waterline = rim(0.204);
+  waterline.position.y = -0.019;
+  waterline.scale.set(1, 1, 0.42);
+  basin.add(waterline);
   const water = new Mesh(
-    new CircleGeometry(0.146, 64),
+    new RingGeometry(0, 0.214, 80, 28),
     new MeshStandardMaterial({
-      color: 0x62c1cb,
+      color: 0x6ac9db,
       transparent: true,
-      opacity: 0.72,
-      roughness: 0.14,
-      metalness: 0.18,
+      opacity: 0.43,
+      roughness: 0.19,
+      metalness: 0.1,
       depthWrite: false,
     }),
   );
+  water.name = 'basin_water';
   water.rotation.x = -Math.PI / 2;
-  water.position.y = -0.007;
+  // Broad sky reflection and narrow highlights break up as normals tilt.
+  water.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+        vec3 ray = reflect(-normalize(vViewPosition), normal);
+        float sky = max(0., dot(ray, normalize(vec3(-.32, .84, .52))));
+        float shine = max(0., dot(ray, normalize(vec3(.38, .8, .54))));
+        outgoingLight += vec3(.72,.94,1.) * (.28 * pow(sky, 24.) + 1.75 * pow(sky, 210.) + .88 * pow(shine, 145.));
+        #include <opaque_fragment>
+      `,
+    );
+  };
   basin.add(water);
-  const ripples = Array.from({ length: 4 }, (_, i) => {
+  const points = water.geometry.attributes.position;
+  // Two moving wave sources follow the fingers. Taper the waves to zero
+  // at the ceramic wall so the water line meets the curved inside surface.
+  function displace(age: number, motion: ReturnType<typeof washing>) {
+    const { dip, together, slide, sway } = motion;
+    const depth = 0.024 - dip * (0.011 - 0.004 * together + 0.001 * sway);
+    water.position.y = -depth;
+    const radius = 0.214 - depth * 0.5;
+    water.scale.set(radius / 0.214, radius / 0.214, 1);
+    const contact = 0.086 - together * 0.055;
+    const strength = dip * (0.0012 + 0.0013 * Math.abs(sway)) + 0.002 * Math.sin(dip * Math.PI);
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i),
+        y = points.getY(i);
+      const edge = 1 - ease(Math.hypot(x, y), 0.15, 0.214);
+      const left = Math.hypot(x + contact, y - 0.028 * slide);
+      const right = Math.hypot(x - contact, y + 0.028 * slide);
+      const wave = Math.sin(left * 148 - age * 11) + Math.sin(right * 138 - age * 10);
+      points.setZ(i, strength * edge * wave * 0.5);
+    }
+    points.needsUpdate = true;
+    water.geometry.computeVertexNormals();
+  }
+  const ripples = Array.from({ length: 6 }, (_, i) => {
     const wave = new Mesh(
-      new TorusGeometry(0.085, 0.0012, 6, 48),
-      new MeshBasicMaterial({ color: 0xc3fcff, transparent: true, depthWrite: false }),
+      new TorusGeometry(0.09, 0.0008, 5, 64),
+      new MeshBasicMaterial({ color: 0xd7ffff, transparent: true, depthWrite: false }),
     );
     wave.rotation.x = -Math.PI / 2;
-    wave.position.set(i % 2 ? -0.038 : 0.038, -0.005, 0);
     wave.renderOrder = 1;
     basin.add(wave);
     return wave;
@@ -223,15 +287,22 @@ export function ritualProps() {
   lamp.add(candle, wick, fire);
 
   function update(age: number) {
-    basin.visible = age >= 0 && age < 2.07;
+    basin.visible = age >= 0 && age < dryAt;
     lamp.visible = age >= takeAt && age < lampDown;
     if (basin.visible) {
-      basin.position.set(0, -0.129 - 0.56 * (1 - ease(age, 0, 0.47) + ease(age, 1.6, 2.07)), -0.551);
+      const motion = washing(age);
+      const { lift, dip, together, slide } = motion;
+      basin.position.set(0, -0.022 - 0.76 * (1 - lift), -0.53);
+      basin.rotation.x = 1.04;
+      displace(age, motion);
       ripples.forEach((wave, i) => {
-        const phase = (age * 1.45 + i * 0.25) % 1;
-        wave.scale.setScalar(0.14 + phase);
-        wave.material.opacity = (1 - phase) * 0.7 * ease(age, 0.52, 0.75);
+        const phase = (age * 1.08 + i / 6) % 1;
+        const side = i % 2 ? -1 : 1;
+        wave.position.set(side * (0.084 - 0.056 * together), water.position.y + 0.001, side * 0.027 * slide);
+        wave.scale.setScalar(0.12 + phase * (1 + 0.52 * together));
+        wave.material.opacity = Math.sin(phase * Math.PI) * 0.46 * dip;
       });
+      return motion;
     }
     if (lamp.visible) {
       const t = age - takeAt;
@@ -294,6 +365,11 @@ export function standingBend(t: number) {
 // motion so the renderer can invalidate its cached background.
 const closeEye = new Vector3(0, burner.y + 0.615, burner.z + 0.65);
 export function frameOffering(camera: PerspectiveCamera, t: number) {
+  if (t >= 0 && t < dryAt) {
+    const down = ease(t, 0, 1.15) - ease(t, dryAt - 0.96, dryAt);
+    camera.rotation.x = MathUtils.lerp(camera.rotation.x, -1.04, down);
+    return down;
+  }
   const bend = standingBend(t);
   if (bend) {
     // Pivot the eyes around the waist, without changing the walking pose.

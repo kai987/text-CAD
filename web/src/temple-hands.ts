@@ -221,7 +221,6 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
   hand.bind(new Skeleton(bones));
   hand.frustumCulled = false;
   const rest = new Quaternion().setFromEuler(new Euler(-0.1, -0.52, 0.14, 'YXZ'));
-  const washing = new Quaternion().setFromEuler(new Euler(-1.52, 0.02, 1.39, 'ZXY'));
   const direction = new Vector3(),
     bend = new Quaternion(),
     chain = new Quaternion();
@@ -239,14 +238,9 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
       return { bone: bones[i], rotation };
     });
   });
-  function pose(pinch: number, dip: number, release: number, hold: number, salute = 0) {
+  function pose(pinch: number, release: number, hold: number, salute = 0) {
     hand.position.set(57, -95, 12);
     hand.quaternion.copy(rest);
-    if (dip) {
-      hand.position.y += 33 * dip;
-      hand.position.z += 25 * dip;
-      hand.quaternion.slerp(washing, dip);
-    }
     // Flex the three joints independently. The outer fingers fold in
     // first. The index pad and thumb remain on opposite sides of the stick.
     for (let j = 0; j < 4; j++) {
@@ -255,12 +249,12 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
       // The outer fingers lead by a few frames as the grip closes.
       const curl = pinch + (j - 1) * 0.11 * pinch * (1 - pinch);
       const close = curl * (j === 0 ? 0.4 : j === 1 ? 0.51 : 0.64);
-      const flex = arch + close + (0.24 + 0.035 * j) * dip - 0.042 * release;
+      const flex = arch + close - 0.042 * release;
       const knuckle = bones[i],
         middle = bones[i + 1],
         end = bones[i + 2];
       knuckle.rotation.set(
-        (-0.065 - 0.025 * j) * pinch + 0.055 * j * hold - 0.1 * dip,
+        (-0.065 - 0.025 * j) * pinch + 0.055 * j * hold,
         0,
         flex * 0.59 + (j === 0 ? 0.095 : 0) * hold * (1 - pinch),
         'ZXY',
@@ -286,7 +280,23 @@ function rig(geometry: BufferGeometry, material: MeshStandardMaterial) {
       for (const { bone, rotation } of saluteJoints) bone.quaternion.slerp(rotation, salute);
     }
   }
-  return { hand, pose, wrist };
+  // Place the palm about the wrist rather than the incense pinch. Fingers
+  // point forwards, with the thumb alongside the index as the palms meet.
+  function wash(together: number, stroke: number) {
+    hand.position.set(0, 0, 0);
+    hand.rotation.set(-Math.PI / 2, 0, 0);
+    bones[1].rotation.set(-0.15, 0.52 + 0.1 * together, -0.12);
+    bones[2].rotation.set(0, 0, 0.075);
+    bones[3].rotation.set(0, 0, 0.11);
+    for (let j = 0; j < 4; j++) {
+      const i = 6 + 5 * j;
+      const bend = (1 - together) * (0.12 + 0.025 * j) + 0.012 * stroke;
+      bones[i].rotation.set(0.045 * (j - 1), 0, bend * 0.38 - 0.052);
+      bones[i + 1].rotation.set(0, 0, bend);
+      bones[i + 2].rotation.set(0, 0, bend * 0.6);
+    }
+  }
+  return { hand, pose, wash, wrist };
 }
 
 export function makeOfferingHands() {
@@ -297,13 +307,16 @@ export function makeOfferingHands() {
   const material = skinMaterial();
   const [left, right] = [-1, 1].map((side) => {
     const arm = new Group();
-    const { hand, pose, wrist } = rig(geometry, material);
+    const { hand, pose, wash, wrist } = rig(geometry, material);
     arm.name = side < 0 ? 'left_hand' : 'right_hand';
     arm.scale.set(0.001 * side, 0.001, 0.001);
     const sleeve = makeSleeve(arm, hand, wrist, cloth);
     arm.add(hand, sleeve.mesh);
     group.add(arm);
-    return Object.assign(arm, { pose, follow: sleeve.solve });
+    return Object.assign(arm, { pose, wash, follow: sleeve.solve });
   });
-  return { group, left, right };
+  function setWet(amount: number) {
+    material.roughness = 0.62 - 0.34 * amount;
+  }
+  return { group, left, right, setWet };
 }

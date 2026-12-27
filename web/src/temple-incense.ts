@@ -41,11 +41,13 @@ import {
   prayerMat,
   ritualDuration,
   ritualProps,
+  washing,
 } from './temple-ritual.ts';
-const burnDuration = 60;
+export const burnDuration = 30 * 60;
 export const extinguishAt = (skippedAt?: number) => burnStart(skippedAt) + burnDuration;
-const handleLength = 0.12;
-const fuelLength = 0.336;
+// Geometry and hand paths use metres. The 21 cm includes the unburnt red foot.
+const handleLength = 0.066;
+const fuelLength = 0.21 - handleLength;
 const ease = MathUtils.smoothstep;
 
 // The original bronze bowl is part of the exported offering table. Add only
@@ -102,7 +104,7 @@ export function makeIncense() {
   }
   const bundle = new Group();
   offering.visible = false;
-  const { group: hands, left, right } = makeOfferingHands();
+  const { group: hands, left, right, setWet } = makeOfferingHands();
   const props = ritualProps();
   const towel = makeTowel();
   const carried = new Group();
@@ -111,19 +113,19 @@ export function makeIncense() {
   carried.add(hands, props.basin, towel.mesh, props.lamp);
   offering.add(bundle, carried, mat);
   const handle = new Mesh(
-    new CylinderGeometry(0.0048, 0.0048, handleLength, 12),
+    new CylinderGeometry(0.00264, 0.00264, handleLength, 12),
     new MeshStandardMaterial({ color: 0xb62b1b }),
   );
   const stick = new Mesh(
-    new CylinderGeometry(0.0054, 0.0054, fuelLength, 12),
+    new CylinderGeometry(0.00297, 0.00297, fuelLength, 12),
     new MeshStandardMaterial({ color: 0xb37b3a }),
   );
   const ember = new Mesh(
-    new SphereGeometry(0.0063, 12, 8),
+    new SphereGeometry(0.00346, 12, 8),
     new MeshBasicMaterial({ color: 0xffb238, toneMapped: false }),
   );
   const wispPlane = new PlaneGeometry(0.72, 1.09);
-  const haloPlane = new PlaneGeometry(0.075, 0.075);
+  const haloPlane = new PlaneGeometry(0.041, 0.041);
   const spacing = 0.03;
   const contactGeometry = new CircleGeometry(0.007, 24);
   const contactMaterial = new MeshBasicMaterial({
@@ -134,8 +136,6 @@ export function makeIncense() {
   });
   const rods = insertions.map(({ side, at }, index) => {
     const rod = new Group();
-    // Keep one physical size all the way from the bundle to the censer.
-    rod.scale.setScalar(0.55);
     const contact = new Mesh(contactGeometry, contactMaterial);
     contact.rotation.x = -Math.PI / 2;
     contact.position.set(side * spacing, ash.position.y + 0.0004, 0);
@@ -224,6 +224,8 @@ export function makeIncense() {
   const pinchDepth = 0.00058;
   // Leave room above the fingers as the lit bundle shortens in the hand.
   const transferHeight = 0.118;
+  const handoffX = 0.102;
+  const secondPickup = insertions[1].at - approach;
   const handRotation = new Quaternion(),
     turn = new Quaternion(),
     up = new Vector3(0, 1, 0);
@@ -232,32 +234,46 @@ export function makeIncense() {
   // The two hands share this frame, so the stems cannot slide under the
   // fingertips as the eye pitches forward. Fan only after the grip closes.
   let fan = 0;
-  const pressHeight = 0.105;
   const seatedY = -0.024;
 
-  function wash(t: number) {
-    const up = ease(t, 0, 0.54) - ease(t, 1.55, 2.1);
-    const roll = ease(t, 0.04, 0.75) - ease(t, 1.44, 2.09);
-    const dip = ease(t, 0.49, 0.85) - ease(t, 1.34, 1.7);
-    const rinse = Math.sin((t - 0.45) * 10) * dip;
+  function wash({ lift, dip, together, slide, sway }: ReturnType<typeof washing>) {
+    const { basin } = props;
     for (const hand of [left, right]) {
       const side = hand === left ? -1 : 1;
+      // The palms slide in opposite directions along a common tilted plane.
+      // Follow the taper of the fingers as the contact moves off the palm.
+      const travel = side * slide;
+      hand.wash(together, travel);
       hand.position.set(
-        side * (0.084 - 0.062 * roll),
-        0.009 + 0.019 * roll - 0.47 * (1 - up) - 0.037 * dip + side * 0.003 * rinse,
-        -0.352 - 0.063 * roll + side * 0.011 * rinse,
+        side * (0.11 - 0.0561 * together + 0.012 * Math.sin(Math.PI * together) - 0.0037 * slide * slide),
+        0.145 - 0.127 * dip + 0.033 * together + 0.012 * travel,
+        0.055 + 0.15 * (1 - lift) + 0.026 * travel,
       );
-      hand.rotation.set(-0.085 * roll, side * 0.07 * dip, 0);
-      hand.pose(0, roll, 0, 0);
+      hand.position.applyQuaternion(basin.quaternion).add(basin.position);
+      hand.rotation.set(
+        -0.19 - 0.228 * dip + 0.025 * side * sway,
+        side * (0.19 + 0.063 * together),
+        side * 1.42 * (1 - together),
+        'YXZ',
+      );
+      hand.quaternion.premultiply(basin.quaternion);
     }
   }
 
   function prepare(age: number, camera: PerspectiveCamera) {
     carried.position.copy(camera.position).sub(vessel.position);
     carried.quaternion.copy(camera.quaternion);
-    props.update(age);
-    if (age < dryAt) return wash(age);
-    if (age < takeAt) return towel.dry(age - dryAt, left, right);
+    const rinse = props.update(age);
+    if (rinse) {
+      setWet(rinse.wet);
+      wash(rinse);
+      return rinse.lift;
+    }
+    if (age < takeAt) {
+      setWet(1 - towel.dry(age - dryAt, left, right));
+      return;
+    }
+    setWet(0);
     const t = age - takeAt;
     inverse.copy(camera.quaternion).invert();
     fan = ease(age, lampDown + 1.54, saluteAt) - ease(age, saluteEnd, saluteEnd + 0.5);
@@ -268,9 +284,16 @@ export function makeIncense() {
     const bend = standingBend(age);
     const after = age - passAt;
     const pass = ease(after, 0.07, 0.82);
+    // Move the spare stick out of the left hand's path after the handoff.
+    const reposition = ease(age, secondPickup, secondPickup + 0.36);
     grip.set(
-      -0.094 * light + 0.102 * pass,
-      -0.125 - 0.55 * (1 - take) + 0.046 * salute - 0.043 * bend + 0.021 * wave * Math.sin((t - 2.48) * 17),
+      -0.061 * light + handoffX * pass + 0.036 * reposition,
+      -0.125 +
+        0.021 * light -
+        0.55 * (1 - take) +
+        0.046 * salute -
+        0.043 * bend +
+        0.021 * wave * Math.sin((t - 2.48) * 17),
       -0.49 + (0.096 + 0.04 * ease(camera.aspect, 0.8, 1.4)) * salute - 0.018 * bend,
     );
     tilt.setFromAxisAngle(axis, -0.94 * light);
@@ -280,13 +303,13 @@ export function makeIncense() {
         .applyQuaternion(tilt)
         .add(grip);
       left.quaternion.copy(tilt);
-      left.pose(1, 0, 0, 1);
+      left.pose(1, 0, 1);
       right.rotation.set(0, 0, 0);
       right.position.copy(props.lamp.position);
       right.position.y -= 0.133;
       right.position.z -= 0.003;
       right.position.x -= 0.0009;
-      right.pose(0.61, 0, 0, 1);
+      right.pose(0.61, 0, 1);
       return;
     }
 
@@ -307,7 +330,7 @@ export function makeIncense() {
       .applyQuaternion(tilt)
       .add(grip);
     left.quaternion.copy(tilt);
-    left.pose(1, 0, 0, 1, turnLeft);
+    left.pose(1, 0, 1, turnLeft);
 
     // Clear the last stick with the index pad before dropping the wrist.
     const release = age - (lastInsertion - approach);
@@ -321,15 +344,19 @@ export function makeIncense() {
       .applyQuaternion(tilt)
       .add(grip);
     right.quaternion.copy(tilt);
-    right.pose(1, 0, 0, 1, 1 - ease(release, 0.18, 1.35));
+    right.pose(1, 0, 1, 1 - ease(release, 0.18, 1.35));
   }
 
   function carry(t: number, camera: PerspectiveCamera, rod: Group, index: number, side: number, at: number) {
+    // For the far side, lower the grip outside the centre ember first.
+    // The final straight stroke begins 4 mm above the ash and seats 20 mm.
+    const fromRight = side === 1;
+    const pressHeight = fromRight ? 0.024 : 0.105;
     const reach = ease(t, at - approach, at - stroke.press);
     const press = ease(t, at - stroke.press, at);
     const openAt = at + stroke.hold;
     const open = ease(t, openAt, openAt + 0.2);
-    const withdraw = ease(t, openAt + 0.14, at + returnTime);
+    const withdraw = ease(t, openAt + (fromRight ? 0.14 : 0.08), at + returnTime);
     // Spread the tips slightly above a close grip at the red bases.
     const offset = (index - 1) * (pitch - 0.0022 * fan);
     const returning = index < insertions.length - 1;
@@ -341,9 +368,25 @@ export function makeIncense() {
       .sub(carried.position)
       .applyQuaternion(inverse);
     wrist.set(offset, 0, 0).applyQuaternion(tilt).add(grip);
+    // Separate lateral progress from lift. Stay on the outside of each
+    // planted ember, with no change of lateral direction on the way in.
+    const startX = wrist.x;
     wrist.lerp(aim, reach);
-    wrist.x -= 0.055 * Math.sin(reach * Math.PI);
-    wrist.y += 0.065 * Math.sin(reach * Math.PI);
+    const arc = Math.sin(reach * Math.PI);
+    const detour = fromRight ? ease(reach, 0.12, 0.57) : 0;
+    if (fromRight) {
+      // The right hand continues moving with the spare after pickup.
+      if (reach > 0) wrist.x = MathUtils.lerp(handoffX, aim.x, reach ** 3.15);
+      wrist.y -= 0.009 * arc;
+      wrist.addScaledVector(aim.set(0, 0, 1).applyQuaternion(inverse), 0.03 * detour * arc);
+    } else if (side === -1) {
+      wrist.x = MathUtils.lerp(aim.x, startX, (1 - reach) ** 1.72);
+      wrist.y += 0.085 * arc;
+      wrist.addScaledVector(aim.set(0, 0, 1).applyQuaternion(inverse), -0.035 * arc);
+    } else {
+      wrist.x -= 0.018 * arc;
+      wrist.y += 0.052 * arc;
+    }
     rod.position.copy(wrist).applyQuaternion(camera.quaternion).add(carried.position);
     rod.quaternion.copy(camera.quaternion).multiply(tilt).slerp(upright, reach);
 
@@ -354,7 +397,6 @@ export function makeIncense() {
     // The stick stays vertical during the press. Small offsets follow the
     // rounded surfaces of the two pads as the contact point rolls across them.
     const flex = ease(reach, 0.09, 1);
-    const fromRight = side === 1;
     const roll = (fromRight ? 1.675 : -0.22) * reach;
     turn.setFromAxisAngle(up, roll);
     handRotation.copy(inverse).multiply(rod.quaternion).multiply(turn);
@@ -368,7 +410,11 @@ export function makeIncense() {
       // the centre ember, then draw the fingertips back before retreating.
       const slide = angle * (0.031 - 0.0136 * angle);
       const depth = angle * (0.004 + angle * (0.011 - 0.0054 * angle));
-      left.position.set(pad * Math.cos(angle) - slide, transferHeight + 0.014 * angle, -pinchDepth - depth);
+      left.position.set(
+        pad * Math.cos(angle) - slide,
+        transferHeight - 0.004 * detour + 0.014 * angle,
+        -pinchDepth - depth,
+      );
     } else {
       // Forward grip. Piecewise contact offsets (metres) for the three
       // surfaces of the bent index finger as the palm pitches forward.
@@ -383,7 +429,7 @@ export function makeIncense() {
     left.position.x -= 0.046 * open;
     left.position.applyQuaternion(handRotation).add(wrist);
     if (fromRight) {
-      left.position.x += 0.034 * open;
+      left.position.x += 0.031 * open;
       left.position.addScaledVector(aim.set(-0.008, 0, 0.016).applyQuaternion(inverse), releaseArc);
     }
     aim.copy(grip);
@@ -392,15 +438,18 @@ export function makeIncense() {
     aim.z -= pinchDepth;
     if (!returning) {
       aim.y -= 0.51;
-      aim.x -= 0.16;
+      aim.x -= 0.3;
       aim.z += 0.17;
     }
     left.position.lerp(aim, withdraw);
-    left.position.x -= 0.105 * Math.sin(withdraw * Math.PI);
-    left.position.y += (returning ? 0.095 : 0.044) * Math.sin(withdraw * Math.PI);
-    left.position.z += (returning ? 0.035 : 0.052) * Math.sin(withdraw * Math.PI);
+    // Approach the next grip from the left only as the pads close.
+    if (returning) left.position.x -= (fromRight ? 0.11 : 0.27) * withdraw ** 3 * (1 - withdraw);
 
-    left.pose(1 - relax, 0, relax, 1 - relax);
+    const retreat = Math.sin(withdraw * Math.PI);
+    left.position.y += (returning ? 0.04 : 0.044) * retreat;
+    left.position.z += (returning ? 0.045 : 0.052) * retreat;
+
+    left.pose(1 - relax, relax, 1 - relax);
   }
 
   function update(age: number, camera: PerspectiveCamera, reduced: boolean, skippedAt?: number) {
@@ -410,7 +459,7 @@ export function makeIncense() {
     bundle.visible = age >= takeAt;
     towel.mesh.visible = carried.visible && age >= dryAt && age < takeAt;
     if (!offering.visible) return false;
-    if (carried.visible) prepare(age, camera);
+    const lift = carried.visible ? (prepare(age, camera) ?? 0) : 0;
     const start = burnStart(skippedAt);
     const elapsed = Math.max(0, age - start);
     const remaining = age >= start + burnDuration ? 0 : 1 - elapsed / burnDuration;
@@ -454,8 +503,11 @@ export function makeIncense() {
         (planted ? 1 : 0.54) * (1 - ease(elapsed, burnDuration - 0.8, burnDuration));
     }
     if (carried.visible) {
-      const lift = ease(age, 0, 0.62) - ease(age, 1.46, 2.08);
-      left.follow(lift);
+      // Lift the leading elbow during the low right-hand-side placement,
+      // keeping the cuff above the rim until the fingers have opened.
+      const pressTime = age - insertions[1].at;
+      const elbow = ease(pressTime, -stroke.press, 0) - ease(pressTime, stroke.hold + 0.17, returnTime);
+      left.follow(lift + 1.54 * elbow);
       right.follow(lift);
     }
     return burning && age >= ritualDuration;

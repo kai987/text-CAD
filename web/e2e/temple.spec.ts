@@ -32,7 +32,7 @@ test('switch from the apartment to Qinian Hall and back through Downloads', asyn
   expect(errors).toEqual([]);
 });
 
-test('inspect the Qinian Hall timber frame, languages, cameras and night lighting', async ({ page }) => {
+test('inspect the Qinian Hall timber frame, languages and perspective cameras', async ({ page }) => {
   test.setTimeout(180_000);
   const errors = trackErrors(page);
   await page.goto('?model=temple-of-heaven&view=3d&environment=day');
@@ -63,6 +63,21 @@ test('inspect the Qinian Hall timber frame, languages, cameras and night lightin
     await idle();
   }
   await expect(page).toHaveURL(/camera=ceiling/);
+  expect(errors).toEqual([]);
+});
+
+// Resume at the previous tour's last camera in a fresh context. This keeps
+// the projection transition while isolating the costly cutaway and shadows.
+test('switch from the ceiling to orthographic views, night lighting and downloads', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = trackErrors(page);
+  await page.addInitScript(() => localStorage.setItem('text-cad.locale', 'en'));
+  await page.goto('?model=temple-of-heaven&view=3d&camera=ceiling&environment=day');
+  const canvas = page.locator('.temple-scene canvas');
+  const idle = () => expect(canvas).toHaveAttribute('data-render-state', 'idle');
+  await idle();
+  await expect(canvas).toHaveAttribute('data-camera', 'ceiling');
+  await expect(canvas).toHaveAttribute('data-projection', 'perspective');
   for (const [i, name] of ['overhead', 'cutaway', 'iso'].entries()) {
     await page
       .locator('.temple-views button')

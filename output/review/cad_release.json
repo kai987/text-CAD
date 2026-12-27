@@ -62,9 +62,13 @@
   ],
   "selected_models": [
     "house",
-    "apartment"
+    "apartment",
+    "river",
+    "tokyo-tower",
+    "tokyo-skytree",
+    "seto-ohashi"
   ],
-  "operation": "staged_regeneration",
+  "operation": "validation_refresh",
   "toolchain": {
     "python": "3.13.16",
     "platform": "Darwin",
@@ -138,7 +142,7 @@
     "checks/validate_redesign_plans.py": "30e59199f8994fa5bd19af8d1b7fc4ab3c34389c36a80cf699a8889ababb92ce",
     "checks/validate_river.py": "a614af1fc2d31a54f8b00c0b6753698d2e61a6179e04dc2563a7d3d86b26c066",
     "checks/validate_seto_bridge.py": "d45b7e86e521910bb467608334561042a873b564bc97204a892b42f6149d064e",
-    "checks/validate_site.py": "1392da109f5f991c9e210ac3f9e221525686bc426d930ef79964eb9805489ec3",
+    "checks/validate_site.py": "bc8b33948ebb6dd33624ec269c58ad2b54e1010dbab77c7d099b9058b91dca51",
     "checks/validate_structural_cases.py": "8970f81b5e6d2bae0bd2a5c1146cbe25afa3d9d10078ba06d18062f4cb65d195",
     "checks/validate_structural_variants.py": "33ff4b997c28b5a672be87eef8b7e86e9306dfce95b56be8410f18dd92fe5dc6",
     "checks/validate_structure.py": "2989d08c2ce91699256276b49475a7342f2dce67c016fd1ed0bcfdf0786747a8",
@@ -322,5 +326,22 @@
     "output/vector/house_1f_plan.svg": "7ec7450182ce181ace2e9b24ec536c080b362e9767239b21281dfbe4d69c916f",
     "output/vector/house_2f_plan.svg": "c3891de1584a50c221bc3e12b4d33256d6dd798f6a70bb8cd44c75eec126e113",
     "web/src/plan-preview-metadata.json": "08314ae1ef785a67548341470e35f8d1010084bd94cb11c4868de4e89edf4570"
+  },
+  "validated_at": "2026-12-28T00:18:38.142162+09:00",
+  "validation_toolchain": {
+    "python": "3.13.16",
+    "platform": "Darwin",
+    "packages": {
+      "cadgen": "0.7.11",
+      "build123d": "0.11.1",
+      "ezdxf": "1.4.4",
+      "shapely": "2.1.2",
+      "reportlab": "5.0.1",
+      "PyMuPDF": "1.26.7"
+    },
+    "font": {
+      "name": "Arial Unicode.ttf",
+      "sha256": "876af2cd4854644e7f3e7feb2f688997fdb3343c6df6693611209c9dfb47ccec"
+    }
   }
 }

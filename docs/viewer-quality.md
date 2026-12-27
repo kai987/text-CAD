@@ -43,9 +43,11 @@ npm run test:e2e
 npm run test:e2e:update
 ```
 
-CIはPRでもCAD・Web・ブラウザー検証を行い、PRからは公開しません。同じPRに新しいコミットを追加すると、古い検証は停止します。公開処理はPRと別のキューで順番に実行します。
+CIでは画面とテストだけを変更するPRに限り、CADの7グループを省略できます。PRからは公開しません。同じPRに新しいコミットを追加すると、古い検証は停止します。公開処理はPRと別のキューで順番に実行します。
 
-デスクトップとモバイルは別々のジョブで同じ`github-pages`アーカイブを展開し、公開対象のビルドを検証します。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-desktop`と`browser-regression-report-mobile`から確認できます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
+ブラウザー検証では、各ジョブが同じ`github-pages`アーカイブを展開します。祈年殿は両端末ともタワーなどのビューアーと別のジョブで実行します。振り分けは[ブラウザー検証の一覧](../web/ci/browser-matrix.mjs)で管理します。`web/`で`node ci/check-browser-matrix.mjs`を実行すると、Playwrightが検出した全テストが端末ごとにちょうど1回ずつ割り当てられているか確認できます。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-<端末>-<グループ>`に保存されます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
+
+`main`へのプッシュ時に、検証済みの配信用CADファイルと表示用メタデータをキャッシュします。再利用時も元データと生成物のハッシュを照合し、不一致があれば再作成します。`dist/`は毎回ビルドし、圧縮ファイルの復元と容量制限を確認します。
 
 CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。Git LFSオブジェクトは対象のSHA-256一覧をキーにキャッシュします。各グループの前後で同じリリースのソース・成果物ハッシュを照合し、ローカルの`--validate`と再生成時の検証は全カタログを実行します。
 

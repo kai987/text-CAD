@@ -122,7 +122,7 @@
     "checks/test_tokyo_tower_r10.py": "ed5402df138964fd22e1cf782db016e6ce0ab7e5407f27babfd981abfe8291e8",
     "checks/test_tokyo_tower_r11.py": "c117b07cad886b0e415c37e4776464c2f5230394b944376e7409d7858bc093f8",
     "checks/test_tokyo_tower_steel.py": "50206e7663609f7917ce1c0b2eccf294fcd24bd46ac0cded8af305cddb805681",
-    "checks/test_tower_drawings.py": "1e849d87d01875a1f88064301973740f7e9f4d38941c1cc6e5e81c30799c25f7",
+    "checks/test_tower_drawings.py": "39f85e657c976c62828b0700b4eac68b8fc9e7988893ce8b3ba4ffe3fccace5d",
     "checks/test_tower_parameters.py": "630d508ab53025c0f8d0085ce4115db37e0033bc1ae9386b295d8a6be414b4e5",
     "checks/test_tower_tubular.py": "a50244d1c6746c3c5b3e939eb3e19bbe67651171920fd1c3ddb07a0295b14f15",
     "checks/test_upper_layout.py": "a99d3e4444a28fb24d4073d95e59b2bb3436c451f1c752299b7a8aecf70ecd3e",
@@ -150,7 +150,7 @@
     "requirements.txt": "70ff79a03f935984f8a5a4f78139af148b2d8966b4384639ab644dbf0534fceb",
     "src/apartment_2ldk.py": "7c4c1773830b810968a8061e4d72a5e6a09511b07fb015788690d2803f3c6b29",
     "src/build_spatial_native.py": "394c87720b3347686c0532aef88a8ccb6e4855df3b1ac5c145c8527c1f329db8",
-    "src/cad_pipeline.py": "e9d01b3c4af994306b5a24f84d60af11657cea8121a347f694ddf147a80fc389",
+    "src/cad_pipeline.py": "b5c83a4aed3d10064f7e35fded4902c9174236ac20ec8f4a716775fd0fc5fef6",
     "src/cad_release.py": "486c917f98a0c4e23c6081718f5adfcb2390f64aa2682dbb703a71ff942f5451",
     "src/generate_apartment_plan.py": "63cd33dc6cbd9d5f85bc0fca4362489a0b1508f137753d39b5e51296dad51a09",
     "src/generate_attic_plan.py": "307af50dc953770434b95ccbf36c3984d4f71c7dafd933b9c443dc2d10c78736",
@@ -327,7 +327,7 @@
     "output/vector/house_2f_plan.svg": "c3891de1584a50c221bc3e12b4d33256d6dd798f6a70bb8cd44c75eec126e113",
     "web/src/plan-preview-metadata.json": "08314ae1ef785a67548341470e35f8d1010084bd94cb11c4868de4e89edf4570"
   },
-  "validated_at": "2026-12-28T00:18:38.142162+09:00",
+  "validated_at": "2026-12-28T05:08:34.667680+09:00",
   "validation_toolchain": {
     "python": "3.13.16",
     "platform": "Darwin",

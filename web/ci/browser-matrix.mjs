@@ -1,14 +1,18 @@
 // Playwright greps "project file … title tags". Match the spec at the start
 // so a test mentioning another file in its title stays in its own suite.
 export const matrix = ['desktop', 'mobile'].flatMap(project => {
+  const desktop = project === 'desktop';
   const suites = {
-    bridge: /bridge(-metadata)?\.spec\.ts /,
+    // Keep native downloads and the source manifest on the original bridge
+    // runner. The animation checks use only the deployed viewer.
+    bridge: desktop ? /bridge(-metadata)?\.spec\.ts (?!.*@bridge-motion\b)/ : /bridge(-metadata)?\.spec\.ts /,
+    ...(desktop && { interactions: /walk-(actions|rooms)\.spec\.ts / }),
     temple: /temple\.spec\.ts /,
-    walk: project === 'desktop' ? /walk\.spec\.ts / : /walk(-(actions|rooms))?\.spec\.ts /,
+    walk: desktop ? /walk\.spec\.ts / : /walk(-(actions|rooms))?\.spec\.ts /,
+    ...(desktop && { 'bridge-motion': /bridge\.spec\.ts .*@bridge-motion\b/ }),
     // The model smoke test lives in viewer.spec.ts alongside house and river.
     apartment: /walk-apartment\.spec\.ts |viewer\.spec\.ts .*@apartment\b/,
   };
-  if (project === 'desktop') suites.interactions = /walk-(actions|rooms)\.spec\.ts /;
 
   const filters = Object.entries(suites).map(([suite, regex]) => ({
     project, suite, flag: '--grep', pattern: `^${project} (?:${regex.source})`,

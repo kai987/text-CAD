@@ -47,14 +47,13 @@ UNIT_TESTS = ['checks/test_cad_release.py', 'checks/test_cad_pipeline.py', 'chec
 # Every CI group reads the same completed release. Heavy native geometry suites
 # run in separate jobs, while this catalog retains the complete local suite.
 NATIVE_UNIT_GROUPS = {
-    'tokyo-r11': ['checks/test_tokyo_tower_r11.py'],
-    'tokyo-r09': ['checks/test_tokyo_tower_r09.py'],
     'tokyo-r10': ['checks/test_tokyo_tower_r10.py'],
+    'tokyo-r09': ['checks/test_tokyo_tower_r09.py'],
+    'tokyo-r11': ['checks/test_tokyo_tower_r11.py'],
 }
-# Reading the two tower STEP files takes roughly as long as all other
-# validators together. Start the long groups first on limited runner pools.
+# Submit the longest suites first when only part of the matrix can start.
 TOWER_VALIDATOR = 'checks/validate_towers.py'
-VALIDATION_GROUPS = ('artifacts', 'tower-artifacts', 'core', *NATIVE_UNIT_GROUPS, 'analysis')
+VALIDATION_GROUPS = ('core', *NATIVE_UNIT_GROUPS, 'artifacts', 'tower-artifacts', 'analysis')
 
 
 def validation_group(name: str) -> tuple[list[str], list[str]]:

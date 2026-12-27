@@ -29,7 +29,7 @@ npm run test:e2e
 
 専用の127.0.0.1:4213で本番ビルドを起動し、デスクトップ1280×900とモバイル390×844を検証します。既存プレビューは再利用しません。Browserプラグインが利用できない環境でも、Playwrightの独立したChromiumで実行できます。
 
-全6モデルの表示、タワーの昼夜・部材・3言語、図面切替、ローカル画像の比較と保存、バッチ化有無の同一視点、東京タワーSTEPの分割復元とSHA-256一致を検証します。復元サイズと分割数は現行の`artifacts/manifest.json`に従います。大きなSTEPを一度復元するため、十分なメモリーと一時保存領域が必要です。
+全7モデルの表示、祈年殿の一人称操作と献香の動作、タワーの昼夜・部材・3言語、図面切替、ローカル画像の比較と保存、バッチ化有無の同一視点、東京タワーSTEPの分割復元とSHA-256一致を検証します。復元サイズと分割数は現行の`artifacts/manifest.json`に従います。大きなSTEPを一度復元するため、十分なメモリーと一時保存領域が必要です。
 
 画像基準は`web/e2e/snapshots/`に保存します。固定バージョンのソフトウェア描画・視点・画面寸法で3Dキャンバスを比較します。OS差を考慮した小さな画素差許容があります。基準更新時は理由と差分をレビューし、失敗の解消だけを目的に更新しないでください。
 
@@ -45,13 +45,17 @@ npm run test:e2e:update
 
 CIでは画面とテストだけを変更するPRに限り、CADの7グループを省略できます。PRからは公開しません。同じPRに新しいコミットを追加すると、古い検証は停止します。公開処理はPRと別のキューで順番に実行します。
 
-ブラウザー検証では、各ジョブが同じ`github-pages`アーカイブを展開します。祈年殿は両端末ともタワーなどのビューアーと別のジョブで実行します。振り分けは[ブラウザー検証の一覧](../web/ci/browser-matrix.mjs)で管理します。`web/`で`node ci/check-browser-matrix.mjs`を実行すると、Playwrightが検出した全テストが端末ごとにちょうど1回ずつ割り当てられているか確認できます。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-<端末>-<グループ>`に保存されます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
+ブラウザー検証では、各ジョブが同じ`github-pages`アーカイブを展開します。祈年殿は両端末ともタワーなどのビューアーと別のジョブで実行します。デスクトップでは瀬戸大橋のアニメーション（`@bridge-motion`）を専用ジョブに分け、元のCADファイルとの照合は`bridge`で実行します。モバイルでは両方を同じジョブで実行します。
+
+振り分けは[ブラウザー検証の一覧](../web/ci/browser-matrix.mjs)で管理します。`web/`で`node ci/check-browser-matrix.mjs`を実行すると、Playwrightが検出した全テストが端末ごとにちょうど1回ずつ割り当てられているか確認できます。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-<端末>-<グループ>`に保存されます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
 
 `main`へのプッシュ時に、検証済みの配信用CADファイルと表示用メタデータをキャッシュします。再利用時も元データと生成物のハッシュを照合し、不一致があれば再作成します。`dist/`は毎回ビルドし、圧縮ファイルの復元と容量制限を確認します。
 
-CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。Git LFSオブジェクトは対象のSHA-256一覧をキーにキャッシュします。各グループの前後で同じリリースのソース・成果物ハッシュを照合し、ローカルの`--validate`と再生成時の検証は全カタログを実行します。
+CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。
 
-Webの断面比較テスト（`section-caps-wasm.test.mjs`）は独立して実行し、ほかの単体テストはビルド時に準備した成果物を使います。すべてのCADグループ、Webビルド、単体テスト、両ブラウザー検証の成功後にPagesを公開します。
+WebビルドはCADの実行計画と同時に開始できます。どちらも同じSHA-256一覧からGit LFSのキャッシュキーを作ります。書き込みは計画ジョブだけが行い、キャッシュがなければそれぞれがGit LFSから取得します。各グループの前後で同じリリースのソース・成果物ハッシュを照合し、ローカルの`--validate`と再生成時の検証は全カタログを実行します。
+
+断面比較（`section-caps-wasm.test.mjs`）は同じランナー上で、集合住宅（`^apartment `）とそれ以外を別プロセスで並列実行します。どちらかが失敗すると公開を中止します。ほかの単体テストはビルド時に準備した成果物を使います。すべてのCADグループ、Webビルド、単体テスト、両ブラウザー検証の成功後にPagesを公開します。
 
 ```bash
 # CIと同じグループを読み取り専用で検証する例
@@ -78,14 +82,18 @@ Node計測は可視メッシュ数、三角形数、結合準備のCPU時間で�
 
 ## 简体中文
 
-新增本地照片叠加、位置/缩放/透明度调整和PNG/JSON导出。照片不会上传；手动对比不代表实测精度。Playwright覆盖桌面/移动端、六种模型、三语言、昼夜、图纸和分块STEP。东京塔仅合并显示网格，保留CAD部件与几何。CAD验证按共享目录分成6组、最多4组并行，Web独立验证，全部成功后发布。前处理仅在所有输入与生成输出的哈希都匹配时复用，CAD鲜度检查每次执行。命令及限制见上文。
+新增本地照片叠加、位置/缩放/透明度调整和PNG/JSON导出。照片不会上传；手动对比不代表实测精度。Playwright覆盖桌面/移动端、七种模型、三语言、昼夜、图纸和分块STEP。东京塔仅合并显示网格，保留CAD部件与几何。
+
+完整 CAD 验证分为 7 组，Web 构建可与 CAD 任务规划同时开始。桌面端单独运行濑户大桥动画测试，移动端仍在同一组验证整座桥。公寓与其余模型的剖面对比在同一台运行器上并行执行。所有发布检查通过后才会部署。前处理仅在所有输入与生成输出的哈希都匹配时复用，CAD鲜度检查每次执行。命令及限制见上文。
 
 濑户大桥另检查船只横穿桥轴、四节列车间距、水波实际像素变化和关闭后的静止，以及昼夜显示。
 原生CAD实体检查锚碇通廊、全线电车包络和横梁穿轨的修复；显示批处理保留原GLB顶点与初始姿态。
 
 ## English
 
-Device-local photo overlays support alignment and PNG/JSON review exports. Photos are never uploaded; manual comparison does not establish surveyed accuracy. Playwright covers desktop/mobile, six models, localization, lighting, drawings and reconstructed STEP downloads. Display batching preserves CAD parts and geometry. Six CAD groups share the authoritative catalog and run up to four at a time. Web checks run independently; publication requires every CAD and Web check to succeed. Artifact preparation is reused only when all input and generated-output hashes match; CAD freshness is checked on each invocation. Commands and measurement limits are documented above.
+Device-local photo overlays support alignment and PNG/JSON review exports. Photos are never uploaded; manual comparison does not establish surveyed accuracy. Playwright covers desktop/mobile, seven models, localization, lighting, drawings and reconstructed STEP downloads. Display batching preserves CAD parts and geometry.
+
+The full CAD catalog runs in seven groups. The web build can start alongside CAD planning. Desktop bridge animation tests run separately from native download checks. Mobile keeps the bridge suite together. The apartment and remaining section comparisons run concurrently on one runner. Deployment requires all CAD and web checks to pass. Artifact preparation is reused only when all input and generated-output hashes match; CAD freshness is checked on each invocation. Commands and measurement limits are documented above.
 
 Seto Ohashi additionally covers transverse boat passage, four-car consist spacing, rendered water-pixel changes,
 independent water freezing and night colours. Native CAD checks cover anchorage passage, the full railway sweep

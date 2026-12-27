@@ -742,3 +742,34 @@
     min-height: 100svh;
   }
 }
+
+.visit-ritual {
+  position: absolute;
+  bottom: var(--walk-gap);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: calc(100% - 24px);
+  width: max-content;
+  padding: 5px 6px 5px 16px;
+  color: var(--walk-brass);
+  font-weight: 600;
+  border: 1px solid #ffffff48;
+  border-radius: 11px;
+  background: var(--walk-ink);
+}
+.visit-ritual button {
+  padding: 0 12px;
+  min-height: 44px;
+  background: #ffffff1a;
+  border: 1px solid #ffffff40;
+  border-radius: 7px;
+  font-size: .85rem;
+  color: white;
+}
+.visit-ritual button:hover {
+  background: #43546b;
+}

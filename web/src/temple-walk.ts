@@ -5,6 +5,7 @@ import {
   atAltar,
   bowAmount,
   burner,
+  canVisit,
   eyeHeight,
   ground,
   visitArea,
@@ -12,7 +13,16 @@ import {
   type VisitStop,
   type VisitPose,
 } from './temple-path';
-import { makeIncense, placementDuration, smokeDuration } from './temple-incense';
+import { extinguishAt, makeIncense } from './temple-incense';
+import {
+  bowNumber,
+  frameInsertion,
+  obeisance,
+  offeringView,
+  ritualDuration,
+  stageAt,
+  type Stage,
+} from './temple-ritual';
 
 export type VisitAction = 'offer' | 'bow';
 export type VisitState = {
@@ -20,6 +30,8 @@ export type VisitState = {
   look: MouseLook;
   action: VisitAction | null;
   lit: boolean;
+  stage: Stage | null;
+  bow: number;
 };
 export const bowDuration = 2.25;
 
@@ -40,13 +52,15 @@ export function createTempleWalk(
   let last = 0,
     offeredAt: number | undefined,
     age = -1,
+    skippedAt: number | undefined,
     bowTime = bowDuration;
-  let endOffering = 0;
+  const projectedBowl = new Vector3();
+  let previousCloseUp = 0;
   let changed = true;
   let look: MouseLook = 'drag',
     previous: VisitState | undefined;
   const action = (): VisitAction | null =>
-    bowTime < bowDuration ? 'bow' : age >= 0 && age < placementDuration ? 'offer' : null;
+    bowTime < bowDuration ? 'bow' : age >= 0 && age < ritualDuration ? 'offer' : null;
 
   function resize() {
     changed = true;
@@ -61,20 +75,27 @@ export function createTempleWalk(
   function jump(stopId: VisitStop) {
     stop();
     bowTime = bowDuration;
-    if (action() === 'offer') offeredAt = performance.now() - placementDuration * 1000;
+    if (action() === 'offer') skip();
     changed = true;
     Object.assign(position, visitStops[stopId], { yaw: 0 });
     invalidate();
   }
-  function perform(gesture: VisitAction) {
+  function skip() {
+    if (action() !== 'offer') return;
+    skippedAt = age;
+    age = ritualDuration;
+    offeredAt = performance.now() - age * 1000;
+    changed = true;
+    invalidate();
+  }
+  function perform(gesture: VisitAction | 'skip') {
+    if (gesture === 'skip') return skip();
     if (action()) return;
     if (gesture === 'offer') {
       if (!atAltar(position)) return;
-      age = reduced.matches ? placementDuration : 0;
+      skippedAt = reduced.matches ? 0 : undefined;
+      age = reduced.matches ? ritualDuration : 0;
       offeredAt = performance.now() - age * 1000;
-      // When the table is out of view, wake just once to cool the tips.
-      clearTimeout(endOffering);
-      endOffering = window.setTimeout(invalidate, (smokeDuration - age) * 1000 + 50);
     } else bowTime = 0;
     stop();
     invalidate();
@@ -170,6 +191,18 @@ export function createTempleWalk(
   document.addEventListener('visibilitychange', suspend, options);
   const pressed = (code: string) => Number(held.has(code));
   const either = (code: string, other: string) => Number(held.has(code) || held.has(other));
+  // A still camera away from the censer needs only one wake-up at burnout.
+  // Use slower updates outside the cached view and for reduced motion.
+  function burnDelay(area: VisitStop) {
+    const untilOut = Math.max(1, (extinguishAt(skippedAt) - age) * 1000);
+    if (area !== 'altar') {
+      if (area !== 'hall') return untilOut;
+      camera.updateMatrixWorld();
+      const { x, y, z } = projectedBowl.copy(incense.vessel.position).project(camera);
+      if (z >= 1 || Math.abs(x) >= 1.15 || Math.abs(y) >= 1.45) return untilOut;
+    }
+    return Math.min(untilOut, reduced.matches ? 1000 : area === 'altar' ? 40 : 140);
+  }
   function step(now: number) {
     const seconds = last ? Math.max(0, (now - last) / 1000) : 0;
     last = now;
@@ -179,6 +212,7 @@ export function createTempleWalk(
       changed = true;
     }
     if (offeredAt !== undefined) age = Math.max(age, (now - offeredAt) / 1000);
+    if (reduced.matches && action() === 'offer') skip();
     const dt = Math.min(0.18, seconds);
     if (held.size) {
       changed = true;
@@ -188,20 +222,47 @@ export function createTempleWalk(
       const speed = Math.hypot(position.x, position.z) > 14 ? 3.25 : 1.85;
       advance(position, pressed('KeyW') - pressed('KeyS'), pressed('KeyD') - pressed('KeyA'), speed * dt);
     }
-    const { x, z, yaw, pitch } = position;
+    const { x, z } = position;
+    const eye = ground(x, z) + eyeHeight;
+    const { yaw, pitch } = offeringView(age, x, z, eye, position.yaw, position.pitch);
+    if (age >= 0 && age <= 1.1) changed = true;
     const bend = reduced.matches ? 0 : bowAmount(bowTime / bowDuration);
-    camera.position.set(
-      x + Math.sin(yaw) * bend * 0.17,
-      ground(x, z) + eyeHeight - bend * 0.39,
-      z - Math.cos(yaw) * bend * 0.17,
-    );
+    camera.position.set(x + Math.sin(yaw) * bend * 0.17, eye - bend * 0.39, z - Math.cos(yaw) * bend * 0.17);
     camera.rotation.set(pitch * (1 - bend) - bend * 0.79, -yaw, 0, 'YXZ');
-    const lit = age < smokeDuration && age >= placementDuration;
-    incense.update(age, camera.position, reduced.matches);
+    const stage = stageAt(age);
+    const mat = incense.mat;
+    const kneeling = stage === 'kneel' && !reduced.matches;
+    if (kneeling || mat.visible) changed = true;
+    mat.visible = kneeling;
+    if (kneeling) {
+      const motion = obeisance(age);
+      const dx = Math.sin(yaw),
+        dz = -Math.cos(yaw);
+      const stepBack = canVisit(x - 0.42 * dx, z - 0.42 * dz) ? 0.42 : 0;
+      const stride = -stepBack * motion.retreat + 0.24 * motion.bend;
+      camera.position.x += stride * dx;
+      camera.position.z += stride * dz;
+      camera.position.y -= 0.55 * motion.kneel + 0.61 * motion.bend;
+      camera.rotation.x = (1 - motion.kneel) * pitch - motion.kneel * 0.23 - 0.99 * motion.bend;
+      mat.position.set(x + dx * 0.09, ground(x, z), z + dz * 0.09).sub(incense.vessel.position);
+      mat.rotation.y = -yaw;
+    }
+    const closeUp = frameInsertion(camera, age);
+    if (closeUp !== previousCloseUp) changed = true;
+    previousCloseUp = closeUp;
+    const bow = bowNumber(age);
+    const lit = incense.update(age, camera, reduced.matches, skippedAt);
     const area = visitArea(position),
       current = action();
-    if (previous?.area !== area || previous.look !== look || previous.action !== current || previous.lit !== lit) {
-      previous = { area, look, action: current, lit };
+    if (
+      previous?.area !== area ||
+      previous.stage !== stage ||
+      previous.bow !== bow ||
+      previous.look !== look ||
+      previous.action !== current ||
+      previous.lit !== lit
+    ) {
+      previous = { area, look, action: current, lit, stage, bow };
       notify(previous);
     }
     canvas.dataset.walkPose = JSON.stringify({
@@ -213,12 +274,12 @@ export function createTempleWalk(
     });
     canvas.dataset.gesture = current ?? 'idle';
     canvas.dataset.incense = lit ? 'lit' : current === 'offer' ? 'placing' : age < 0 ? 'empty' : 'resting';
-    const smoke = lit && !reduced.matches && area === 'altar';
-    const animate = held.size > 0 || current !== null || smoke;
+    const animate = held.size > 0 || current !== null;
+    const cache = area === 'altar' && !changed && !held.size && (current === 'offer' || (lit && !current));
     if (!animate) last = 0;
-    const cache = area === 'altar' && !changed && !held.size && (current === 'offer' || (smoke && !current));
+    const redrawAfter = lit && !animate ? burnDelay(area) : 0;
     changed = false;
-    return { animate, cache, smokeOnly: smoke && !current && !held.size };
+    return { animate, cache, redrawAfter };
   }
   resize();
   return {
@@ -230,7 +291,6 @@ export function createTempleWalk(
     resize,
     jump,
     dispose() {
-      clearTimeout(endOffering);
       events.abort();
       incense.vessel.removeFromParent();
       delete canvas.dataset.walkPose;

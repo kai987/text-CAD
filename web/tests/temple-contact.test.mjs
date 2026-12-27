@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import { makeIncense } from '../src/temple-incense.ts';
+import { burner, eyeHeight, ground, visitStops } from '../src/temple-path.ts';
+import {
+  dryAt,
+  takeAt,
+  dryDuration,
+  insertions,
+  frameInsertion,
+  leaveBowl,
+  offeringView,
+  ritualDuration,
+} from '../src/temple-ritual.ts';
+
+// Evaluate the deformed triangles, not the open hand's rest bounds.
+// Only the test runner loads the collision library.
+function fixture() {
+  const { offering, vessel, trim, update } = makeIncense();
+  const camera = new PerspectiveCamera(65, 1.6, 0.055, 820);
+  const arms = offering.getObjectByName('offering_hands').children;
+  const [bowl, rim, water] = offering.getObjectByName('water_basin').children;
+  const [lamp, candle, wick] = offering.getObjectByName('lighting_lamp').children;
+  const towel = offering.getObjectByName('hand_towel');
+  const bodies = [];
+  function solid(mesh, group) {
+    const geometry = mesh.geometry.clone();
+    geometry.boundsTree = new MeshBVH(geometry);
+    bodies.push({ mesh, geometry, group });
+  }
+  // The wrist intentionally continues inside its own cuff. Water, fire
+  // and smoke are not rigid bodies. All other groups must stay separate.
+  for (const arm of arms) for (const mesh of arm.children) solid(mesh, arm.name);
+  solid(towel, 'towel');
+  for (const mesh of [bowl, rim]) solid(mesh, 'basin');
+  for (const mesh of [lamp, candle, wick]) solid(mesh, 'lamp');
+  for (const [i, base] of offering.getObjectsByProperty('name', 'red_base').entries()) {
+    for (const part of base.parent.children) solid(part, 'incense ' + i);
+  }
+  for (const part of trim.children) solid(part, part.geometry.type === 'CircleGeometry' ? 'ash' : 'censer');
+  const vertex = new Vector3(),
+    transform = new Matrix4(),
+    inverse = new Matrix4();
+  const dipped = new Set();
+  const visible = (mesh) => !mesh || (mesh.visible && visible(mesh.parent));
+  function check(t, x = visitStops.altar.x, z = visitStops.altar.z, yaw = 0, pitch = visitStops.altar.pitch) {
+    const y = ground(x, z) + eyeHeight;
+    const view = offeringView(t, x, z, y, yaw, pitch);
+    camera.position.set(x, y, z);
+    camera.rotation.set(view.pitch, -view.yaw, 0, 'YXZ');
+    frameInsertion(camera, t);
+    update(t, camera, false);
+    vessel.updateMatrixWorld(true);
+    const active = bodies.filter(({ mesh }) => visible(mesh));
+    for (const { mesh, geometry, group } of active) {
+      // Refit the skinned fingers, moving sleeves and draping towel.
+      if (!mesh.isSkinnedMesh && mesh.name !== 'sleeve' && mesh !== towel) continue;
+      const points = geometry.attributes.position;
+      transform.copy(water.matrixWorld).invert().multiply(mesh.matrixWorld);
+      for (let i = 0; i < points.count; i++) {
+        mesh.getVertexPosition(i, vertex);
+        points.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        if (mesh.isSkinnedMesh && visible(water) && !dipped.has(group)) {
+          vertex.applyMatrix4(transform);
+          if (vertex.z < -0.002 && Math.hypot(vertex.x, vertex.y) < water.geometry.parameters.radius)
+            dipped.add(group);
+        }
+      }
+      geometry.boundsTree.refit();
+      geometry.computeBoundingBox();
+    }
+    for (const [i, a] of active.entries()) {
+      inverse.copy(a.mesh.matrixWorld).invert();
+      for (const b of active.slice(i + 1)) {
+        if (a.group === b.group) continue;
+        // A planted stem enters the ash. Neither hand nor sleeve may touch it.
+        if (b.group === 'ash' && (a.group.startsWith('incense ') || a.group === 'censer')) continue;
+        if (a.group === 'ash' && b.group === 'censer') continue;
+        transform.multiplyMatrices(inverse, b.mesh.matrixWorld);
+        assert.ok(
+          !a.geometry.boundsTree.intersectsGeometry(b.geometry, transform),
+          `${t.toFixed(3)}s: ${a.group} crossed ${b.group}`,
+        );
+      }
+    }
+  }
+  return {
+    check,
+    dipped,
+    skins: bodies.filter(({ mesh }) => mesh.isSkinnedMesh),
+    cloth: bodies.find(({ mesh }) => mesh === towel),
+  };
+}
+
+test('both hands dip into the water and clear the towel, rim, lamp, each other and all three sticks', () => {
+  const { check, dipped } = fixture();
+  for (let frame = 0; frame <= leaveBowl * 24; frame++) check(frame / 24);
+  // Sub-frame contacts that were visible as the left hand released each stem.
+  for (const { at } of insertions) for (const delta of [-0.05, 0.12, 0.17, 0.21, 0.34, 0.78]) check(at + delta);
+  assert.deepEqual([...dipped].sort(), ['left_hand', 'right_hand']);
+});
+
+test('both hands stay within a millimetre of the folded towel as the hem swings', () => {
+  const { check, skins, cloth } = fixture();
+  const point = new Vector3();
+  for (let n = 1; n < 16; n++) {
+    const t = dryAt + (n / 16) * dryDuration;
+    check(t);
+    const inverse = cloth.mesh.matrixWorld.clone().invert();
+    for (const { mesh, geometry, group } of skins) {
+      const local = inverse.clone().multiply(mesh.matrixWorld);
+      const { position, skinIndex } = geometry.attributes;
+      let held = false;
+      for (let i = 0; i < position.count; i++) {
+        const bone = mesh.skeleton.bones[skinIndex.getX(i)];
+        if (!bone.name.startsWith('thumb-')) continue;
+        point.fromBufferAttribute(position, i).applyMatrix4(local);
+        if (cloth.geometry.boundsTree.closestPointToPoint(point, {}, 0.001, 0.001)) {
+          held = true;
+          break;
+        }
+      }
+      assert.ok(held, group + ' lost contact at ' + t);
+    }
+  }
+});
+
+test('lateral approaches face the censer during handoff and restore the original view', () => {
+  const { check } = fixture();
+  for (const side of [-1, 1]) {
+    const x = side * 1.48,
+      z = -3.55,
+      eye = ground(x, z) + eyeHeight;
+    const angle = Math.atan2(-x, z - burner.z);
+    const yaw = angle + side * (2 * Math.PI + 0.365);
+    const pitch = Math.atan2(burner.y - eye, Math.hypot(x, z - burner.z)) + side * 0.39;
+    const view = offeringView(8, x, z, eye, yaw, pitch);
+    assert.ok(Math.cos(view.yaw - angle) > 0.999999);
+    for (const t of [
+      dryAt + 1,
+      takeAt + 4.7,
+      takeAt + 5.3,
+      takeAt + 5.8,
+      ...insertions.flatMap(({ at }) => [at - 0.7, at, at + 0.18, at + 0.5]),
+    ])
+      check(t, x, z, yaw, pitch);
+    assert.deepEqual(offeringView(ritualDuration, x, z, eye, yaw, pitch), { yaw, pitch });
+  }
+});
+
+test('wrist flexion, thumb opposition and finger curls leave no intersecting skin folds', () => {
+  const { check, skins } = fixture();
+  const identity = new Matrix4();
+  assert.equal(skins.length, 2);
+  const held = [2.75, 3.9, 6.4, 7.65, 8.56, 8.98, 9.16, 11.65, 12.35, 14.6, 15.22];
+  for (const t of [0.55, 1.05, dryAt + 0.96, dryAt + 1.65, dryAt + 2.35, ...held.map((t) => t + dryDuration)]) {
+    check(t);
+    for (const { group, geometry } of skins) {
+      const tree = geometry.boundsTree,
+        indices = geometry.index.array;
+      const hit = tree.bvhcast(tree, identity, {
+        intersectsTriangles(a, b, i, j) {
+          // Skip duplicate pairs and adjacent triangles sharing an edge or corner.
+          if (j <= i) return false;
+          for (let p = 0; p < 3; p++)
+            for (let q = 0; q < 3; q++) {
+              if (indices[i * 3 + p] === indices[j * 3 + q]) return false;
+            }
+          return a.intersectsTriangle(b);
+        },
+      });
+      assert.ok(!hit, group + ' self-intersection at ' + t + 's');
+    }
+  }
+});

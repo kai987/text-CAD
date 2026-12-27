@@ -1,10 +1,23 @@
 import { ArrowUp, ArrowLeft, ArrowDown, ArrowRight, ChevronDown, Footprints, MapPin, X } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import { visitStops, type VisitStop } from './temple-path';
+import { bowCount, type Stage } from './temple-ritual';
 import type { VisitAction, VisitState } from './temple-walk';
 
 export const visitCopy = {
   en: {
+    skip: 'Skip animation',
+    stages: {
+      wash: 'Cleanse hands',
+      dry: 'Dry hands with a towel',
+      take: 'Take three sticks',
+      light: 'Light and gently wave',
+      raise: 'Raise to brow level',
+      centre: 'Left hand · Centre',
+      right: 'Left hand · Right',
+      left: 'Left hand · Left',
+      kneel: 'Three bows',
+    } satisfies Record<Stage, string>,
     enter: 'Walk through',
     exit: 'Exit walk',
     mode: 'First person',
@@ -13,7 +26,6 @@ export const visitCopy = {
     approach: 'Go to altar',
     offer: 'Offer incense',
     bow: 'Bow',
-    placing: 'Offering…',
     bowing: 'Bowing…',
     lit: 'Incense lit',
     move: 'WASD to walk',
@@ -25,6 +37,18 @@ export const visitCopy = {
     actions: 'Virtual gestures',
   },
   zh: {
+    skip: '跳过动画',
+    stages: {
+      wash: '净手',
+      dry: '用毛巾擦手',
+      take: '请香三支',
+      light: '点香 · 轻晃熄火',
+      raise: '举香齐眉 · 默愿',
+      centre: '左手插香 · 中',
+      right: '左手插香 · 右',
+      left: '左手插香 · 左',
+      kneel: '叩拜',
+    } satisfies Record<Stage, string>,
     enter: '漫游',
     exit: '退出漫游',
     mode: '第一人称',
@@ -33,7 +57,6 @@ export const visitCopy = {
     approach: '前往供案',
     offer: '上香',
     bow: '鞠躬',
-    placing: '正在上香…',
     bowing: '鞠躬中…',
     lit: '已上香',
     move: 'WASD 移动',
@@ -45,6 +68,18 @@ export const visitCopy = {
     actions: '虚拟礼仪',
   },
   ja: {
+    skip: '動作をスキップ',
+    stages: {
+      wash: '手を清める',
+      dry: '手ぬぐいで手を拭く',
+      take: '線香を三本取る',
+      light: '火をつけて静かに振る',
+      raise: '眉の高さに捧げる',
+      centre: '左手で立てる · 中央',
+      right: '左手で立てる · 右',
+      left: '左手で立てる · 左',
+      kneel: '拝礼',
+    } satisfies Record<Stage, string>,
     enter: '見学する',
     exit: '見学を終了',
     mode: '一人称視点',
@@ -53,7 +88,6 @@ export const visitCopy = {
     approach: '供物台へ',
     offer: '香を供える',
     bow: '一礼する',
-    placing: '献香中…',
     bowing: '一礼中…',
     lit: '献香しました',
     move: 'WASDで移動',
@@ -107,7 +141,7 @@ type Props = {
   state: VisitState;
   go: (id: VisitStop | null) => void;
   move: (code: string, down: boolean) => void;
-  act: (action: VisitAction) => void;
+  act: (action: VisitAction | 'skip') => void;
 };
 const directions = ['KeyW', 'KeyA', 'KeyS', 'KeyD'];
 
@@ -149,55 +183,69 @@ export default function TempleVisit({ state, go, move, act }: Props) {
         {t.exit}
       </button>
       {state.look === 'locked' && <span className="visit-aim" aria-hidden />}
-      <div className="visit-pad" role="group" aria-label={t.mode}>
-        {[ArrowUp, ArrowLeft, ArrowDown, ArrowRight].map((Icon, i) => (
-          <button
-            type="button"
-            key={directions[i]}
-            aria-label={t.directions[i]}
-            disabled={busy}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              move(directions[i], true);
-            }}
-            onLostPointerCapture={() => move(directions[i], false)}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') move(directions[i], true);
-            }}
-            onKeyUp={() => move(directions[i], false)}
-            onBlur={() => move(directions[i], false)}
-          >
-            <Icon size={22} />
+      {state.stage ? (
+        <div className="visit-ritual">
+          <span role="status">
+            {t.stages[state.stage]}
+            {state.bow > 0 && ` · ${state.bow} / ${bowCount}`}
+          </span>
+          <button type="button" onClick={() => act('skip')}>
+            {t.skip}
           </button>
-        ))}
-      </div>
-      <div className="visit-actions" role="group" aria-label={t.actions}>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => (near ? act('offer') : go('altar'))}
-          aria-keyshortcuts={near ? 'I' : 'F'}
-        >
-          {near ? <Censer /> : <Footprints size={20} />}
-          {near ? (state.action === 'offer' ? t.placing : state.lit ? t.repeat : t.offer) : t.approach}
-          <kbd aria-hidden>{near ? 'I' : 'F'}</kbd>
-        </button>
-        <button type="button" disabled={busy} onClick={() => act('bow')} aria-keyshortcuts="B">
-          <Bow />
-          {state.action === 'bow' ? t.bowing : t.bow}
-          <kbd aria-hidden>B</kbd>
-        </button>
-      </div>
-      <div className="visit-help">
-        <span className="visit-desktop">
-          {t.move}　·　{state.look === 'drag' ? t.look : t.unlock}
-        </span>
-        <span className="visit-touch">{t.touch}</span>
-      </div>
-      <span className="sr-only" role="status">
-        {state.action === 'bow' ? t.bowing : state.action === 'offer' ? t.placing : state.lit ? t.lit : ''}
-      </span>
+        </div>
+      ) : (
+        <>
+          <div className="visit-pad" role="group" aria-label={t.mode}>
+            {[ArrowUp, ArrowLeft, ArrowDown, ArrowRight].map((Icon, i) => (
+              <button
+                type="button"
+                key={directions[i]}
+                aria-label={t.directions[i]}
+                disabled={busy}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  move(directions[i], true);
+                }}
+                onLostPointerCapture={() => move(directions[i], false)}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') move(directions[i], true);
+                }}
+                onKeyUp={() => move(directions[i], false)}
+                onBlur={() => move(directions[i], false)}
+              >
+                <Icon size={22} />
+              </button>
+            ))}
+          </div>
+          <div className="visit-actions" role="group" aria-label={t.actions}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => (near ? act('offer') : go('altar'))}
+              aria-keyshortcuts={near ? 'I' : 'F'}
+            >
+              {near ? <Censer /> : <Footprints size={20} />}
+              {near ? (state.lit ? t.repeat : t.offer) : t.approach}
+              <kbd aria-hidden>{near ? 'I' : 'F'}</kbd>
+            </button>
+            <button type="button" disabled={busy} onClick={() => act('bow')} aria-keyshortcuts="B">
+              <Bow />
+              {state.action === 'bow' ? t.bowing : t.bow}
+              <kbd aria-hidden>B</kbd>
+            </button>
+          </div>
+          <div className="visit-help">
+            <span className="visit-desktop">
+              {t.move}　·　{state.look === 'drag' ? t.look : t.unlock}
+            </span>
+            <span className="visit-touch">{t.touch}</span>
+          </div>
+          <span className="sr-only" role="status">
+            {state.action === 'bow' ? t.bowing : state.lit ? t.lit : ''}
+          </span>
+        </>
+      )}
     </>
   );
 }

@@ -104,6 +104,9 @@ def glb_payloads(document, binary):
 step_path, glb_path = ROOT / "STEP/house_3d.step", ROOT / "GLB/house_3d.glb"
 scene = read_scene(step_path)
 native = {o.label: o.shape() for o in scene.leaves()}
+# The saved leaves do not move. Compute each exact STEP envelope once for
+# the datum and pair tests, keyed by occurrence rather than shape identity.
+native_bounds = {label: bounds(shape) for label, shape in native.items()}
 site = {label: shape for label, shape in native.items() if label.startswith(SITE_PREFIXES)}
 saved = json.loads((ROOT / "output/review/house_3d_assumptions_R01.json").read_text())
 record = saved["site"]
@@ -133,7 +136,7 @@ for label, shape in site.items():
 close("datum:first_floor_finished_top_mm", bounds(native["F1:floor_slab"])[5], 0)
 close("datum:second_floor_finished_top_mm", bounds(native["F2:floor_slab"])[5], 2800)
 close("datum:attic_finished_top_mm", bounds(native["attic:deck_finish"])[5], 5618)
-close("site:minimum_saved_Z_is_fence_footing_mm", min(bounds(s)[2] for s in native.values()), -950)
+close("site:minimum_saved_Z_is_fence_footing_mm", min(b[2] for b in native_bounds.values()), -950)
 for label, shape in new_supports.items():
     close(f"{label}:bottom_joins_raft_mm", bounds(shape)[2], record["foundation"]["raft_bounds_mm"][5])
     close(f"{label}:top_reaches_timber_support_datum_mm", bounds(shape)[5], -G.slab_thickness)
@@ -289,12 +292,14 @@ check("site_PDF:site_entry_and_concept_scope_legends", all(label in pdf_text for
 # Actual saved intersections, not comparisons against the same shape factories.
 # Broad-phase bounds keep these independent native boolean checks inexpensive.
 site_items = sorted(site.items())
+other_items = [(label, shape) for label, shape in native.items() if not label.startswith(SITE_PREFIXES)]
 for index, (label, shape) in enumerate(site_items):
+    envelope = native_bounds[label]
     for other_label, other in site_items[index + 1:]:
-        if bounds_overlap(bounds(shape), bounds(other)):
+        if bounds_overlap(envelope, native_bounds[other_label]):
             close(f"{label}:{other_label}:no_positive_native_overlap_mm3", overlap(shape, other), 0, .1)
-    for other_label, other in native.items():
-        if not other_label.startswith(SITE_PREFIXES) and bounds_overlap(bounds(shape), bounds(other)):
+    for other_label, other in other_items:
+        if bounds_overlap(envelope, native_bounds[other_label]):
             close(f"{label}:{other_label}:clear_of_R04_solid_mm3", overlap(shape, other), 0, .1)
 
 # Baseline checking is opt-in so the ordinary verifier stays portable. During a

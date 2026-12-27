@@ -124,10 +124,14 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # Check real Playwright test IDs off the build-to-browser critical path.
+      - run: node ci/check-browser-matrix.mjs
       - run: node --test "$SECTION_PARITY_TEST"
 
   build:
     needs: cad-plan
+    outputs:
+      browser-matrix: ${{ steps.browser-matrix.outputs.matrix }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -143,8 +147,30 @@ jobs:
       - run: git lfs install --local && git lfs pull
         working-directory: .
       - uses: actions/setup-node@v7
+        id: node
         with: *node
       - run: npm ci
+      - name: Plan browser suites
+        id: browser-matrix
+        run: node ci/browser-matrix.mjs >> "$GITHUB_OUTPUT"
+      # This key selects a candidate only. npm run build always rechecks the
+      # original release, input and output hashes, and all decoded transports.
+      - name: Restore prepared CAD assets
+        id: prepared
+        uses: actions/cache/restore@v6
+        with:
+          key: >-
+            cad-web-v1-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{
+            hashFiles('output/review/cad_release.json', 'models/temple_of_heaven/*.json',
+            'web/scripts/**/*.mjs', 'web/package-lock.json', 'web/src/temple-model.ts',
+            'web/src/cad-outlines.ts', 'web/src/static-outline-cache.ts') }}
+          path: &prepared-assets |
+            web/.artifact-preparation-cache.json
+            web/public/artifacts
+            web/src/house-data.json
+            web/src/apartment-data.json
+            web/src/apartment-preview-metadata.json
+            web/src/river-data.json
       - name: Get the size report from the previous successful main release
         continue-on-error: true
         env:
@@ -171,6 +197,13 @@ jobs:
             if [[ "$suite" != "$SECTION_PARITY_TEST" ]]; then suites+=("$suite"); fi
           done
           node --test "${suites[@]}"
+      # Only main seeds the reusable data. Never cache a deployable dist/.
+      - name: Save verified CAD assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.prepared.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          key: ${{ steps.prepared.outputs.cache-primary-key }}
+          path: *prepared-assets
       - name: Save the measured sizes for future releases
         if: github.event_name != 'pull_request'
         run: cp .build-size.json "$RUNNER_TEMP/build-size.json"
@@ -187,18 +220,13 @@ jobs:
           path: web/dist
 
   browser:
+    name: browser (${{ matrix.project }}, ${{ matrix.suite }})
     needs: [cad-plan, build]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:
-        project: [desktop, mobile]
-        # Keep a single WebGL worker per runner. Desktop walkthroughs are
-        # GPU-bound on SwiftShader, so separate motion from interaction tests.
-        suite: [bridge, walk, viewer, apartment]
-        include:
-          - project: desktop
-            suite: interactions
+      # Separate heavy WebGL scenes while keeping one worker per runner.
+      matrix: ${{ fromJSON(needs.build.outputs.browser-matrix) }}
     defaults:
       run:
         working-directory: web
@@ -233,26 +261,11 @@ jobs:
           path: ${{ runner.temp }}/pages
       - run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
       - name: Run browser suite
-        shell: bash
-        run: |
-          # Playwright matches full test titles, including the source file.
-          # The complement picks up new suites without a workflow change.
-          bridge='bridge(-metadata)?\.spec\.ts'
-          walk='walk\.spec\.ts'
-          interactions='walk-(actions|rooms)\.spec\.ts'
-          # Pair the walkthrough with the 2LDK model and drawing smoke test.
-          # Temple navigation stays with the other viewer checks.
-          apartment='walk-apartment\.spec\.ts|@apartment'
-          case "${{ matrix.suite }}" in
-            bridge) filter=(--grep "$bridge") ;;
-            interactions) filter=(--grep "$interactions") ;;
-            apartment) filter=(--grep "$apartment") ;;
-            walk)
-              if [[ "${{ matrix.project }}" == mobile ]]; then walk="$walk|$interactions"; fi
-              filter=(--grep "$walk") ;;
-            viewer) filter=(--grep-invert "$bridge|$walk|$interactions|$apartment") ;;
-          esac
-          npm run test:e2e -- --project=${{ matrix.project }} "${filter[@]}"
+        env:
+          PROJECT: ${{ matrix.project }}
+          FILTER: ${{ matrix.flag }}
+          PATTERN: ${{ matrix.pattern }}
+        run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

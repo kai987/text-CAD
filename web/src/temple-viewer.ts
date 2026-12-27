@@ -5,6 +5,7 @@ import {
   Color,
   DirectionalLight,
   FogExp2,
+  FramebufferTexture,
   Group,
   HemisphereLight,
   CylinderGeometry,
@@ -33,19 +34,22 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { modelAsset } from './data';
 import { startModelLoad } from './model-resource';
 import { layers, templeFile, templeId } from './temple-model';
+import { createTempleWalk, type VisitState } from './temple-walk';
+import type { VisitStop } from './temple-path';
 import type { TempleSettings, TempleView } from './temple-model';
 
 type Point = [number, number, number];
-const views: Record<TempleView, { eye: Point; target: Point; width: number } & ({ fov: number } | { height: number })> = {
-  iso: { eye: [70, 73, 70], target: [0, 3, 0], height: 81, width: 108 },
-  overhead: { eye: [0, 64, 0.001], target: [0, 6, 0], height: 36, width: 31 },
-  cutaway: { eye: [19, 39, 78], target: [0, 18.5, 0], height: 44, width: 37 },
-  south: { eye: [0, 6.45, 82], target: [0, 16, 0], fov: 34.3, width: 38 },
-  aerial: { eye: [50, 76, 88], target: [0, 4.6, 0], fov: 46, width: 108 },
-  eaves: { eye: [7.9, 16.45, 35], target: [0, 20.47, 10], fov: 30, width: 14 },
-  hall: { eye: [0, 7.64, 8.92], target: [0, 10.32, 0], fov: 77, width: 11 },
-  ceiling: { eye: [0, 9, 0.045], target: [0, 23.1, 0], fov: 65, width: 15 },
-};
+const views: Record<TempleView, { eye: Point; target: Point; width: number } & ({ fov: number } | { height: number })> =
+  {
+    iso: { eye: [70, 73, 70], target: [0, 3, 0], height: 81, width: 108 },
+    overhead: { eye: [0, 64, 0.001], target: [0, 6, 0], height: 36, width: 31 },
+    cutaway: { eye: [19, 39, 78], target: [0, 18.5, 0], height: 44, width: 37 },
+    south: { eye: [0, 6.45, 82], target: [0, 16, 0], fov: 34.3, width: 38 },
+    aerial: { eye: [50, 76, 88], target: [0, 4.6, 0], fov: 46, width: 108 },
+    eaves: { eye: [7.9, 16.45, 35], target: [0, 20.47, 10], fov: 30, width: 14 },
+    hall: { eye: [0, 7.64, 8.92], target: [0, 10.32, 0], fov: 77, width: 11 },
+    ceiling: { eye: [0, 9, 0.045], target: [0, 23.1, 0], fov: 65, width: 15 },
+  };
 
 const noiseFunctions = `
       float hash(vec2 p) {
@@ -187,6 +191,8 @@ export function createTempleViewer(
   initial: TempleSettings,
   ready: () => void,
   fail: (error: unknown) => void,
+  reportWalk: (state: VisitState) => void,
+  navigateWalk: (stop: VisitStop | null) => void,
 ) {
   const renderer = new WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
@@ -264,20 +270,81 @@ export function createTempleViewer(
     root: Group | undefined,
     settings = initial;
   const materials = new Set<MeshStandardMaterial>();
-  function draw() {
+  let walk: ReturnType<typeof createTempleWalk> | undefined;
+  // At the offering table there is a clear sight line to the burner. Reuse
+  // the rendered backdrop only while the camera is still and the offering
+  // alone changes. All other angles use the scene's normal depth test.
+  // A framebuffer copy is already display encoded. Blit its RGBA8 pixels
+  // directly so Three does not apply tone mapping or colour conversion twice.
+  const backgroundQuad = new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      uniforms: { image: { value: null } },
+      vertexShader: 'varying vec2 st; void main() { st=uv; gl_Position=vec4(position.xy,0.,1.); }',
+      fragmentShader: 'uniform sampler2D image; varying vec2 st; void main() { gl_FragColor=texture2D(image,st); }',
+    }),
+  );
+  backgroundQuad.renderOrder = -1;
+  backgroundQuad.frustumCulled = false;
+  backgroundQuad.visible = false;
+  scene.add(backgroundQuad);
+  let backdrop: FramebufferTexture | null = null;
+  let smokeFrame = 0;
+  function clearBackdrop() {
+    backdrop?.dispose();
+    backdrop = null;
+    backgroundQuad.material.uniforms.image.value = null;
+  }
+  function draw(time: number) {
     frame = 0;
     if (disposed || !root || !canvas.clientWidth || document.hidden) return;
-    if (camera.position.y < 0.38) {
+    const activeCamera = walk?.camera ?? camera;
+    const moving = walk?.step(time);
+    if (!walk && camera.position.y < 0.38) {
       camera.position.y = 0.38;
       camera.lookAt(controls.target);
     }
-    sky.position.copy(camera.position);
-    renderer.render(scene, camera);
+    sky.position.copy(activeCamera.position);
+    // The caisson encloses the hall. Keep the exterior tiles in the baked
+    // shadow pass, but skip their 1.4M triangles on subsequent indoor frames.
+    const roof = walk && root.children.find((o) => o.name === 'roofs');
+    if (walk) {
+      const { x, z } = walk.camera.position;
+      const r = Math.hypot(x, z);
+      renderer.toneMappingExposure = 0.75 + 0.18 * Math.min(1, Math.max(0, (r - 11) / 3));
+      if (roof && !renderer.shadowMap.needsUpdate && r < 11.5) roof.visible = false;
+    }
+    if (walk && moving?.cache) {
+      const { trim, offering } = walk.incense;
+      if (!backdrop) {
+        trim.visible = offering.visible = false;
+        renderer.render(scene, activeCamera);
+        trim.visible = offering.visible = true;
+        backdrop = new FramebufferTexture(canvas.width, canvas.height);
+        backgroundQuad.material.uniforms.image.value = backdrop;
+        renderer.copyFramebufferToTexture(backdrop);
+      }
+      backgroundQuad.visible = true;
+      root.visible = context.visible = false;
+      renderer.render(scene, activeCamera);
+      root.visible = context.visible = true;
+      backgroundQuad.visible = false;
+    } else {
+      clearBackdrop();
+      renderer.render(scene, activeCamera);
+    }
+    if (roof) roof.visible = true;
     canvas.dataset.renderState = 'idle';
     canvas.dataset.triangles = String(renderer.info.render.triangles);
     canvas.dataset.drawCalls = String(renderer.info.render.calls);
+    if (moving?.smokeOnly) smokeFrame = window.setTimeout(invalidate, 40);
+    else if (moving?.animate) invalidate();
   }
   function invalidate() {
+    clearTimeout(smokeFrame);
     if (!frame && !disposed && root) {
       canvas.dataset.renderState = 'pending';
       frame = requestAnimationFrame(draw);
@@ -319,13 +386,15 @@ export function createTempleViewer(
       h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    walk?.resize();
     projection();
     invalidate();
   }
   function light() {
+    clearBackdrop();
     const night = settings.night;
     scene.background = new Color(night ? 0x172335 : 0xe5eef1);
-    sun.castShadow = settings.view !== 'overhead';
+    sun.castShadow = !!walk || settings.view !== 'overhead';
     const inside = settings.view === 'hall' || settings.view === 'ceiling';
     renderer.toneMappingExposure = inside ? 0.66 : 0.93;
     for (const lamp of uplights) lamp.intensity = night ? 78 : 0;
@@ -357,11 +426,12 @@ export function createTempleViewer(
   let floorShade: ((section: boolean) => void) | undefined;
   function visibility() {
     if (!root) return;
-    for (const group of root.children) group.visible = !settings.hidden.some((id) => id === group.name);
+    const hidden = walk ? [] : settings.hidden;
+    for (const group of root.children) group.visible = !hidden.some((id) => id === group.name);
     const inscription = root.getObjectByName('south_inscription');
-    if (inscription) inscription.visible = settings.view !== 'overhead';
-    const cut = settings.view === 'cutaway';
-    context.visible = camera !== parallel;
+    if (inscription) inscription.visible = !!walk || settings.view !== 'overhead';
+    const cut = !walk && settings.view === 'cutaway';
+    context.visible = !!walk || camera !== parallel;
     renderer.localClippingEnabled = cut;
     floorShade?.(cut);
     for (const material of sectionMaterials) {
@@ -370,16 +440,43 @@ export function createTempleViewer(
     }
     canvas.dataset.section = cut ? 'north-half' : 'none';
     renderer.shadowMap.needsUpdate = true;
-    canvas.dataset.hiddenLayers = settings.hidden.join(',');
+    canvas.dataset.hiddenLayers = hidden.join(',');
     invalidate();
+  }
+  function endWalk() {
+    if (!walk) return;
+    walk.dispose();
+    clearTimeout(smokeFrame);
+    clearBackdrop();
+    disposeTree(walk.incense.vessel);
+    walk = undefined;
+    controls.enabled = true;
+    canvas.dataset.camera = settings.view;
+    canvas.dataset.projection = camera === parallel ? 'orthographic' : 'perspective';
+  }
+  function startWalk(stop: VisitStop) {
+    controls.enabled = false;
+    walk = createTempleWalk(canvas, stop, invalidate, reportWalk, navigateWalk);
+    scene.add(walk.incense.vessel);
+    canvas.dataset.camera = 'walk';
+    canvas.dataset.projection = 'first-person';
+    canvas.focus({ preventScroll: true });
   }
   function update(next: TempleSettings) {
     const previous = settings;
     settings = next;
     canvas.setAttribute('aria-label', settings.label);
-    if (next.view !== previous.view || next.reset !== previous.reset) pose();
-    if (next.night !== previous.night || next.view !== previous.view) light();
-    if (next.hidden !== previous.hidden || next.view !== previous.view) visibility();
+    const changeMode = !!next.walk !== !!previous.walk;
+    if (next.walk) {
+      if (!walk && root) startWalk(next.walk);
+      else if (next.walk !== previous.walk || next.reset !== previous.reset) walk?.jump(next.walk);
+    } else {
+      if (walk) endWalk();
+      // Leaving the walk preserves the exact orbit camera and layer selection.
+      if (next.view !== previous.view || (!changeMode && next.reset !== previous.reset)) pose();
+    }
+    if (changeMode || next.night !== previous.night || next.view !== previous.view) light();
+    if (changeMode || next.hidden !== previous.hidden || next.view !== previous.view) visibility();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -477,6 +574,7 @@ export function createTempleViewer(
         }
       }
       scene.add(model);
+      if (settings.walk) startWalk(settings.walk);
       light();
       visibility();
       ready();
@@ -484,12 +582,16 @@ export function createTempleViewer(
   });
   return {
     update,
+    get walk() {
+      return walk;
+    },
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
       transfer.cancel();
       observer.disconnect();
       document.removeEventListener('visibilitychange', invalidate);
+      endWalk();
       controls.dispose();
       disposeTree(scene);
       probe.dispose();

@@ -1,3 +1,5 @@
+import type { VisitStop } from './temple-path';
+
 export const templeId = 'temple-of-heaven';
 export const templeNames = { en: 'Temple of Heaven · Beijing', zh: '北京天坛 · 祈年殿', ja: '北京天壇 · 祈年殿' };
 export const templeFolder = 'models/temple_of_heaven/';
@@ -15,7 +17,14 @@ export const layers = [
   'balustrades',
 ] as const;
 export type TempleLayer = (typeof layers)[number];
-export type TempleSettings = { view: TempleView; night: boolean; hidden: TempleLayer[]; reset: number; label: string };
+export type TempleSettings = {
+  walk: VisitStop | null;
+  view: TempleView;
+  night: boolean;
+  hidden: TempleLayer[];
+  reset: number;
+  label: string;
+};
 export function templeUrl(current: string) {
   const url = new URL(current);
   const time = url.searchParams.get('environment');

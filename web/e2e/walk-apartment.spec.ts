@@ -11,7 +11,9 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   await page.goto('?model=apartment&view=3d&mode=interior&environment=day&indoorLights=on');
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
   const power=page.getByRole('switch',{name:'Room light',exact:true});
-  const canvas=page.locator('.scene-host canvas');
+  const canvasSelector='.scene-host canvas';
+  const canvas=page.locator(canvasSelector);
+  const location=page.locator('.walk-location');
   const pose=async():Promise<WalkFrame>=>JSON.parse((await canvas.getAttribute('data-walk-pose'))!);
   const idle=()=>expect(canvas).toHaveAttribute('data-render-state','idle');
   const go=page.locator('.walk-jump select');
@@ -24,10 +26,21 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
 
   async function walkIntoLivingArea(from:'entry'|'balcony') {
     await idle();
-    // The balcony sill already reports 'ldk'. Keep moving until clear.
-    const cross=()=>expect.poll(async()=>clearance(await pose()),{
-      message:`Walk from ${from} into the LDK (clearance in mm)`,intervals:[50,100],
-    }).toBeGreaterThan(margin);
+    const cross=async()=>{
+      // Keep one continuous input. On software WebGL the full entry route can
+      // take longer than a single assertion, even while the player advances.
+      if(from==='entry') await expect(location,'Walk through the entrance into the hallway').toContainText('Hallway');
+      // The balcony sill already reports 'ldk'. Check the actual clearance
+      // on animation frames without round-tripping to Node for each sample.
+      await test.step(`Walk from ${from==='entry'?'hallway':from} into the LDK`,async()=>{
+        await page.waitForFunction(({selector,south,north,margin})=>{
+          const raw=document.querySelector(selector)?.getAttribute('data-walk-pose');
+          if(!raw) return false;
+          const {room,y}:WalkFrame=JSON.parse(raw);
+          return room==='ldk' && Math.min(y-south,north-y)>margin;
+        },{selector:canvasSelector,south,north,margin},{polling:'raf',timeout:45_000});
+      });
+    };
     if(touch) {
       const pad=button('Forward');
       await pad.scrollIntoViewIfNeeded();
@@ -66,14 +79,14 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   await expect(canvas).toHaveAttribute('data-projection','first-person');
   await expect(page).toHaveURL(/walk=entry/);
   await expect(go.locator('option[value="attic"],option[value="stairs"],option[value="parking"]')).toHaveCount(0);
-  await expect(page.locator('.walk-location')).toContainText('Shared corridor');
+  await expect(location).toContainText('Shared corridor');
   await hit();
   await expect(canvas).toHaveAttribute('data-open-doors','D01');
   await walkIntoLivingArea('entry');
   if(touch) await button('Room controls').tap();
   await expect(button('Open east slider')).toBeVisible();
   await go.selectOption('balcony');
-  await expect(page.locator('.walk-location')).toContainText('Balcony');
+  await expect(location).toContainText('Balcony');
   await hit();
   await expect(button('Close east slider')).toBeVisible();
   await expect(button('Open west slider')).toBeVisible();
@@ -87,7 +100,7 @@ test('walk the 2LDK, use a balcony door, adjust room lamps and return to the cut
   await button('Close west curtains').click();
   await expect(button('Open west curtains')).toBeVisible();
   await go.selectOption('master');
-  await expect(page.locator('.walk-location')).toContainText('West bedroom');
+  await expect(location).toContainText('West bedroom');
   if(touch) await button('Open north window').tap();
   else await page.keyboard.press('v');
   await expect(button('Close north window')).toBeVisible();

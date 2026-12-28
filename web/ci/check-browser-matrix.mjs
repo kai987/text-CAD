@@ -2,7 +2,7 @@
 // or built assets. Compare real test identities, including project and tags.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { matrix } from './browser-matrix.mjs';
+import { browserJobs, matrix } from './browser-matrix.mjs';
 
 function list(...args) {
   const report = JSON.parse(execFileSync('node_modules/.bin/playwright',
@@ -16,13 +16,27 @@ function list(...args) {
   return report.suites.flatMap(ids);
 }
 
-const expected = list();
-const selected = [];
+const expected = list().sort();
+const suiteIds = new Map();
 for (const { project, suite, flag, pattern } of matrix) {
   const tests = list('--project', project, flag, pattern);
   console.log(`${project} / ${suite}: ${tests.length}`);
   assert.ok(tests.length, `Empty browser suite: ${project} / ${suite}`);
-  selected.push(...tests);
+  suiteIds.set(`${project}/${suite}`, tests);
 }
-assert.deepEqual(selected.sort(), expected.sort(), 'Each Playwright test must run exactly once per project');
+const byId = (a, b) => (a.project + '/' + a.suite).localeCompare(b.project + '/' + b.suite);
+for (const release of [false, true]) {
+  const jobs = browserJobs(release);
+  assert.equal(jobs.length, release ? 7 : matrix.length, 'Review runner allocation when adding suites');
+  const suites = jobs.flatMap(({ project, suite, flag, pattern, second }) => {
+    assert.notEqual(second?.suite, 'bridge', 'The native bridge references require a primary checkout');
+    const first = { project, suite, flag, pattern };
+    return second ? [first, second] : [first];
+  });
+  assert.deepEqual(suites.sort(byId), [...matrix].sort(byId), 'Job packing must preserve every suite and filter');
+  assert.deepEqual(suites.flatMap(s => suiteIds.get(`${s.project}/${s.suite}`)).sort(), expected,
+    'Each Playwright test must run exactly once per project');
+  assert.equal(new Set(jobs.map(job => job.label)).size, jobs.length);
+  console.log(`${release ? 'main' : 'PR'}: ${suites.length} suites on ${jobs.length} runners`);
+}
 console.log(`Verified the partition of ${expected.length} browser tests.`);

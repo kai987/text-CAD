@@ -22,4 +22,29 @@ export const matrix = ['desktop', 'mobile'].flatMap(project => {
   return [...filters, { project, suite: 'viewer', flag: '--grep-invert', pattern }];
 });
 
-if (import.meta.main) console.log('matrix=' + JSON.stringify({ include: matrix }));
+// Keep the PR check names stable. On main, pair short suites with longer
+// ones to share a runner, Chromium setup and a single verified Pages archive.
+// Both bridge suites which read native references must lead their jobs.
+const releasePairs = new Map([
+  ['desktop/walk', 'mobile/apartment'],
+  ['desktop/viewer', 'desktop/bridge-motion'],
+  ['desktop/bridge', 'mobile/viewer'],
+  ['mobile/temple', 'desktop/apartment'],
+  ['mobile/bridge', 'mobile/walk'],
+]);
+
+const key = ({ project, suite }) => `${project}/${suite}`;
+export function browserJobs(release) {
+  const byName = new Map(matrix.map(row => [key(row), row]));
+  const paired = new Set(release ? releasePairs.values() : []);
+  return matrix.filter(row => !paired.has(key(row))).map(row => {
+    const second = release ? byName.get(releasePairs.get(key(row))) : undefined;
+    const suffix = second ? ` + (${second.project}, ${second.suite})` : '';
+    return { ...row, second, label: `browser (${row.project}, ${row.suite})${suffix}` };
+  });
+}
+
+if (import.meta.main) {
+  const release = process.env.GITHUB_REF === 'refs/heads/main' && process.env.GITHUB_EVENT_NAME !== 'pull_request';
+  console.log('matrix=' + JSON.stringify({ include: browserJobs(release) }));
+}

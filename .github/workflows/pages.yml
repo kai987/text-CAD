@@ -149,6 +149,7 @@ jobs:
     # Only the planner saves LFS objects. A cold build can pull independently.
     outputs:
       browser-matrix: ${{ steps.browser-matrix.outputs.matrix }}
+      fonts-key: ${{ steps.viewer.outputs.fonts-key }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -167,6 +168,22 @@ jobs:
       - name: Plan browser suites
         id: browser-matrix
         run: node ci/browser-matrix.mjs >> "$GITHUB_OUTPUT"
+      # Share only data packages identified by this runner's APT index.
+      # Cache availability never determines whether browser tests run.
+      - name: Identify Ubuntu font packages
+        id: fonts
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: python3 ci/browser_fonts.py key >> "$GITHUB_OUTPUT"
+      - name: Look up verified font downloads
+        id: fonts-cache
+        if: steps.fonts.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/playwright-fonts
+          key: ${{ steps.fonts.outputs.key }}
+          lookup-only: true
       - name: Identify CAD payloads independently of validation timestamps
         id: payload
         working-directory: .
@@ -210,13 +227,25 @@ jobs:
       - run: git lfs install --local && git lfs pull
         working-directory: .
       - name: Build and verify the viewer
+        id: viewer
         shell: bash
         env:
+          FONTS_KEY: ${{ steps.fonts.outputs.key }}
+          FONTS_HIT: ${{ steps.fonts-cache.outputs.cache-hit }}
           RESTORED_CAD_CACHE: ${{ steps.prepared.outputs.cache-matched-key }}
           EXACT_KEY: ${{ steps.prepared.outputs.cache-hit }}
         run: |
           set -eo pipefail
+          if [[ -n "$FONTS_KEY" && "$FONTS_HIT" != true ]]; then
+            timeout --kill-after=3s 30s python3 ci/browser_fonts.py fetch &
+            fonts_pid=$!
+          fi
           npm run build | tee "$RUNNER_TEMP/viewer-build.log"
+          if [[ -n "${fonts_pid:-}" ]] && ! wait "$fonts_pid"; then
+            echo "::warning::Font prefetch unavailable. Playwright will download system dependencies."
+            FONTS_KEY=''
+          fi
+          echo "fonts-key=$FONTS_KEY" >> "$GITHUB_OUTPUT"
           lookup=miss
           if [[ -n "$RESTORED_CAD_CACHE" ]]; then lookup=fallback; fi
           if [[ "$EXACT_KEY" == true ]]; then lookup=exact; fi
@@ -225,6 +254,13 @@ jobs:
             echo "Cache lookup was **$lookup**."
             sed -n '/^Reused /p' "$RUNNER_TEMP/viewer-build.log"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save verified font downloads for browser runners
+        if: steps.viewer.outputs.fonts-key != '' && steps.fonts-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/playwright-fonts
+          key: ${{ steps.viewer.outputs.fonts-key }}
       # Build already ran prepare:artifacts. Use the same test glob as
       # npm test, with the one independent suite assigned to section-parity.
       - name: Run remaining web unit tests
@@ -258,12 +294,13 @@ jobs:
           path: web/dist
 
   browser:
-    name: browser (${{ matrix.project }}, ${{ matrix.suite }})
+    name: ${{ matrix.label }}
     needs: [cad-plan, build]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # Separate heavy WebGL scenes while keeping one worker per runner.
+      # PRs keep their check names. On main, a runner may execute a second
+      # isolated suite after the first has released the preview port.
       matrix: ${{ fromJSON(needs.build.outputs.browser-matrix) }}
     defaults:
       run:
@@ -290,22 +327,35 @@ jobs:
         run: git show HEAD:STEP/seto_ohashi.step | git lfs smudge STEP/seto_ohashi.step > STEP/seto_ohashi.step
       - uses: actions/setup-node@v7
         with: *node
+      - name: Restore Ubuntu font downloads
+        id: browser-fonts
+        if: needs.build.outputs.fonts-key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/playwright-fonts
+          key: ${{ needs.build.outputs.fonts-key }}
       # The Pages archive and the locked browser toolchain are independent.
       # Keep the artifact action's digest verification and wait for both.
       - name: Start installing browser dependencies
         id: browser-setup
+        env:
+          FONTS_HIT: ${{ steps.browser-fonts.outputs.cache-hit }}
         run: bash ci/browser-setup.sh start
       - name: Download the exact Pages build
         uses: actions/download-artifact@v8
         with:
           name: github-pages
           path: ${{ runner.temp }}/pages
-      - run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+      - id: unpack
+        run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
       - name: Require successful npm and Chromium installation
+        id: installed
         if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
         timeout-minutes: 15
         run: bash ci/browser-setup.sh wait
-      - name: Run browser suite
+      - name: Run ${{ matrix.project }} / ${{ matrix.suite }}
+        id: first
         env:
           PROJECT: ${{ matrix.project }}
           FILTER: ${{ matrix.flag }}
@@ -318,6 +368,29 @@ jobs:
           path: |
             web/playwright-report
             web/test-results
+          retention-days: 14
+      # Keep collecting results if the first suite or report failed. Neither
+      # failure is masked, and installation/download failures still block tests.
+      - name: Run second browser suite
+        id: second
+        if: >-
+          ${{ !cancelled() && matrix.second.project != '' &&
+          steps.installed.outcome == 'success' && steps.unpack.outcome == 'success' &&
+          (steps.first.outcome == 'success' || steps.first.outcome == 'failure') }}
+        env:
+          PROJECT: ${{ matrix.second.project }}
+          FILTER: ${{ matrix.second.flag }}
+          PATTERN: ${{ matrix.second.pattern }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-second
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results-second/results.json
+        run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN" --output=test-results-second
+      - uses: actions/upload-artifact@v7
+        if: always() && (steps.second.outcome == 'success' || steps.second.outcome == 'failure')
+        with:
+          name: browser-regression-report-${{ matrix.second.project }}-${{ matrix.second.suite }}
+          path: |
+            web/playwright-report-second
+            web/test-results-second
           retention-days: 14
 
   deploy:

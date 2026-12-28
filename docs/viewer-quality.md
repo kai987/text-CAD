@@ -49,7 +49,7 @@ CIでは画面とテストだけを変更するPRに限り、CADの7グループ
 
 各ランナーでnpmとChromiumのインストールを開始し、並行して同じ`github-pages`アーカイブをダウンロードします。テストの開始前に両方の成功を確認します。CAD用Pythonパッケージはインポート時に必要なモジュールをコンパイルします。
 
-`main`の公開時は、ビルドと並行して[Ubuntuのフォント5パッケージ](../web/ci/browser_fonts.py)をキャッシュします。初回取得は30秒で打ち切ります。各ランナーでAPTの索引にあるSHA-256と照合し、一致したパッケージだけをオフラインでインストールします。キャッシュの有無にかかわらず、Playwrightの依存関係のインストールは毎回実行します。
+`main`の公開時は、ビルドと並行して[Ubuntuのフォント5パッケージ](../web/ci/browser_fonts.py)をキャッシュします。初回取得は30秒で打ち切ります。PRではビルド時に同じキーを一度照会し、完全一致した場合だけブラウザー検証でキャッシュを読み込みます。PRではフォントの事前取得もキャッシュへの書き込みも行いません。各ランナーでAPTの索引にあるSHA-256と照合し、一致したパッケージだけをオフラインでインストールします。キャッシュの有無にかかわらず、Playwrightの依存関係のインストールは毎回実行します。
 
 振り分けは[ブラウザー検証の一覧](../web/ci/browser-matrix.mjs)で管理します。`web/`で`node ci/check-browser-matrix.mjs`を実行すると、Playwrightが検出した全テストが端末ごとにちょうど1回ずつ割り当てられているか確認できます。失敗時のトレース、画像、HTMLレポートはActionsの`browser-regression-report-<端末>-<グループ>`に保存されます。ローカルの`web/test-results/`と`web/playwright-report/`はGit対象外です。
 
@@ -90,7 +90,9 @@ Node計測は可視メッシュ数、三角形数、結合準備のCPU時間で�
 
 完整 CAD 验证分为 7 组，Web 构建可与 CAD 任务规划同时开始。桌面端单独运行濑户大桥动画测试，移动端仍在同一组验证整座桥。公寓与其余模型的剖面对比在同一台运行器上并行执行。所有发布检查通过后才会部署。每个浏览器任务并行安装依赖和下载 Pages 构建包，两者均成功后才运行测试。
 
-PR 的 12 组浏览器检查分别运行。`main` 发布时，同样的 12 组检查分配给 7 台运行器，每台依次运行最多两组。第一组失败后仍执行第二组，各组单独保存报告。发布时，构建任务并行预取 5 个 Ubuntu 字体包，限时 30 秒。各运行器用自己的 APT 索引核对 SHA-256，仅离线安装校验通过的包。无论缓存是否命中，Playwright 都会执行完整的依赖安装。
+PR 的 12 组浏览器检查分别运行。`main` 发布时，同样的 12 组检查分配给 7 台运行器，每台依次运行最多两组。第一组失败后仍执行第二组，各组单独保存报告。
+
+只有 `main` 发布时会并行预取 5 个 Ubuntu 字体包并写入缓存，预取限时 30 秒。PR 构建使用相同的键查询一次，精确命中后，浏览器任务才会读取缓存。各运行器用自己的 APT 索引核对 SHA-256，仅离线安装校验通过的包。无论缓存是否命中，Playwright 都会执行完整的依赖安装。
 
 只有 `main` 写入 CAD 资源缓存。验证时间和验证代码不影响缓存键。完整命中需核对全部输入和输出。部分命中时，构建会检查源文件、分块及解压后的哈希，只复用通过验证的压缩资源，重新生成当前发布记录、清单、轮廓和显示元数据。每次构建仍会检查 CAD 文件与源码是否一致。
 
@@ -103,7 +105,9 @@ Device-local photo overlays support alignment and PNG/JSON review exports. Photo
 
 The full CAD catalog runs in seven groups. The web build can start alongside CAD planning. Desktop bridge animation tests run separately from native download checks. Mobile keeps the bridge suite together. The apartment and remaining section comparisons run concurrently on one runner. Deployment requires all CAD and web checks to pass. Each browser job installs dependencies while downloading the Pages artifact. Tests require both operations to succeed.
 
-PRs run all 12 browser suites as separate jobs. Releases on `main` distribute the same suites across seven runners. Each runner runs up to two suites in sequence and saves separate reports. A failed first suite still allows the second to run. During a release from `main`, the build job prefetches five Ubuntu font packages alongside the viewer build with a 30-second timeout. Each runner checks SHA-256 against its own APT index before installing cached packages offline. Playwright always runs its full dependency installation.
+PRs run all 12 browser suites as separate jobs. Releases on `main` distribute the same suites across seven runners. Each runner runs up to two suites in sequence and saves separate reports. A failed first suite still allows the second to run.
+
+Only releases on `main` prefetch and cache the five Ubuntu font packages. The prefetch runs alongside the viewer build with a 30-second timeout. Each PR build looks up the same key once. Browser jobs restore the cache only on an exact hit. Each runner checks SHA-256 against its own APT index before installing cached packages offline. Playwright always runs its full dependency installation.
 
 Only `main` writes prepared CAD assets to the shared cache. Validation timestamps and validation code do not affect the lookup key. Full reuse requires all input and output hashes to match. On a partial match, the build verifies the original files, chunks and decoded hashes before reusing gzip data. It refreshes the release record, manifest, outlines and viewer metadata. CAD freshness checks run every time.
 

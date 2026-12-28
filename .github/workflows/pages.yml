@@ -155,6 +155,9 @@ jobs:
       contents: read
       pages: read
       actions: read
+    env:
+      # PRs can restore the default branch's cache. Only main can seed it.
+      CAN_SEED_FONTS: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     defaults:
       run:
         working-directory: web
@@ -172,7 +175,7 @@ jobs:
       # Cache availability never determines whether browser tests run.
       - name: Identify Ubuntu font packages
         id: fonts
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'pull_request' || env.CAN_SEED_FONTS == 'true'
         continue-on-error: true
         run: python3 ci/browser_fonts.py key >> "$GITHUB_OUTPUT"
       - name: Look up verified font downloads
@@ -237,8 +240,13 @@ jobs:
         run: |
           set -eo pipefail
           if [[ -n "$FONTS_KEY" && "$FONTS_HIT" != true ]]; then
-            timeout --kill-after=3s 30s python3 ci/browser_fonts.py fetch &
-            fonts_pid=$!
+            if [[ "$CAN_SEED_FONTS" == true ]]; then
+              timeout --kill-after=3s 30s python3 ci/browser_fonts.py fetch &
+              fonts_pid=$!
+            else
+              # Don't repeat a known miss on all twelve PR runners.
+              FONTS_KEY=''
+            fi
           fi
           npm run build | tee "$RUNNER_TEMP/viewer-build.log"
           if [[ -n "${fonts_pid:-}" ]] && ! wait "$fonts_pid"; then
@@ -255,7 +263,7 @@ jobs:
             sed -n '/^Reused /p' "$RUNNER_TEMP/viewer-build.log"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Save verified font downloads for browser runners
-        if: steps.viewer.outputs.fonts-key != '' && steps.fonts-cache.outputs.cache-hit != 'true'
+        if: env.CAN_SEED_FONTS == 'true' && steps.viewer.outputs.fonts-key != '' && steps.fonts-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v6
         with:

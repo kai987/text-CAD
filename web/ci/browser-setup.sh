@@ -4,7 +4,12 @@ set -euo pipefail
 dir="${RUNNER_TEMP:?}/viewer-browser-setup"
 
 install_browser() {
-  npm ci --prefer-offline && npx playwright install --with-deps --only-shell chromium
+  npm ci --prefer-offline || return $?
+  if [[ "${FONTS_HIT:-}" == true ]]; then
+    python3 ci/browser_fonts.py restore ||
+      echo "::warning::Font restore failed. Playwright will install all required dependencies."
+  fi
+  npx playwright install --with-deps --only-shell chromium
 }
 
 case "${1:-}" in

@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { randomBytes } from 'node:crypto';
-import { artifactTransport, verifyArtifactTransports, verifyStaticBuildBudget, STATIC_FILE_LIMIT, STATIC_BUILD_LIMIT } from '../scripts/artifact-transport.mjs';
+import { createHash, randomBytes } from 'node:crypto';
+import { artifactTransport, fileArtifactTransport, verifyArtifactTransports, verifyStaticBuildBudget, STATIC_FILE_LIMIT, STATIC_BUILD_LIMIT } from '../scripts/artifact-transport.mjs';
 
 async function directory(t, files) {
   const root = await mkdtemp(join(tmpdir(), 'cad-artifact-transport-'));
@@ -75,6 +75,11 @@ test('missing gzip records, changed transfers and rebound decoded hashes cannot 
   const wrongDecoded = structuredClone(result.records);
   wrongDecoded['large.dxf'].sha256 = wrongDecoded['large.dxf.gz'].decodedSha256 = '0'.repeat(64);
   await assert.rejects(verifyArtifactTransports(root, wrongDecoded), /Restored artifact differs/);
+  for (const delta of [-1, 1]) {
+    const wrongSize = structuredClone(result.records);
+    wrongSize['large.dxf'].bytes = wrongSize['large.dxf.gz'].decodedBytes += delta;
+    await assert.rejects(verifyArtifactTransports(root, wrongSize), /Restored artifact differs/);
+  }
   const corrupt = Buffer.from(result.files[0][1]); corrupt[corrupt.length - 1] ^= 1;
   await writeFile(join(root, 'large.dxf.gz'), corrupt);
   await assert.rejects(verifyArtifactTransports(root, result.records), /Published asset differs/);
@@ -112,6 +117,26 @@ test('oversized STEP gzip splits into two bound physical files and verifies both
 test('unsupported large previews and a viewer gzip needing chunks fail before publication', () => {
   assert.throws(() => artifactTransport('preview.svg', Buffer.alloc(1024), 800), /no gzip-capable reader/);
   assert.throws(() => artifactTransport('model.glb', randomBytes(1024), 800), /Viewer gzip exceeds/);
+});
+
+test('file transport preserves the original gzip bytes, part boundaries and hashes across stream buffers', async t => {
+  const raw = Buffer.concat([randomBytes(400000), Buffer.alloc(2 ** 21, 42)]);
+  const info = { bytes: raw.length, sha256: createHash('sha256').update(raw).digest('hex') };
+  const root = await directory(t, [['model.step', raw]]);
+  const path = join(root, 'model.step');
+  const limit = 150000;
+  const streamed = await fileArtifactTransport('model.step', path, info, limit);
+  assert.equal(streamed.files.length, 3);
+  assert.deepEqual(streamed, artifactTransport('model.step', raw, limit));
+  assert.deepEqual(await fileArtifactTransport('model.step', path, info), artifactTransport('model.step', raw));
+  const published = await directory(t, streamed.files);
+  assert.equal(await verifyArtifactTransports(published, streamed.records, limit), 3);
+  await assert.rejects(fileArtifactTransport('photo.png', path, info, limit), /no gzip-capable reader/);
+  await assert.rejects(fileArtifactTransport('model.glb', path, info, limit), /Viewer gzip exceeds/);
+  await assert.rejects(fileArtifactTransport('model.step', path, info, 5000), /chunked static transport limit/);
+  raw[0] ^= 1;
+  await writeFile(path, raw);
+  await assert.rejects(fileArtifactTransport('model.step', path, info, limit), /Restored artifact differs/);
 });
 
 test('larger native CAD uses a bounded ordered chunk set and rejects damage in a later part', async t => {

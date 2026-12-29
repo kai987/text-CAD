@@ -3,7 +3,6 @@
 This audits saved geometry, not structural capacity, geotechnical conditions,
 navigation clearance or construction conformity. It never blesses stale files.
 """
-import hashlib
 import json
 from math import isfinite
 import os
@@ -19,6 +18,7 @@ os.environ.setdefault('CADGEN_DAEMON','0')
 import ezdxf
 from pypdf import PdfReader
 from cadgen import read_scene
+from cad_release import digest
 from lib.native_glb import audit_glb_bytes
 from lib.seto_bridge_geometry import MODEL_ID, REVISION, GROUPS, geometry_manifest, component_specs, parameters
 from lib.seto_bridge_activity import activity_manifest
@@ -38,19 +38,18 @@ def validate(root=ROOT):
         row={'check':name,'pass':bool(condition)}
         if actual is not None: row['actual']=actual
         results.append(row)
-    def digest(path): return hashlib.sha256((root/path).read_bytes()).hexdigest()
     def bindings(label,metadata,sources,paths):
         check(label+':exact_sources',set(metadata.get('source_sha256',{}))==set(sources))
-        for path in sources: check(label+':source:'+path,metadata.get('source_sha256',{}).get(path)==digest(path))
+        for path in sources: check(label+':source:'+path,metadata.get('source_sha256',{}).get(path)==digest(root/path))
         check(label+':exact_artifacts',set(metadata.get('artifacts',{}))==set(paths))
         for path in paths:
             value=metadata.get('artifacts',{}).get(path,{})
-            check(label+':artifact:'+path,value=={'sha256':digest(path),'bytes':(root/path).stat().st_size})
+            check(label+':artifact:'+path,value=={'sha256':digest(root/path),'bytes':(root/path).stat().st_size})
     manifest=json.loads((root/'output/review/seto_ohashi_manifest.json').read_text())
     for key,value in geometry_manifest().items(): check('manifest:'+key,manifest.get(key)==value)
     bindings('geometry',manifest,GEOMETRY_SOURCES,NATIVE_PATHS)
     sidecar=json.loads((root/'STEP/seto_ohashi.step.json').read_text())
-    check('STEP:appearance_sidecar_hash',sidecar.get('documentHash')==digest('STEP/seto_ohashi.step'))
+    check('STEP:appearance_sidecar_hash',sidecar.get('documentHash')==digest(root/'STEP/seto_ohashi.step'))
     specs={p['name']:p for p in component_specs()};native={};clearance_shapes={}
     bounds_min=[float('inf')]*3;bounds_max=[float('-inf')]*3
     scene=read_scene(root/'STEP/seto_ohashi.step')

@@ -10,7 +10,12 @@ RELEASE = 'output/review/cad_release.json'
 
 
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Hash large STEP files without materializing them in memory."""
+    sha = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            sha.update(block)
+    return sha.hexdigest()
 
 
 def source_paths(root: Path) -> list[str]:

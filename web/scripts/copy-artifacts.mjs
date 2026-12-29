@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { basename, dirname, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { validateCadRelease } from './cad-release-validation.mjs';
+import { createFileScan } from './cad-file-scan.mjs';
 import { validatePlanPreviews, validateApartmentPreviews } from './plan-preview-validation.mjs';
 import { validateAnalysisReport } from './analysis-report-validation.mjs';
 import { validateRiverArtifacts } from './river-artifact-validation.mjs';
 import { validateTowerArtifacts } from './tower-artifact-validation.mjs';
 import { validateBridgeArtifacts } from './bridge-artifact-validation.mjs';
 import { buildStaticOutlines } from './static-outlines.mjs';
-import { artifactTransport } from './artifact-transport.mjs';
+import { artifactTransport, fileArtifactTransport } from './artifact-transport.mjs';
 import { buildLandmarkCatalog, catalogText } from './landmark-catalog.mjs';
 import { buildBridgeSummary, bridgeManifestPath, bridgeSummaryPath } from './bridge-summary.mjs';
 import {
@@ -21,14 +22,15 @@ import {
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dest = resolve(root, 'web/public/artifacts');
-const release = await validateCadRelease(root);
+const initialScan = createFileScan();
+const release = await validateCadRelease(root, initialScan);
 // Fail before publishing if the approved PDF was changed without regenerating SVG.
 const vectorPlans = await validatePlanPreviews(root);
 const apartmentPlans = await validateApartmentPreviews(root);
 const analysisReport = await validateAnalysisReport(root);
-const riverArtifacts = await validateRiverArtifacts(root);
-const towerArtifacts = await validateTowerArtifacts(root);
-const bridgeArtifacts = await validateBridgeArtifacts(root);
+const riverArtifacts = await validateRiverArtifacts(root, initialScan);
+const towerArtifacts = await validateTowerArtifacts(root, initialScan);
+const bridgeArtifacts = await validateBridgeArtifacts(root, initialScan);
 // Qinian Hall has its own two linked releases. Check only the approved
 // source and drawing paths, including the model digest in the drawing issue.
 const templeManifest = templeFolder + 'manifest.json';
@@ -37,14 +39,14 @@ const issue = JSON.parse(await readFile(resolve(root, cadIndex), 'utf8'));
 const templeFiles = ['temple_of_heaven.glb', 'generate.py', 'paint.py', 'mesh.py', 'hall_geometry.py'];
 if (issue.model !== temple.model.revision) throw new Error('Temple drawing and GLB revisions disagree');
 for (const source of templeFiles) {
-  const bytes = await readFile(resolve(root, templeFolder, source));
-  if (createHash('sha256').update(bytes).digest('hex') !== temple.sha256[source]) {
+  const { sha256 } = await initialScan(resolve(root, templeFolder, source));
+  if (sha256 !== temple.sha256[source]) {
     throw new Error('Stale temple model source: ' + source + '. Run generate.py and cad.py');
   }
 }
 for (const file of cadFiles) {
-  const content = await readFile(resolve(root, file));
-  if (createHash('sha256').update(content).digest('hex') !== issue.sha256[file]) {
+  const { sha256 } = await initialScan(resolve(root, file));
+  if (sha256 !== issue.sha256[file]) {
     throw new Error('Stale temple drawing source: ' + file + '. Run python models/temple_of_heaven/cad.py');
   }
 }
@@ -89,9 +91,10 @@ export const artifacts = [
 
 const generatedMetadata = ['web/src/landmark-catalog.json', 'web/src/house-data.json',
   'web/src/apartment-data.json', 'web/src/apartment-preview-metadata.json', 'web/src/river-data.json'];
-const inputs = await preparationSnapshot(root, await preparationInputPaths(root, artifacts, release));
-if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
-  await validateCadRelease(root);
+const inputs = await preparationSnapshot(root, await preparationInputPaths(root, artifacts, release), initialScan);
+const cacheCheck = createFileScan();
+if (await preparationCacheMatches(root, inputs, generatedMetadata, cacheCheck)) {
+  await validateCadRelease(root, cacheCheck);
   console.log('Reused prepared artifacts after checking every input and generated output hash.');
 } else {
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -102,12 +105,14 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
     const cached = reusable.get(source);
     if (cached) Object.assign(manifest, cached);
     if (cached && !source.endsWith('.glb')) continue;
-    const bytes = await readFile(resolve(root, source));
-    if (!bytes.length) throw new Error(`Empty artifact: ${source}`);
+    const full = resolve(root, source);
+    const info = await initialScan(full);
+    const outlineModel = /^GLB\/(house_3d|apartment_2ldk|structure_(W|S|RC))\.glb$/.test(source)
+      ? await readFile(full) : null;
     const out = resolve(dest, source);
     await mkdir(dirname(out), { recursive: true });
     if (!cached) {
-      const transport = artifactTransport(source, bytes);
+      const transport = outlineModel ? artifactTransport(source, outlineModel) : await fileArtifactTransport(source, full, info);
       Object.assign(manifest, transport.records);
       if (transport.records[source].transport === 'gzip') await rm(out, { force: true });
       if (!transport.records[`${source}.gz`] || transport.records[`${source}.gz`].transport === 'chunks') await rm(`${out}.gz`, { force: true });
@@ -121,11 +126,11 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
     }
     if (source.endsWith('.glb')) {
       const encoded = manifest[`${source}.gz`];
-      if (encoded) console.log(`${source}: ${bytes.length} -> ${encoded.bytes} transport bytes (${Math.round(100 * encoded.bytes / bytes.length)}%).`);
-      else console.log(`${source}: ${bytes.length} raw bytes retained; gzip would not reduce transfer size.`);
-      if (/^GLB\/(house_3d|apartment_2ldk|structure_(W|S|RC))\.glb$/.test(source)) {
+      if (encoded) console.log(`${source}: ${info.bytes} -> ${encoded.bytes} transport bytes (${Math.round(100 * encoded.bytes / info.bytes)}%).`);
+      else console.log(`${source}: ${info.bytes} raw bytes retained; gzip would not reduce transfer size.`);
+      if (outlineModel) {
         // Display-only edges are pinned to the exact downloadable model bytes.
-        const outlines = await buildStaticOutlines(bytes);
+        const outlines = await buildStaticOutlines(outlineModel);
         const cachePath = `${source}.edges.bin`;
         const packed = gzipSync(outlines.bytes, { level: 9 });
         await writeFile(`${out}.edges.bin`, outlines.bytes);
@@ -163,6 +168,7 @@ if (await preparationCacheMatches(root, inputs, generatedMetadata)) {
   await copyFile(resolve(root, 'output/review/apartment_2ldk_preview.json'), resolve(root, 'web/src/apartment-preview-metadata.json'));
   await copyFile(resolve(root, 'output/review/river_demo_manifest.json'), resolve(root, 'web/src/river-data.json'));
   console.log(`Prepared ${Object.keys(manifest).length} CAD/drawing and lossless transport assets, including verified vector PDF previews.`);
-  await validateCadRelease(root);
-  await savePreparationCache(root, inputs, generatedMetadata);
+  const finalScan = createFileScan();
+  await validateCadRelease(root, finalScan);
+  await savePreparationCache(root, inputs, generatedMetadata, finalScan);
 }

@@ -12,6 +12,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from checks.skytree_r05_baseline import replay_skytree_r05
+from checks.tower_contact import assert_tower_contact
 from checks.tokyo_tower_r10_baseline import R10_BASELINE, TOKYO_R10_PARAMETERS, TOKYO_R10_SPEC_SHA256_BY_NAME
 from checks.test_tokyo_tower_r10 import r10_reference_specs,r10_reference_parameters,r10_reference_node_catalog
 from checks.test_tokyo_tower_r09 import piece_vertices,polygon_area_3d,dot,sub
@@ -246,17 +247,9 @@ class TokyoTowerR11NativeTests(unittest.TestCase):
         return self.cache[name]
 
     def contact(self,one,two):
-        self.assertNotEqual(one,two,'Endpoint verification must not intersect a part with itself.')
         key=tuple(sorted((one,two)))
         if key in self.contacts:return
-        a,b=self.shape(one),self.shape(two)
-        common=a.intersect(b)
-        self.assertIsNotNone(common,(one,two))
-        volume=sum(p.volume for p in common.solids())
-        # A positive-volume native intersection strictly implies contact;
-        # avoid a second, expensive all-face nearest-distance search for
-        # every successful pair. Keep distance as a failure diagnostic.
-        self.assertGreater(volume,1.,(one,two,a.distance_to(b) if volume<=1. else 0.))
+        assert_tower_contact(self, one, two)
         self.contacts.add(key)
 
     def test_all_164_new_members_are_valid_single_solids(self):

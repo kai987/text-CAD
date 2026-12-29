@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { verifyModelFiles } from './cad-file-scan.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const revision = 'RIVER-R01';
@@ -66,7 +67,7 @@ function checkSvg(bytes, row) {
   if (row.required_labels.some(label => !svg.includes(label))) throw new Error(`Missing river SVG label: ${row.svg}`);
 }
 
-export async function validateRiverArtifacts(root) {
+export async function validateRiverArtifacts(root, scan) {
   const manifest = JSON.parse((await read(root, riverArtifactPaths[6])).toString('utf8'));
   const drawings = JSON.parse((await read(root, riverArtifactPaths[7])).toString('utf8'));
   if (manifest.schema_version !== 1 || manifest.revision !== revision || manifest.units !== 'mm'
@@ -84,7 +85,7 @@ export async function validateRiverArtifacts(root) {
   }
   await checkSources(root, manifest.source_sha256, geometrySources);
   await checkSources(root, drawings.source_sha256, drawingSources);
-  const models = await checkArtifacts(root, manifest.artifacts, modelPaths);
+  await verifyModelFiles(root, manifest.artifacts, modelPaths, 'river', scan);
   const savedDrawings = await checkArtifacts(root, drawings.artifacts, drawingPaths);
   const p = manifest.parameters;
   const expected = [
@@ -109,10 +110,5 @@ export async function validateRiverArtifacts(root) {
       throw new Error(`River DXF has no editable dimensions: ${row.dxf}`);
     }
   }
-  const step = models.get(modelPaths[0]).toString('utf8');
-  if (!step.startsWith('ISO-10303-21;') || !step.includes('END-ISO-10303-21;')) throw new Error('Invalid river STEP container.');
-  const glb = models.get(modelPaths[1]);
-  if (glb.length < 20 || glb.toString('ascii', 0, 4) !== 'glTF'
-      || glb.readUInt32LE(4) !== 2 || glb.readUInt32LE(8) !== glb.length) throw new Error('Invalid river GLB container.');
   return { manifest, drawings, paths: riverArtifactPaths };
 }

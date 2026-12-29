@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
-import { hasStepContainerMarkers } from './tower-artifact-validation.mjs';
+import { verifyModelFiles } from './cad-file-scan.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const revision = 'BRIDGE-R06';
@@ -150,7 +150,7 @@ export function validateBridgeActivity(manifest) {
   }
 }
 
-export async function validateBridgeArtifacts(root) {
+export async function validateBridgeArtifacts(root, scan) {
   const manifest = JSON.parse(await read(root, metadata[0]));
   const drawings = JSON.parse(await read(root, metadata[1]));
   for (const record of [manifest, drawings]) {
@@ -164,7 +164,7 @@ export async function validateBridgeArtifacts(root) {
   validateBridgeActivity(manifest);
   await sourcesMatch(root, manifest.source_sha256, bridgeGeometrySources);
   await sourcesMatch(root, drawings.source_sha256, bridgeDrawingSources);
-  const savedModels = await artifactsMatch(root, manifest.artifacts, models);
+  await verifyModelFiles(root, manifest.artifacts, models, 'Seto Ohashi', scan);
   const savedDrawings = await artifactsMatch(root, drawings.artifacts, drawingPaths);
   if (drawings.source_geometry_revision !== revision || !Array.isArray(drawings.drawings)
       || drawings.drawings.length !== views.length || new Set(drawings.drawings.map(row => row.id)).size !== views.length) {
@@ -209,10 +209,6 @@ export async function validateBridgeArtifacts(root) {
       || !section.required_labels.includes('BB4A外形')) {
     throw new Error('Seto Ohashi cross-section must retain the annotated BB4A external profile.');
   }
-  if (!hasStepContainerMarkers(savedModels.get(models[0]))) throw new Error('Invalid Seto Ohashi STEP container.');
-  const glb = savedModels.get(models[1]);
-  if (glb.length < 20 || glb.toString('ascii', 0, 4) !== 'glTF' || glb.readUInt32LE(4) !== 2
-      || glb.readUInt32LE(8) !== glb.length) throw new Error('Invalid Seto Ohashi GLB container.');
   if (!savedDrawings.get(drawingPaths.at(-1)).subarray(0, 5).equals(Buffer.from('%PDF-'))) {
     throw new Error('Invalid Seto Ohashi PDF.');
   }

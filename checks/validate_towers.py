@@ -5,7 +5,6 @@ It does not validate the geometry against a survey or certify real structures.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from math import isfinite, pi, dist
 import os
@@ -21,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 os.environ.setdefault('CADGEN_DAEMON', '0')
 from cadgen import read_scene
+from cad_release import digest
 from lib.native_glb import audit_glb_bytes
 from lib.tower_geometry import TOWERS, REVISION, GROUPS, component_specs, geometry_manifest, geometry_source_paths
 
@@ -40,12 +40,12 @@ def validate(root=ROOT):
         check(label + ':source_catalog', set(metadata.get('source_sha256', {})) == set(sources))
         for path in sources:
             check(label + ':source:' + path,
-                  metadata.get('source_sha256', {}).get(path) == hashlib.sha256((root / path).read_bytes()).hexdigest())
+                  metadata.get('source_sha256', {}).get(path) == digest(root / path))
         check(label + ':artifact_catalog', set(metadata.get('artifacts', {})) == set(artifacts))
         for path in artifacts:
-            raw = (root / path).read_bytes()
+            file = root / path
             record = metadata.get('artifacts', {}).get(path, {})
-            check(label + ':artifact:' + path, record == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+            check(label + ':artifact:' + path, record == {'bytes': file.stat().st_size, 'sha256': digest(file)})
 
     for tower_id, parameters in TOWERS.items():
         prefix = tower_id + ':'

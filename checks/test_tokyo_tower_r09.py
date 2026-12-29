@@ -17,6 +17,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from checks.skytree_r05_baseline import replay_skytree_r05
+from checks.tower_contact import assert_tower_contact
 from checks.tokyo_tower_r08_baseline import (
     R08_BASELINE, TOKYO_R08_PARAMETERS, TOKYO_R08_PART_NAMES,
     TOKYO_R08_SPEC_SHA256_BY_NAME,
@@ -285,13 +286,6 @@ class TokyoTowerR09NativeTests(unittest.TestCase):
             self.cache[name] = shape
         return self.cache[name]
 
-    def contact(self, one, two):
-        a, b = self.shape(one), self.shape(two)
-        self.assertLess(a.distance_to(b), .01, (one, two))
-        common = a.intersect(b)
-        self.assertIsNotNone(common, (one, two))
-        self.assertGreater(sum(solid.volume for solid in common.solids()), 1., (one, two))
-
     def test_real_plate_openings_remain_empty_in_representative_complete_members(self):
         names = (
             'structure:leg_01_chord_00_01',
@@ -359,7 +353,7 @@ class TokyoTowerR09NativeTests(unittest.TestCase):
         for part in anchors + bridges:
             for key in ('source_member', 'target_member'):
                 with self.subTest(part=part['name'], host=part[key]):
-                    self.contact(part['name'], part[key])
+                    assert_tower_contact(self, part['name'], part[key])
 
     def test_all_112_continuation_links_have_positive_contact_at_both_ends(self):
         links = [part for part in self.parts if part.get('role') == 'leg_transition_link']
@@ -367,7 +361,7 @@ class TokyoTowerR09NativeTests(unittest.TestCase):
         for part in links:
             for key in ('source_member', 'target_member'):
                 with self.subTest(part=part['name'], host=part[key]):
-                    self.contact(part['name'], part[key])
+                    assert_tower_contact(self, part['name'], part[key])
 
     def test_all_twenty_lower_node_plate_contacts_survive_the_changed_member_construction(self):
         plates = [part for part in self.parts if part.get('steel_node_id')
@@ -376,7 +370,7 @@ class TokyoTowerR09NativeTests(unittest.TestCase):
         self.assertEqual({part['steel_node_id'] for part in plates}, {f'TT-N{i:02d}' for i in range(1, 17)})
         for part in plates:
             with self.subTest(part=part['name'], host=part['contact_with']):
-                self.contact(part['name'], part['contact_with'])
+                assert_tower_contact(self, part['name'], part['contact_with'])
 
     def test_all_42_protected_upper_equipment_mounts_still_contact_their_hosts(self):
         parts = [self.by[name] for name in R08_BASELINE['equipment_mount_names']]
@@ -384,7 +378,7 @@ class TokyoTowerR09NativeTests(unittest.TestCase):
         for part in parts:
             for host in part['host_members']:
                 with self.subTest(part=part['name'], host=host):
-                    self.contact(part['name'], host)
+                    assert_tower_contact(self, part['name'], host)
 
 
 if __name__ == '__main__':

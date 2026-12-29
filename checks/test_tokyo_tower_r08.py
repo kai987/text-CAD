@@ -13,6 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from checks.skytree_r05_baseline import replay_skytree_r05
+from checks.tower_contact import assert_tower_contact
 from checks.tokyo_tower_r07_baseline import R07_BASELINE, TOKYO_R07_PARAMETERS
 from checks.tokyo_tower_r08_baseline import R08_BASELINE, TOKYO_R08_PARAMETERS
 from lib.tower_geometry import TOWERS, _tower_paint, component_specs
@@ -291,27 +292,20 @@ class TokyoTowerR08NativeTests(unittest.TestCase):
             self.cache[name] = shape
         return self.cache[name]
 
-    def contact(self, one, two):
-        a, b = self.shape(one), self.shape(two)
-        self.assertLess(a.distance_to(b), .01, (one, two))
-        common = a.intersect(b)
-        self.assertIsNotNone(common, (one, two))
-        self.assertGreater(sum(s.volume for s in common.solids()), 1., (one, two))
-
     def test_all_forty_two_new_direct_mounts_have_positive_host_contact(self):
         mounted = [part for part in self.by.values() if r08_new_equipment(part) and part.get('host_members')]
         self.assertEqual(len(mounted), 42)
         for part in mounted:
             for host in part['host_members']:
                 with self.subTest(part=part['name'], host=host):
-                    self.contact(part['name'], host)
+                    assert_tower_contact(self, part['name'], host)
 
     def test_circular_covers_are_valid_and_connected_to_their_short_mounts(self):
         covers = [part for part in self.by.values() if part.get('role') == 'upper_equipment_radome']
         self.assertEqual(len(covers), 3)
         for part in covers:
-            self.contact(part['name'], part['name'].replace('_cover', '_feed'))
-            self.contact(part['name'], part['name'].replace('_cover', '_post'))
+            assert_tower_contact(self, part['name'], part['name'].replace('_cover', '_feed'))
+            assert_tower_contact(self, part['name'], part['name'].replace('_cover', '_post'))
 
 
 if __name__ == '__main__':

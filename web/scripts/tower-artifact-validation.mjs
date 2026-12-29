@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { verifyModelFiles } from './cad-file-scan.mjs';
+export { hasStepContainerMarkers } from './cad-file-scan.mjs';
 
 export const towerCatalog = [
   { id: 'tokyo-tower', stem: 'tokyo_tower', revision: 'LANDMARK-R12', height: 333000, decks: [125000, 223550], sources: ['src/lib/tokyo_tower_parameters.py', 'src/lib/tokyo_tower_detail.py', 'src/lib/tokyo_tower_steel.py', 'src/lib/tokyo_tower_equipment.py', 'src/lib/tokyo_tower_builtup.py', 'src/lib/tokyo_tower_integrated.py', 'src/lib/tokyo_tower_grid.py', 'src/lib/tokyo_tower_envelope.py'] },
@@ -11,14 +13,6 @@ const drawingSources = ['src/lib/tower_geometry.py', 'src/lib/tower_parameters.p
 const sha = value => createHash('sha256').update(value).digest('hex');
 const sameKeys = (record, paths) => record && typeof record === 'object' && !Array.isArray(record)
   && JSON.stringify(Object.keys(record).sort()) === JSON.stringify([...paths].sort());
-const stepHeader = Buffer.from('ISO-10303-21;');
-const stepFooter = Buffer.from('END-ISO-10303-21;');
-export function hasStepContainerMarkers(bytes) {
-  // A detailed STEP can exceed V8's maximum string length. Integrity and
-  // native validity are checked separately; container markers stay binary.
-  return Buffer.isBuffer(bytes) && bytes.subarray(0, stepHeader.length).equals(stepHeader)
-    && bytes.includes(stepFooter);
-}
 
 export function towerPaths(stem) {
   return {
@@ -87,7 +81,7 @@ function checkDrawing(row, assets, revision) {
   if (!dxf.includes('DIMENSION') || !dxf.includes('TEXT')) throw new Error(`Tower DXF is missing editable annotations: ${row.dxf}`);
 }
 
-export async function validateTowerArtifacts(root) {
+export async function validateTowerArtifacts(root, scan) {
   const models = [];
   for (const tower of towerCatalog) {
     const revision = tower.revision;
@@ -105,7 +99,7 @@ export async function validateTowerArtifacts(root) {
     }
     await sourcesMatch(root, manifest.source_sha256, [...modelSources, ...tower.sources]);
     await sourcesMatch(root, drawings.source_sha256, [...drawingSources, ...tower.sources]);
-    const savedModels = await artifactsMatch(root, manifest.artifacts, paths.models);
+    await verifyModelFiles(root, manifest.artifacts, paths.models, 'tower', scan);
     const savedDrawings = await artifactsMatch(root, drawings.artifacts, paths.drawings);
     const views = tower.id === 'tokyo-tower' ? ['plan', 'elevation', 'steel-nodes'] : ['plan', 'elevation', 'structure-zones'];
     if (!Array.isArray(drawings.drawings) || drawings.drawings.length !== views.length
@@ -146,11 +140,6 @@ export async function validateTowerArtifacts(root) {
         throw new Error('Missing Skytree model structure-zone dimensions.');
       }
     }
-    const step = savedModels.get(paths.models[0]);
-    const glb = savedModels.get(paths.models[1]);
-    if (!hasStepContainerMarkers(step)) throw new Error('Invalid tower STEP container.');
-    if (glb.length < 20 || glb.toString('ascii', 0, 4) !== 'glTF'
-        || glb.readUInt32LE(4) !== 2 || glb.readUInt32LE(8) !== glb.length) throw new Error('Invalid tower GLB container.');
     if (!savedDrawings.get(paths.drawings[4]).subarray(0, 5).equals(Buffer.from('%PDF-'))) throw new Error('Invalid tower PDF.');
     models.push({ manifest, drawings });
   }

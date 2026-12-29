@@ -8,10 +8,12 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
 from checks.skytree_r05_baseline import replay_skytree_r05
+from checks.tower_contact import assert_tower_contact
 from checks.tokyo_tower_r09_baseline import R09_BASELINE, TOKYO_R09_SPEC_SHA256_BY_NAME
 from checks.tokyo_tower_r10_baseline import R10_BASELINE, R10_INTEGRATED_LOWER
 from checks.test_tokyo_tower_r09 import r09_reference_specs, r09_reference_parameters, piece_vertices, dot, sub
@@ -330,13 +332,24 @@ class TokyoTowerR10NativeTests(unittest.TestCase):
         return self.cache[name]
 
     def contact(self, one, two):
-        one, two = ALIASES.get(one,one), ALIASES.get(two,two)
-        self.assertNotEqual(one,two,'An alias must not turn a connection test into self-intersection.')
-        a,b = self.shape(one),self.shape(two)
-        self.assertLess(a.distance_to(b),.01,(one,two))
-        common = a.intersect(b)
-        self.assertIsNotNone(common,(one,two))
-        self.assertGreater(sum(solid.volume for solid in common.solids()),1.,(one,two))
+        assert_tower_contact(self, ALIASES.get(one, one), ALIASES.get(two, two))
+
+    def test_contact_requires_distinct_members_and_positive_solid_overlap(self):
+        block = self.bd.Solid.make_box(2, 2, 2)
+        # Zero separation alone does not prove a connection. Also reject a
+        # 0.005 mm gap, which is smaller than the distance tolerance.
+        for offset in (1., 1.9, 2., 2.005, 2.5):
+            other = block.moved(self.bd.Location((offset, 0, 0)))
+            with self.subTest(offset=offset), patch.object(self, 'shape', side_effect=[block, other]):
+                if offset == 1.:
+                    with patch.object(block, 'distance_to', side_effect=AssertionError('Redundant distance search')):
+                        self.contact('a', 'b')
+                else:
+                    with self.assertRaisesRegex(AssertionError, 'overlap|gap in mm'):
+                        self.contact('a', 'b')
+        old, current = next(iter(ALIASES.items()))
+        with self.assertRaisesRegex(AssertionError, 'own connection'):
+            self.contact(old, current)
 
     def test_all_116_integrated_materials_are_single_connected_solids(self):
         self.assertEqual(len(NEW_NAMES),116)

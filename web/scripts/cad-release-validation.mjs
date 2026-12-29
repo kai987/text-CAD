@@ -1,5 +1,5 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { inspectFile } from './cad-file-scan.mjs';
 import { resolve, relative, sep, parse } from 'node:path';
 
 async function pythonFiles(directory, root) {
@@ -30,7 +30,7 @@ async function artifactFiles(root) {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   return paths.sort();
 }
-export async function validateCadRelease(root) {
+export async function validateCadRelease(root, scan = inspectFile) {
   const release = JSON.parse(await readFile(resolve(root, 'output/review/cad_release.json'), 'utf8'));
   if (release.schema_version !== 1 || !release.validation_commands?.length) throw new Error('Missing CAD validation provenance.');
   const sources = [...await pythonFiles(resolve(root, 'src'), root), ...await pythonFiles(resolve(root, 'checks'), root),
@@ -41,8 +41,8 @@ export async function validateCadRelease(root) {
     for (const [path, expected] of Object.entries(release[section])) {
       const full = resolve(root, path);
       if (!full.startsWith(resolve(root) + sep)) throw new Error('Invalid CAD release path.');
-      const hash = createHash('sha256').update(await readFile(full)).digest('hex');
-      if (hash !== expected) throw new Error(`Stale CAD ${section}: ${path}; run .venv/bin/python src/cad_pipeline.py --regenerate.`);
+      const { sha256 } = await scan(full);
+      if (sha256 !== expected) throw new Error(`Stale CAD ${section}: ${path}; run .venv/bin/python src/cad_pipeline.py --regenerate.`);
     }
   }
   if (JSON.stringify(await artifactFiles(root)) !== JSON.stringify(Object.keys(release.artifacts).sort())) {

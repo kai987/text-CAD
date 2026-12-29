@@ -1,5 +1,6 @@
 """Adversarial tests for publication freshness; no CAD runtime required."""
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -35,6 +36,13 @@ class CadReleaseTests(unittest.TestCase):
 
     def save(self):
         (self.root/module.RELEASE).write_text(json.dumps(self.release))
+
+    def test_digest_streams_complete_file_including_last_partial_block(self):
+        path = self.root / 'test.step'
+        for data in (b'', b'01234567' * 262144 + b'END-ISO-10303-21;'):
+            path.write_bytes(data)
+            with patch.object(Path, 'read_bytes', side_effect=AssertionError('Unexpected full read')):
+                self.assertEqual(module.digest(path), hashlib.sha256(data).hexdigest())
 
     def test_verified_snapshot_and_ephemeral_reports(self):
         self.assertEqual(module.verify(self.root)['artifacts'], 1)

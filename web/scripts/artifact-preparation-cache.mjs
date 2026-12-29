@@ -1,8 +1,8 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { verifyArtifactTransports } from './artifact-transport.mjs';
+import { inspectFile } from './cad-file-scan.mjs';
 
 const cachePath = 'web/.artifact-preparation-cache.json';
 const schemaVersion = 1;
@@ -27,17 +27,14 @@ export async function preparationInputPaths(root, artifacts, release) {
     'web/src/cad-outlines.ts', 'web/src/static-outline-cache.ts'])].sort();
 }
 
-export async function preparationSnapshot(root, paths) {
+export async function preparationSnapshot(root, paths, scan = inspectFile) {
   const snapshot = {};
   for (const path of [...new Set(paths)].sort()) {
     const full = resolve(root, path);
     if (!full.startsWith(resolve(root) + sep) || !(await lstat(full)).isFile()) {
       throw new Error(`Preparation input/output must be inside the repository: ${path}`);
     }
-    const hash = createHash('sha256');
-    // STEP inputs can exceed 400 MB. Bound memory while reducing stream events.
-    for await (const bytes of createReadStream(full, { highWaterMark: 1024 * 1024 })) hash.update(bytes);
-    snapshot[path] = hash.digest('hex');
+    snapshot[path] = (await scan(full)).sha256;
   }
   return snapshot;
 }
@@ -61,12 +58,12 @@ async function readRecord(root) {
   return null;
 }
 
-export async function preparationCacheMatches(root, inputs, metadata) {
+export async function preparationCacheMatches(root, inputs, metadata, recheck) {
   try {
     const record = await readRecord(root);
     if (!record || !same(record.inputs, inputs)) return false;
     return same(record.outputs, await outputSnapshot(root, metadata))
-      && same(inputs, await preparationSnapshot(root, Object.keys(inputs)));
+      && same(inputs, await preparationSnapshot(root, Object.keys(inputs), recheck));
   } catch (error) {
     if (error.code === 'ENOENT') return false;
     throw error;
@@ -121,8 +118,8 @@ export async function pruneRestoredArtifacts(root, manifest) {
   }
 }
 
-export async function savePreparationCache(root, inputs, metadata) {
-  if (!same(inputs, await preparationSnapshot(root, Object.keys(inputs)))) {
+export async function savePreparationCache(root, inputs, metadata, recheck) {
+  if (!same(inputs, await preparationSnapshot(root, Object.keys(inputs), recheck))) {
     throw new Error('Artifact preparation inputs changed while generating outputs.');
   }
   const record = { schemaVersion, nodeVersion: process.versions.node, inputs,

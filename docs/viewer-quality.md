@@ -45,7 +45,7 @@ npm run test:e2e:update
 
 CIでは画面とテストだけを変更するPRに限り、CADの7グループを省略できます。PRからは公開しません。同じPRに新しいコミットを追加すると、古い検証は停止します。公開処理はPRと別のキューで順番に実行します。
 
-PRでは12組のブラウザー検証を独立したジョブで実行します。`main`ではビルド、断面比較、CAD検証7組の計9台のランナーを再利用し、各ランナーが元の処理を終えてから1組または2組を順に実行します。最初のグループが失敗しても次を実行し、レポートは個別に保存します。どのグループが失敗しても公開を中止します。瀬戸大橋はデスクトップではアニメーション（`@bridge-motion`）と元のCADファイルとの照合（`bridge`）を分け、モバイルではまとめて検証します。
+PRでは12組のブラウザー検証を独立したジョブで実行します。`main`ではビルド1台、断面比較1台、CAD検証5台の計7台を最初に要求します。ビルドの検証が済み次第、単体テストの終了を待たずに配信用アーカイブをアップロードします。CAD検証と断面比較はバックグラウンドで進め、各ランナーで1組または2組のブラウザー検証を順に実行します。最初のグループが失敗しても次を実行し、レポートは個別に保存します。どのグループが失敗しても公開を中止します。瀬戸大橋はデスクトップではアニメーション（`@bridge-motion`）と元のCADファイルとの照合（`bridge`）を分け、モバイルではまとめて検証します。
 
 `main`ではCADやWebの検証中にChromiumの準備を進めます。ビルドと断面比較ではインストール済みのnpm依存関係を再利用します。PRではブラウザー環境の準備とアーカイブの取得を並列に進めます。`main`ではアップロードを最大15分待ち、実行IDとコミットを照合したうえで、アーカイブのIDを指定して取得します。ビルド担当のランナーでも同じ配信物を展開して検証します。環境の準備と展開の両方に成功すると検証を開始します。公開前に全12組のレポートを確認します。CAD用Pythonパッケージはインポート時に必要なモジュールをコンパイルします。
 
@@ -55,7 +55,7 @@ PRでは12組のブラウザー検証を独立したジョブで実行します�
 
 検証済みの配信用CADファイルと表示用メタデータは、`main`へのプッシュ時だけキャッシュに保存します。[キーの計算](../.github/ci/prepared_key.py)にはGitインデックス上の入力ファイルとLFSポインターを使います。検証日時や検証コードだけの変更ではキーを変えません。`dist/`は毎回ビルドし、圧縮ファイルの復元と容量制限を確認します。
 
-CADの検証グループは`src/cad_pipeline.py`の共通カタログからCIへ渡します。タワーの保存成果物、その他の保存成果物、一般の単体検証、東京タワーR09/R10/R11の実体検証、住宅解析の計7グループを並列実行します。
+CAD検証の割り当ては`src/cad_pipeline.py`の全7グループと照合します。`main`では実行計画を作ったランナーが東京タワーR10と住宅解析を、別の1台がR11とR09を順に実行します。一般の単体検証、タワーの保存成果物、その他の保存成果物は各1台で検証します。バックグラウンド処理の失敗や結果の欠落があれば公開を中止します。
 
 WebビルドはCADの実行計画と同時に開始できます。どちらも同じSHA-256一覧からGit LFSのキャッシュキーを作ります。書き込みは計画ジョブだけが行い、キャッシュがなければそれぞれがGit LFSから取得します。各グループの前後で同じリリースのソース・成果物ハッシュを照合し、ローカルの`--validate`と再生成時の検証は全カタログを実行します。
 
@@ -90,7 +90,9 @@ Node計測は可視メッシュ数、三角形数、結合準備のCPU時間で�
 
 完整 CAD 验证分为 7 组，Web 构建可与 CAD 任务规划同时开始。桌面端单独运行濑户大桥动画测试，移动端仍在同一组验证整座桥。公寓与其余模型的剖面对比在同一台运行器上并行执行。所有发布检查通过后才会部署。浏览器环境准备和 Pages 构建包校验、解压都成功后才运行测试。
 
-PR 的 12 组浏览器检查仍各自独立运行。`main` 发布时，构建、剖切和 7 组 CAD 验证共用 9 台运行器，每台完成原任务后接着运行 1 或 2 组浏览器检查。第一组失败后仍执行第二组，分别保存报告。任一检查失败都会阻止部署。
+PR 的 12 组浏览器检查仍各自独立运行。`main` 在开始时一次申请 7 台运行器，构建和剖切各用 1 台，CAD 用 5 台。负责规划的运行器依次验证东京塔 R10 和住宅分析，另一台依次验证 R11 和 R09。核心测试、塔体文件和其他 CAD 文件各用 1 台。CI 将分组与 `src/cad_pipeline.py` 的完整清单逐项比对。
+
+构建包校验通过后即上传，其他运行器可在 Web 单测结束前下载。CAD 和剖切在后台运行，浏览器准备好后即可测试。每台依次运行 1 或 2 组，第一组失败后仍执行第二组，分别保存报告。部署需要所有检查通过，后台任务退出异常或没有返回结果也会阻止部署。
 
 `main` 在 CAD 和 Web 检查期间准备 Chromium。构建和剖切任务会复用已安装的 npm 依赖。运行器最多等待 15 分钟，核对当前工作流运行编号和提交后，按资源 ID 下载同一个 `github-pages` 构建包。构建所在的运行器也要重新下载并解压该包。部署前会核对本次运行的全部 12 份浏览器报告。
 
@@ -107,9 +109,11 @@ Device-local photo overlays support alignment and PNG/JSON review exports. Photo
 
 The full CAD catalog runs in seven groups. The web build can start alongside CAD planning. Desktop bridge animation tests run separately from native download checks. Mobile keeps the bridge suite together. The apartment and remaining section comparisons run concurrently on one runner. Deployment requires all CAD and web checks to pass. Tests require both a successful browser installation and a verified, unpacked Pages archive.
 
-PRs run all 12 browser suites as separate jobs. On `main`, the build, section comparisons and seven CAD groups each run one or two browser suites after their original work. This reuses nine runners without a second queue. Each suite saves a separate report. A failed first suite still allows the second to run and blocks deployment.
+PRs run all 12 browser suites as separate jobs. On `main`, seven jobs can start immediately. The build and section comparisons use one runner each. Five runners share the CAD catalog. The planner runs Tokyo Tower R10 followed by house analysis, and a second runner handles R11 then R09. The remaining three validate core tests, tower files and other CAD files. CI checks that each group in `src/cad_pipeline.py` runs exactly once.
 
-Chromium installs alongside CAD or Web checks on `main`. The build and section runners reuse their installed npm dependencies. Release runners wait up to 15 minutes for the `github-pages` upload, check the run ID and commit, and download the artifact by ID. The build runner also downloads and extracts the same archive. Each runner can test after the upload and its own checks finish. Deployment requires all 12 reports from the same workflow run.
+The build uploads the verified Pages archive before the remaining web unit tests. CAD and section comparisons run in the background at lower CPU priority. Each runner runs one or two browser suites in sequence with separate reports. A failed first suite still allows the second to run. Any failed check or missing background result blocks deployment.
+
+Chromium installs alongside CAD or Web checks on `main`. The build and section runners reuse their installed npm dependencies. Release runners wait up to 15 minutes for the `github-pages` upload, check the run ID and commit, and download the artifact by ID. The build runner also downloads and extracts the same archive. Browser suites can start while native checks are still running. Deployment requires all 12 reports from the same workflow run.
 
 Only releases on `main` prefetch and cache the five Ubuntu font packages. The prefetch runs alongside the viewer build with a 30-second timeout. Each PR build looks up the same key once. Browser jobs restore the cache only on an exact hit. Each runner checks SHA-256 against its own APT index before installing cached packages offline. Playwright always runs its full dependency installation.
 

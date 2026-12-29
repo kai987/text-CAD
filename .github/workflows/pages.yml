@@ -28,6 +28,11 @@ env:
 
 jobs:
   cad-plan:
+    # The planner already fetched and verified LFS. On main, reuse this
+    # checkout without making any other release job wait for these outputs.
+    permissions: &shared-runner
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     outputs:
       run-cad: ${{ steps.scope.outputs.run-cad }}
@@ -55,20 +60,25 @@ jobs:
         working-directory: .
         shell: bash
         run: git lfs ls-files --long HEAD | cut -d' ' -f1 | sort | sha256sum | awk '{print "key=cad-lfs-v1-" $1}' >> "$GITHUB_OUTPUT"
-      # Warm one exact object set before the matrix fans out. Cache only
-      # Git LFS objects. Every consumer still validates the checked-out files.
+      # Seed only Git LFS objects. Standalone PR groups wait for this cache.
+      # Main checks can restore a previous entry or pull the exact objects.
       - uses: actions/cache@v6
         with:
           path: .git/lfs/objects
           key: ${{ steps.lfs.outputs.key }}
       - run: git lfs fetch origin HEAD && git lfs fsck --objects HEAD
+      - name: Validate R10, analysis and bridge suites
+        if: &release github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: ./.github/actions/release-cad
+        with:
+          slot: tokyo-r10
 
+  # PRs and manual runs outside main retain their independent CAD groups.
   cad:
     needs: cad-plan
-    permissions: &shared-runner
-      contents: read
-      actions: read
-    if: needs.cad-plan.outputs.run-cad != 'false'
+    if: >-
+      ${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') &&
+      needs.cad-plan.outputs.run-cad != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -81,55 +91,38 @@ jobs:
         with: &lfs-cache
           path: .git/lfs/objects
           key: ${{ needs.cad-plan.outputs.lfs-key }}
-      # Pull also materializes cached objects and handles eviction/misses.
       - run: git lfs install --local && git lfs pull
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
-      - uses: actions/setup-node@v7
-        if: &release github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        with: &node
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Prepare Chromium alongside CAD validation
-        id: browser-setup
-        if: *release
-        uses: ./web/ci/start-browser
-      - name: Check portable landmark regression baseline
-        if: matrix.group == 'core'
-        run: >-
-          python -S -m unittest
-          checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_r07_preserves_r06_geometry_outside_requested_appearance
-          checks.test_tokyo_tower_r08.TokyoTowerR08Tests.test_only_explicit_framing_hosts_and_separate_fittings_can_change
-          checks.test_tokyo_tower_r09.TokyoTowerR09Tests.test_only_the_exact_1528_frozen_lower_member_names_can_change
-          checks.test_tokyo_tower_r10.TokyoTowerR10Tests.test_exact_material_replacement_has_52_legs_64_arches_and_no_duplicate_old_members
-          checks.test_tokyo_tower_r10.TokyoTowerR10Tests.test_all_5221_retained_specs_only_change_explicit_alias_references
-          checks.test_tokyo_tower_r11.TokyoTowerR11Tests.test_exact_120_old_grid_members_are_removed_and_all_5217_other_specs_stay_exact
-          checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_tolerates_machine_tails_and_signed_zero
-          checks.test_tokyo_tower_detail.TokyoTowerDetailTests.test_preservation_fingerprint_rejects_coordinate_and_metadata_changes
-          -v
-      # Compile Python modules on first import in each disposable runner.
-      - if: matrix.group == 'analysis'
-        run: python -m pip install --no-compile "$(grep '^shapely==' requirements.txt)"
-      - if: matrix.group != 'analysis'
-        run: python -m pip install --no-compile -r requirements.txt
-      - name: Verify the Qinian Hall drawing issue
-        if: matrix.group == 'tower-artifacts'
-        run: python models/temple_of_heaven/cad.py --check
-      # These groups exactly partition the shared full local validation catalog.
-      - run: python src/cad_pipeline.py --validate --validation-group ${{ matrix.group }}
-      # Even after a failed CAD check, collect the browser reports. The
-      # failed host job still blocks deployment.
-      - name: Browser tests after ${{ matrix.group }}
-        if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
-        uses: ./web/ci/browser
-        with:
-          slot: ${{ matrix.group }}
+      - name: Run CAD validation group
+        env:
+          CAD_GROUP: ${{ matrix.group }}
+        run: bash .github/ci/validate-cad.sh "$CAD_GROUP"
 
-  # The exhaustive section comparisons use just two native GLBs and the
-  # committed WASM. Run them while the viewer is built and browser-tested.
+  # Independent of cad-plan. A cold runner may pull before the planner
+  # saves the LFS cache, but only the planner populates it.
+  release-cad:
+    if: *release
+    runs-on: ubuntu-latest
+    permissions: *shared-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [artifacts, core, tower-artifacts, tokyo-r11]
+    steps:
+      - uses: actions/checkout@v7
+      - *lfs-key
+      - uses: actions/cache/restore@v6
+        with: &local-lfs-cache
+          path: .git/lfs/objects
+          key: ${{ steps.lfs.outputs.key }}
+      - uses: ./.github/actions/release-cad
+        with:
+          slot: ${{ matrix.slot }}
+
+  # Only the two residential GLBs are needed for section comparisons.
   section-parity:
     permissions: *shared-runner
     runs-on: ubuntu-latest
@@ -147,7 +140,10 @@ jobs:
             /GLB/house_3d.glb
             /GLB/apartment_2ldk.glb
       - uses: actions/setup-node@v7
-        with: *node
+        with: &node
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - run: npm ci
       - &start-with-npm
         name: Prepare Chromium alongside web tests
@@ -159,25 +155,27 @@ jobs:
       # Check real Playwright test IDs off the build-to-browser critical path.
       - run: node ci/check-browser-matrix.mjs
       - name: Compare all house and apartment sections in parallel
+        id: sections
         shell: bash
         run: |
-          # These CPU-bound tests live in one file, so Node otherwise runs
-          # them serially. Complementary filters also include new cases.
-          apartment='^apartment '
-          node --test --test-name-pattern "$apartment" "$SECTION_PARITY_TEST" &
-          pid=$!
-          status=0
-          node --test --test-skip-pattern "$apartment" "$SECTION_PARITY_TEST" || status=1
-          wait "$pid" || status=1
-          exit "$status"
-      - name: Browser tests after section comparisons
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            bash ci/background.sh start sections nice -n 10 bash ci/check-sections.sh
+          else
+            bash ci/check-sections.sh
+          fi
+      - name: Test the Pages archive alongside section comparisons
         if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
         uses: ./web/ci/browser
         with:
           slot: section-parity
+      - name: Require both section comparisons
+        if: >-
+          ${{ !cancelled() && steps.browser-setup.outcome == 'success' &&
+          steps.sections.outcome == 'success' }}
+        run: timeout 30m bash ci/background.sh wait sections
 
   build:
-    # Start alongside the planner, before the CAD matrix competes for runners.
+    # Start independently of every validation job.
     # Only the planner saves LFS objects. A cold build can pull independently.
     outputs:
       browser-matrix: ${{ steps.browser-matrix.outputs.matrix }}
@@ -257,9 +255,7 @@ jobs:
             fi
           fi
       - uses: actions/cache/restore@v6
-        with:
-          path: .git/lfs/objects
-          key: ${{ steps.lfs.outputs.key }}
+        with: *local-lfs-cache
       - run: git lfs install --local && git lfs pull
         working-directory: .
       - name: Build and verify the viewer
@@ -303,6 +299,14 @@ jobs:
           path: ${{ runner.temp }}/playwright-fonts
           key: ${{ steps.viewer.outputs.fonts-key }}
       - *start-with-npm
+      # npm run build has verified the static files. Let other runners
+      # download this immutable archive while unit tests and cache saves run.
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v5
+        if: *release
+        with: &pages-files
+          path: web/dist
       # Build already ran prepare:artifacts. Use the same test glob as
       # npm test, with the one independent suite assigned to section-parity.
       - name: Run remaining web unit tests
@@ -329,11 +333,9 @@ jobs:
           name: static-build-size
           path: ${{ runner.temp }}/build-size.json
           if-no-files-found: error
-      - uses: actions/configure-pages@v6
-        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5
-        with:
-          path: web/dist
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        with: *pages-files
       - name: Browser tests after Pages upload
         if: *release
         uses: ./web/ci/browser
@@ -382,15 +384,17 @@ jobs:
           slot: ${{ matrix.slot }}
 
   deploy:
-    # Only main skips the standalone browser job. Its tests are required
-    # steps of all three upstream jobs, so explicitly require their success.
-    needs: [cad, section-parity, build, browser]
+    # Main runs every CAD and browser group on the shared runners. A
+    # non-main manual dispatch still requires both standalone matrices.
+    needs: [cad-plan, cad, release-cad, section-parity, build, browser]
     if: >-
       ${{ !cancelled() && github.event_name != 'pull_request' &&
-      needs.cad.result == 'success' && needs.section-parity.result == 'success' &&
+      needs.cad-plan.result == 'success' && needs.section-parity.result == 'success' &&
       needs.build.result == 'success' &&
-      ((github.ref == 'refs/heads/main' && needs.browser.result == 'skipped') ||
-      (github.ref != 'refs/heads/main' && needs.browser.result == 'success')) }}
+      ((github.ref == 'refs/heads/main' && needs.release-cad.result == 'success' &&
+      needs.cad.result == 'skipped' && needs.browser.result == 'skipped') ||
+      (github.ref != 'refs/heads/main' && needs.release-cad.result == 'skipped' &&
+      needs.cad.result == 'success' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       actions: read

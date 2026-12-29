@@ -22,19 +22,23 @@ export const matrix = ['desktop', 'mobile'].flatMap(project => {
   return [...filters, { project, suite: 'viewer', flag: '--grep-invert', pattern }];
 });
 
-// Main reuses jobs already scheduled in the first wave. Pair short CAD
-// checks with longer browser work. Only full checkouts can run bridge tests.
+// Start these seven jobs together on main. Native validation runs alongside
+// the browser suites. A runner only starts one preview server at a time.
 const releaseSlots = {
-  build: ['desktop/bridge', 'desktop/viewer'],
-  'section-parity': ['desktop/interactions'],
-  analysis: ['desktop/temple', 'desktop/apartment'],
-  'tokyo-r11': ['mobile/bridge', 'mobile/walk'],
-  'tokyo-r09': ['desktop/walk'],
-  'tokyo-r10': ['desktop/bridge-motion'],
-  core: ['mobile/apartment'],
-  artifacts: ['mobile/viewer'],
-  'tower-artifacts': ['mobile/temple'],
+  build:             { cad: [], suites: ['desktop/interactions'] },
+  'section-parity':  { cad: [], suites: ['mobile/temple', 'mobile/viewer'] },
+  'tokyo-r10':       { cad: ['tokyo-r10', 'analysis'], suites: ['desktop/bridge', 'desktop/bridge-motion'] },
+  'tokyo-r11':       { cad: ['tokyo-r11', 'tokyo-r09'], suites: ['mobile/bridge', 'mobile/walk'] },
+  core:              { cad: ['core'], suites: ['desktop/temple', 'mobile/apartment'] },
+  artifacts:         { cad: ['artifacts'], suites: ['desktop/walk', 'desktop/apartment'] },
+  'tower-artifacts': { cad: ['tower-artifacts'], suites: ['desktop/viewer'] },
 };
+
+export function releaseGroups(slot) {
+  const groups = Object.hasOwn(releaseSlots, slot) && releaseSlots[slot].cad;
+  if (!groups?.length) throw new Error(`No CAD groups assigned to ${slot}`);
+  return groups;
+}
 
 const key = ({ project, suite }) => `${project}/${suite}`;
 export function browserJobs(release) {
@@ -42,7 +46,7 @@ export function browserJobs(release) {
     return matrix.map(row => ({ ...row, slot: key(row), label: `browser (${row.project}, ${row.suite})` }));
   }
   const byName = new Map(matrix.map(row => [key(row), row]));
-  return Object.entries(releaseSlots).map(([slot, names]) => {
+  return Object.entries(releaseSlots).map(([slot, { suites: names }]) => {
     if (!names.length || names.length > 2 || names.some(name => !byName.has(name))) {
       throw new Error(`Invalid browser assignment for ${slot}`);
     }
@@ -61,7 +65,9 @@ export function browserPlan(release, slot) {
 if (import.meta.main) {
   const slot = process.argv[2];
   const release = process.env.GITHUB_REF === 'refs/heads/main' && process.env.GITHUB_EVENT_NAME !== 'pull_request';
-  if (slot) {
+  if (slot === '--cad') {
+    console.log(releaseGroups(process.argv[3]).join(' '));
+  } else if (slot) {
     const { first, second } = browserPlan(release, slot);
     console.log('first=' + JSON.stringify(first));
     console.log('second=' + JSON.stringify(second ?? {}));

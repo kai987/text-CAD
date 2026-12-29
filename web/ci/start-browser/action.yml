@@ -1,0 +1,35 @@
+name: Start browser installation
+description: Install locked browser dependencies while the runner performs other checks.
+inputs:
+  npm-ready:
+    description: This job already completed npm ci in web/
+    default: 'false'
+  fonts-key:
+    description: Font key checked by the PR build
+    default: ''
+runs:
+  using: composite
+  steps:
+    # Shared runners do not consume job outputs from the still-running build.
+    - name: Identify font packages on the release runner
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      id: fonts
+      continue-on-error: true
+      shell: bash
+      working-directory: web
+      run: python3 ci/browser_fonts.py key >> "$GITHUB_OUTPUT"
+    - name: Restore Ubuntu font downloads
+      id: browser-fonts
+      if: inputs.fonts-key != '' || steps.fonts.outputs.key != ''
+      continue-on-error: true
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/playwright-fonts
+        key: ${{ inputs.fonts-key || steps.fonts.outputs.key }}
+    - name: Start installing browser dependencies
+      shell: bash
+      working-directory: web
+      env:
+        NPM_READY: ${{ inputs.npm-ready }}
+        FONTS_HIT: ${{ steps.browser-fonts.outputs.cache-hit }}
+      run: bash ci/browser-setup.sh start

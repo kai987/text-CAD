@@ -22,29 +22,52 @@ export const matrix = ['desktop', 'mobile'].flatMap(project => {
   return [...filters, { project, suite: 'viewer', flag: '--grep-invert', pattern }];
 });
 
-// Keep the PR check names stable. On main, pair short suites with longer
-// ones to share a runner, Chromium setup and a single verified Pages archive.
-// Both bridge suites which read native references must lead their jobs.
-const releasePairs = new Map([
-  ['desktop/walk', 'mobile/apartment'],
-  ['desktop/viewer', 'desktop/bridge-motion'],
-  ['desktop/bridge', 'mobile/viewer'],
-  ['mobile/temple', 'desktop/apartment'],
-  ['mobile/bridge', 'mobile/walk'],
-]);
+// Main reuses jobs already scheduled in the first wave. Pair short CAD
+// checks with longer browser work. Only full checkouts can run bridge tests.
+const releaseSlots = {
+  build: ['desktop/bridge', 'desktop/viewer'],
+  'section-parity': ['desktop/interactions'],
+  analysis: ['desktop/temple', 'desktop/apartment'],
+  'tokyo-r11': ['mobile/bridge', 'mobile/walk'],
+  'tokyo-r09': ['desktop/walk'],
+  'tokyo-r10': ['desktop/bridge-motion'],
+  core: ['mobile/apartment'],
+  artifacts: ['mobile/viewer'],
+  'tower-artifacts': ['mobile/temple'],
+};
 
 const key = ({ project, suite }) => `${project}/${suite}`;
 export function browserJobs(release) {
+  if (!release) {
+    return matrix.map(row => ({ ...row, slot: key(row), label: `browser (${row.project}, ${row.suite})` }));
+  }
   const byName = new Map(matrix.map(row => [key(row), row]));
-  const paired = new Set(release ? releasePairs.values() : []);
-  return matrix.filter(row => !paired.has(key(row))).map(row => {
-    const second = release ? byName.get(releasePairs.get(key(row))) : undefined;
-    const suffix = second ? ` + (${second.project}, ${second.suite})` : '';
-    return { ...row, second, label: `browser (${row.project}, ${row.suite})${suffix}` };
+  return Object.entries(releaseSlots).map(([slot, names]) => {
+    if (!names.length || names.length > 2 || names.some(name => !byName.has(name))) {
+      throw new Error(`Invalid browser assignment for ${slot}`);
+    }
+    const [first, second] = names.map(name => byName.get(name));
+    return { slot, ...first, second };
   });
 }
 
+export function browserPlan(release, slot) {
+  const job = browserJobs(release).find(row => row.slot === slot);
+  if (!job) throw new Error(`No browser tests assigned to ${slot}`);
+  const { project, suite, flag, pattern, second } = job;
+  return { first: { project, suite, flag, pattern }, second };
+}
+
 if (import.meta.main) {
+  const slot = process.argv[2];
   const release = process.env.GITHUB_REF === 'refs/heads/main' && process.env.GITHUB_EVENT_NAME !== 'pull_request';
-  console.log('matrix=' + JSON.stringify({ include: browserJobs(release) }));
+  if (slot) {
+    const { first, second } = browserPlan(release, slot);
+    console.log('first=' + JSON.stringify(first));
+    console.log('second=' + JSON.stringify(second ?? {}));
+  } else {
+    console.log('matrix=' + JSON.stringify({ include: browserJobs(release) }));
+    const reports = matrix.map(({ project, suite }) => `browser-regression-report-${project}-${suite}`);
+    console.log('reports=' + JSON.stringify(reports));
+  }
 }

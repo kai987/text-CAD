@@ -65,6 +65,9 @@ jobs:
 
   cad:
     needs: cad-plan
+    permissions: &shared-runner
+      contents: read
+      actions: read
     if: needs.cad-plan.outputs.run-cad != 'false'
     runs-on: ubuntu-latest
     strategy:
@@ -84,6 +87,16 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
+      - uses: actions/setup-node@v7
+        if: &release github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with: &node
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prepare Chromium alongside CAD validation
+        id: browser-setup
+        if: *release
+        uses: ./web/ci/start-browser
       - name: Check portable landmark regression baseline
         if: matrix.group == 'core'
         run: >-
@@ -107,10 +120,18 @@ jobs:
         run: python models/temple_of_heaven/cad.py --check
       # These groups exactly partition the shared full local validation catalog.
       - run: python src/cad_pipeline.py --validate --validation-group ${{ matrix.group }}
+      # Even after a failed CAD check, collect the browser reports. The
+      # failed host job still blocks deployment.
+      - name: Browser tests after ${{ matrix.group }}
+        if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
+        uses: ./web/ci/browser
+        with:
+          slot: ${{ matrix.group }}
 
   # The exhaustive section comparisons use just two native GLBs and the
   # committed WASM. Run them while the viewer is built and browser-tested.
   section-parity:
+    permissions: *shared-runner
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -121,14 +142,20 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /web/
+            /src/cad_pipeline.py
+            /src/cad_release.py
             /GLB/house_3d.glb
             /GLB/apartment_2ldk.glb
       - uses: actions/setup-node@v7
-        with: &node
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+        with: *node
       - run: npm ci
+      - &start-with-npm
+        name: Prepare Chromium alongside web tests
+        id: browser-setup
+        if: *release
+        uses: ./web/ci/start-browser
+        with:
+          npm-ready: 'true'
       # Check real Playwright test IDs off the build-to-browser critical path.
       - run: node ci/check-browser-matrix.mjs
       - name: Compare all house and apartment sections in parallel
@@ -143,12 +170,18 @@ jobs:
           node --test --test-skip-pattern "$apartment" "$SECTION_PARITY_TEST" || status=1
           wait "$pid" || status=1
           exit "$status"
+      - name: Browser tests after section comparisons
+        if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
+        uses: ./web/ci/browser
+        with:
+          slot: section-parity
 
   build:
     # Start alongside the planner, before the CAD matrix competes for runners.
     # Only the planner saves LFS objects. A cold build can pull independently.
     outputs:
       browser-matrix: ${{ steps.browser-matrix.outputs.matrix }}
+      browser-reports: ${{ steps.browser-matrix.outputs.reports }}
       fonts-key: ${{ steps.viewer.outputs.fonts-key }}
     runs-on: ubuntu-latest
     permissions:
@@ -168,7 +201,7 @@ jobs:
         id: node
         with: *node
       - run: npm ci
-      - name: Plan browser suites
+      - name: Plan browser suites and required reports
         id: browser-matrix
         run: node ci/browser-matrix.mjs >> "$GITHUB_OUTPUT"
       # Share only data packages identified by this runner's APT index.
@@ -269,6 +302,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/playwright-fonts
           key: ${{ steps.viewer.outputs.fonts-key }}
+      - *start-with-npm
       # Build already ran prepare:artifacts. Use the same test glob as
       # npm test, with the one independent suite assigned to section-parity.
       - name: Run remaining web unit tests
@@ -300,15 +334,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
+      - name: Browser tests after Pages upload
+        if: *release
+        uses: ./web/ci/browser
+        with:
+          slot: build
 
+  # Keep the original independent PR checks and non-main manual runs.
   browser:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
     name: ${{ matrix.label }}
     needs: [cad-plan, build]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      # PRs keep their check names. On main, a runner may execute a second
-      # isolated suite after the first has released the preview port.
       matrix: ${{ fromJSON(needs.build.outputs.browser-matrix) }}
     defaults:
       run:
@@ -335,83 +374,50 @@ jobs:
         run: git show HEAD:STEP/seto_ohashi.step | git lfs smudge STEP/seto_ohashi.step > STEP/seto_ohashi.step
       - uses: actions/setup-node@v7
         with: *node
-      - name: Restore Ubuntu font downloads
-        id: browser-fonts
-        if: needs.build.outputs.fonts-key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v6
+      - uses: ./web/ci/start-browser
         with:
-          path: ${{ runner.temp }}/playwright-fonts
-          key: ${{ needs.build.outputs.fonts-key }}
-      # The Pages archive and the locked browser toolchain are independent.
-      # Keep the artifact action's digest verification and wait for both.
-      - name: Start installing browser dependencies
-        id: browser-setup
-        env:
-          FONTS_HIT: ${{ steps.browser-fonts.outputs.cache-hit }}
-        run: bash ci/browser-setup.sh start
-      - name: Download the exact Pages build
-        uses: actions/download-artifact@v8
+          fonts-key: ${{ needs.build.outputs.fonts-key }}
+      - uses: ./web/ci/browser
         with:
-          name: github-pages
-          path: ${{ runner.temp }}/pages
-      - id: unpack
-        run: mkdir -p dist && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
-      - name: Require successful npm and Chromium installation
-        id: installed
-        if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
-        timeout-minutes: 15
-        run: bash ci/browser-setup.sh wait
-      - name: Run ${{ matrix.project }} / ${{ matrix.suite }}
-        id: first
-        env:
-          PROJECT: ${{ matrix.project }}
-          FILTER: ${{ matrix.flag }}
-          PATTERN: ${{ matrix.pattern }}
-        run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: browser-regression-report-${{ matrix.project }}-${{ matrix.suite }}
-          path: |
-            web/playwright-report
-            web/test-results
-          retention-days: 14
-      # Keep collecting results if the first suite or report failed. Neither
-      # failure is masked, and installation/download failures still block tests.
-      - name: Run second browser suite
-        id: second
-        if: >-
-          ${{ !cancelled() && matrix.second.project != '' &&
-          steps.installed.outcome == 'success' && steps.unpack.outcome == 'success' &&
-          (steps.first.outcome == 'success' || steps.first.outcome == 'failure') }}
-        env:
-          PROJECT: ${{ matrix.second.project }}
-          FILTER: ${{ matrix.second.flag }}
-          PATTERN: ${{ matrix.second.pattern }}
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-second
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results-second/results.json
-        run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN" --output=test-results-second
-      - uses: actions/upload-artifact@v7
-        if: always() && (steps.second.outcome == 'success' || steps.second.outcome == 'failure')
-        with:
-          name: browser-regression-report-${{ matrix.second.project }}-${{ matrix.second.suite }}
-          path: |
-            web/playwright-report-second
-            web/test-results-second
-          retention-days: 14
+          slot: ${{ matrix.slot }}
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # Only main skips the standalone browser job. Its tests are required
+    # steps of all three upstream jobs, so explicitly require their success.
     needs: [cad, section-parity, build, browser]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+      needs.cad.result == 'success' && needs.section-parity.result == 'success' &&
+      needs.build.result == 'success' &&
+      ((github.ref == 'refs/heads/main' && needs.browser.result == 'skipped') ||
+      (github.ref != 'refs/heads/main' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Require every browser report from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.build.outputs.browser-reports }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
+              jq -e --argjson expected "$EXPECTED" '
+                [.artifacts[] | select(.expired == false and .size_in_bytes > 0) | .name] as $saved |
+                ($expected | length > 0) and (($expected - $saved) | length == 0)
+              '; then
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 5; fi
+          done
+          echo "::error::Missing browser reports for this workflow run"
+          exit 1
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

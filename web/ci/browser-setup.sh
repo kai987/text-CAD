@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Overlap setup with the Pages download on this job's ephemeral runner.
+# Install while CAD/web checks (main) or the archive download (PR) run.
 set -euo pipefail
 dir="${RUNNER_TEMP:?}/viewer-browser-setup"
 
 install_browser() {
-  npm ci --prefer-offline || return $?
+  # Never replace node_modules while the build or parity tests are using it.
+  if [[ "${NPM_READY:-}" != true ]]; then
+    npm ci --prefer-offline || return $?
+  fi
   if [[ "${FONTS_HIT:-}" == true ]]; then
     python3 ci/browser_fonts.py restore ||
       echo "::warning::Font restore failed. Playwright will install all required dependencies."

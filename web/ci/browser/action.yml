@@ -1,0 +1,93 @@
+name: Verify the Pages archive in Chromium
+description: Run the browser suites assigned to this runner and retain a report for each suite.
+inputs:
+  slot:
+    description: Existing main job or standalone PR suite
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Resolve browser suites
+      id: plan
+      shell: bash
+      working-directory: web
+      env:
+        SLOT: ${{ inputs.slot }}
+      run: node ci/browser-matrix.mjs "$SLOT" >> "$GITHUB_OUTPUT"
+
+    - name: Wait for this run's Pages archive
+      id: pages
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      shell: bash
+      working-directory: web
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 ci/wait_for_pages.py
+    - name: Download the exact Pages build
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ steps.pages.outputs.id == '' && 'github-pages' || '' }}
+        artifact-ids: ${{ steps.pages.outputs.id }}
+        merge-multiple: true
+        digest-mismatch: error
+        path: ${{ runner.temp }}/pages
+    - name: Unpack the verified build into a clean directory
+      id: unpack
+      shell: bash
+      working-directory: web
+      run: |
+        if [[ -e dist ]]; then mv dist "$RUNNER_TEMP/original-dist"; fi
+        mkdir dist
+        tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+    - name: Require successful npm and Chromium installation
+      id: installed
+      if: ${{ !cancelled() }}
+      shell: bash
+      working-directory: web
+      run: timeout 15m bash ci/browser-setup.sh wait
+
+    - name: Run first browser suite
+      id: first
+      shell: bash
+      working-directory: web
+      env:
+        PROJECT: ${{ fromJSON(steps.plan.outputs.first).project }}
+        FILTER: ${{ fromJSON(steps.plan.outputs.first).flag }}
+        PATTERN: ${{ fromJSON(steps.plan.outputs.first).pattern }}
+      run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN"
+    - uses: actions/upload-artifact@v7
+      if: always() && (steps.first.outcome == 'success' || steps.first.outcome == 'failure')
+      with:
+        name: browser-regression-report-${{ fromJSON(steps.plan.outputs.first).project }}-${{ fromJSON(steps.plan.outputs.first).suite }}
+        path: |
+          web/playwright-report
+          web/test-results
+        if-no-files-found: error
+        retention-days: 14
+
+    # An earlier test or report failure must not suppress the second suite.
+    - name: Run second browser suite
+      id: second
+      if: >-
+        ${{ !cancelled() && steps.plan.outcome == 'success' &&
+        fromJSON(steps.plan.outputs.second).project != '' &&
+        steps.installed.outcome == 'success' && steps.unpack.outcome == 'success' &&
+        (steps.first.outcome == 'success' || steps.first.outcome == 'failure') }}
+      shell: bash
+      working-directory: web
+      env:
+        PROJECT: ${{ fromJSON(steps.plan.outputs.second).project }}
+        FILTER: ${{ fromJSON(steps.plan.outputs.second).flag }}
+        PATTERN: ${{ fromJSON(steps.plan.outputs.second).pattern }}
+        PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-second
+        PLAYWRIGHT_JSON_OUTPUT_FILE: test-results-second/results.json
+      run: npm run test:e2e -- --project "$PROJECT" "$FILTER" "$PATTERN" --output=test-results-second
+    - uses: actions/upload-artifact@v7
+      if: always() && (steps.second.outcome == 'success' || steps.second.outcome == 'failure')
+      with:
+        name: browser-regression-report-${{ fromJSON(steps.plan.outputs.second).project }}-${{ fromJSON(steps.plan.outputs.second).suite }}
+        path: |
+          web/playwright-report-second
+          web/test-results-second
+        if-no-files-found: error
+        retention-days: 14

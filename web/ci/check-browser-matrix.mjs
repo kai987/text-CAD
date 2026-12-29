@@ -2,7 +2,7 @@
 // or built assets. Compare real test identities, including project and tags.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { browserJobs, browserPlan, matrix } from './browser-matrix.mjs';
+import { browserJobs, browserPlan, matrix, releaseGroups } from './browser-matrix.mjs';
 
 function list(...args) {
   const report = JSON.parse(execFileSync('node_modules/.bin/playwright',
@@ -31,7 +31,13 @@ const cadGroups = JSON.parse(execFileSync('python3', ['-B', '-S', '-c',
 const byId = (a, b) => (a.project + '/' + a.suite).localeCompare(b.project + '/' + b.suite);
 for (const release of [false, true]) {
   const jobs = browserJobs(release);
-  const slots = release ? ['build', 'section-parity', ...cadGroups] : [...suiteIds.keys()];
+  // These are the actual workflow entry points. The planner hosts R10.
+  const native = ['tokyo-r10', 'tokyo-r11', 'core', 'artifacts', 'tower-artifacts'];
+  const slots = release ? ['build', 'section-parity', ...native] : [...suiteIds.keys()];
+  if (release) {
+    assert.deepEqual(native.flatMap(releaseGroups).sort(), [...cadGroups].sort(),
+      'Each authoritative CAD validation group must run exactly once on main');
+  }
   assert.deepEqual(jobs.map(job => job.slot).sort(), slots.sort(), 'Each runner must have exactly one plan');
   const suites = jobs.flatMap(({ slot, label }) => {
     const { first, second } = browserPlan(release, slot);

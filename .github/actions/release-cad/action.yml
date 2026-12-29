@@ -1,0 +1,42 @@
+name: Run release CAD and browser checks
+description: Use the same checkout for independent CAD validation and Pages tests.
+inputs:
+  slot:
+    description: Entry in the release plan
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+        cache: pip
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: web/package-lock.json
+    - uses: ./web/ci/start-browser
+      id: browser-setup
+    - name: Materialize the native models
+      shell: bash
+      run: git lfs install --local && git lfs pull
+    - name: Start CAD validation
+      id: cad
+      shell: bash
+      env:
+        SLOT: ${{ inputs.slot }}
+      run: |
+        groups=$(node web/ci/browser-matrix.mjs --cad "$SLOT")
+        read -ra selected <<< "$groups"
+        echo "CAD groups: $groups"
+        bash web/ci/background.sh start cad nice -n 10 bash .github/ci/validate-cad.sh "${selected[@]}"
+    - name: Test the verified Pages archive
+      if: ${{ !cancelled() && steps.browser-setup.outcome == 'success' }}
+      uses: ./web/ci/browser
+      with:
+        slot: ${{ inputs.slot }}
+    - name: Require successful CAD validation
+      if: ${{ !cancelled() && steps.cad.outcome == 'success' }}
+      shell: bash
+      run: timeout 30m bash web/ci/background.sh wait cad

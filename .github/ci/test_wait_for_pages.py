@@ -43,14 +43,17 @@ class WaitForPagesTests(unittest.TestCase):
                 api.side_effect = [{"artifacts": []}, {"jobs": [{"name": "build", "conclusion": status}]}]
                 pages.find_upload(RUN, SHA)
 
+    @patch("builtins.print")
     @patch.object(pages.time, "sleep")
     @patch.object(pages, "api")
-    def test_transient_lookup_and_a_slow_build_retry_the_same_run(self, api, sleep):
+    def test_transient_lookup_and_a_slow_build_retry_the_same_run(self, api, sleep, output):
         api.side_effect = [subprocess.CalledProcessError(1, "gh"), subprocess.TimeoutExpired("gh", 20),
                            {"artifacts": []}, {"jobs": [{"name": "build", "conclusion": None}]},
                            {"artifacts": [ARCHIVE]}]
         self.assertEqual(pages.wait_for_pages(RUN, SHA), 456)
         self.assertEqual(sleep.call_count, 3)
+        # Check retry warnings without emitting spurious GitHub annotations.
+        self.assertEqual(sum(c.args[0].startswith("::warning::") for c in output.call_args_list), 2)
 
     @patch.object(pages.time, "monotonic", side_effect=[0, 1, 901])
     @patch.object(pages.time, "sleep")
